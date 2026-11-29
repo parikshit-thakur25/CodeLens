@@ -465,7 +465,7 @@ def make_unbuffered_c_cpp(code: str) -> str:
     return code
 
 
-async def execute_interactive_ws(websocket, code: str, language: str):
+async def execute_interactive_ws(websocket, code: str, language: str, stdin: str = ""):
     import asyncio
     import signal
 
@@ -489,7 +489,21 @@ async def execute_interactive_ws(websocket, code: str, language: str):
             bin_path = os.path.join(tmpdir, "run_bin")
             with open(src_path, "w", encoding="utf-8") as f:
                 f.write(c_code)
-            gcc = shutil.which("gcc") or "gcc"
+            gcc = shutil.which("gcc") or shutil.which("clang")
+            if not gcc:
+                # Fall back to cloud runner if local compiler is missing
+                fallback_res = execute_code(code, language, stdin)
+                if fallback_res.get("stdout"):
+                    await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
+                if fallback_res.get("stderr"):
+                    await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
+                await websocket.send_json({
+                    "type": "exit",
+                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "execution_time_ms": fallback_res.get("execution_time_ms", 0),
+                })
+                return
+
             comp = subprocess.run([gcc, "-O2", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True)
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
@@ -503,7 +517,21 @@ async def execute_interactive_ws(websocket, code: str, language: str):
             bin_path = os.path.join(tmpdir, "run_bin")
             with open(src_path, "w", encoding="utf-8") as f:
                 f.write(cpp_code)
-            gpp = shutil.which("g++") or "g++"
+            gpp = shutil.which("g++") or shutil.which("clang++")
+            if not gpp:
+                # Fall back to cloud runner if local compiler is missing
+                fallback_res = execute_code(code, language, stdin)
+                if fallback_res.get("stdout"):
+                    await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
+                if fallback_res.get("stderr"):
+                    await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
+                await websocket.send_json({
+                    "type": "exit",
+                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "execution_time_ms": fallback_res.get("execution_time_ms", 0),
+                })
+                return
+
             comp = subprocess.run([gpp, "-O2", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True)
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
@@ -517,8 +545,22 @@ async def execute_interactive_ws(websocket, code: str, language: str):
             src_path = os.path.join(tmpdir, f"{classname}.java")
             with open(src_path, "w", encoding="utf-8") as f:
                 f.write(code)
-            javac = shutil.which("javac") or "javac"
-            java_bin = shutil.which("java") or "java"
+            javac = shutil.which("javac")
+            java_bin = shutil.which("java")
+            if not javac or not java_bin:
+                # Fall back to cloud runner if local compiler is missing
+                fallback_res = execute_code(code, language, stdin)
+                if fallback_res.get("stdout"):
+                    await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
+                if fallback_res.get("stderr"):
+                    await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
+                await websocket.send_json({
+                    "type": "exit",
+                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "execution_time_ms": fallback_res.get("execution_time_ms", 0),
+                })
+                return
+
             comp = subprocess.run([javac, src_path], capture_output=True, text=True)
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
@@ -556,6 +598,14 @@ async def execute_interactive_ws(websocket, code: str, language: str):
                 preexec_fn=os.setsid if hasattr(os, "setsid") else None,
             )
             os.close(slave)
+
+            # If initial stdin is provided, write it to the PTY immediately
+            if stdin:
+                stdin_data = stdin if stdin.endswith("\n") else (stdin + "\n")
+                try:
+                    os.write(master, stdin_data.encode("utf-8"))
+                except Exception:
+                    pass
 
             loop = asyncio.get_event_loop()
             stop_event = asyncio.Event()
@@ -610,6 +660,9 @@ async def execute_interactive_ws(websocket, code: str, language: str):
                             if mtype == "stdin":
                                 inp = msg.get("data", "")
                                 if inp:
+                                    # Ensure newline for terminal canonical input
+                                    if not inp.endswith("\n") and not inp.endswith("\r"):
+                                        inp += "\n"
                                     os.write(master, inp.encode("utf-8"))
                             elif mtype == "kill":
                                 if hasattr(os, "killpg") and hasattr(os, "getpgid"):
@@ -651,7 +704,11 @@ async def execute_interactive_ws(websocket, code: str, language: str):
                 bufsize=0,
                 cwd=tmpdir,
             )
-            out, err = proc.communicate(timeout=10)
+            out, err = proc.communicate(input=stdin or None, timeout=10)
+            if out:
+                await websocket.send_json({"type": "stdout", "data": out})
+            if err:
+                await websocket.send_json({"type": "stderr", "data": err})
             if out:
                 await websocket.send_json({"type": "stdout", "data": out})
             if err:

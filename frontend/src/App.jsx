@@ -149,6 +149,7 @@ export default function App() {
   const [currentFileName, setCurrentFileName] = useState('main.py')
   const [terminalLogs, setTerminalLogs] = useState('')
   const [terminalInputVal, setTerminalInputVal] = useState('')
+  const [customInput, setCustomInput] = useState('')
   const [isTerminalRunning, setIsTerminalRunning] = useState(false)
   const wsRef = useRef(null)
   const terminalBottomRef = useRef(null)
@@ -391,7 +392,11 @@ export default function App() {
       } catch (_) {}
     }
 
-    const startBanner = `parikshit@codelens:~$ run ${currentFileName}\n`
+    const hasStdin = Boolean(customInput && customInput.trim())
+    const stdinNotice = hasStdin
+      ? `[STDIN: ${customInput.trim().split('\n').length} line(s) loaded]\n`
+      : ''
+    const startBanner = `parikshit@codelens:~$ run ${currentFileName}\n${stdinNotice}`
     setTerminalLogs(startBanner)
 
     const rawWsUrl = API_URL.replace(/^http/, 'ws')
@@ -415,7 +420,7 @@ export default function App() {
     ws.onopen = () => {
       isConnected = true
       clearTimeout(fallbackTimer)
-      ws.send(JSON.stringify({ type: 'start', code, language }))
+      ws.send(JSON.stringify({ type: 'start', code, language, stdin: customInput }))
     }
 
     ws.onmessage = (event) => {
@@ -460,7 +465,7 @@ export default function App() {
       const response = await fetch(`${API_URL}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language, stdin: '' }),
+        body: JSON.stringify({ code, language, stdin: customInput || '' }),
       })
       const data = await response.json()
       if (!response.ok) {
@@ -484,7 +489,7 @@ export default function App() {
       return
     }
     const val = terminalInputVal
-    setTerminalLogs((prev) => prev + val + '\n')
+    setTerminalLogs((prev) => prev + (val ? val : '') + '\n')
     wsRef.current.send(JSON.stringify({ type: 'stdin', data: val + '\n' }))
     setTerminalInputVal('')
   }
@@ -879,6 +884,25 @@ export default function App() {
               </button>
 
               <button
+                onClick={() => setActiveTab('input')}
+                className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
+                  activeTab === 'input'
+                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-zinc-100 font-semibold'} shadow-xs border ${themeConfig.border}`
+                    : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
+                }`}
+                title="Custom Input / STDIN for programs"
+              >
+                <span>Custom Input</span>
+                {customInput.trim() ? (
+                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-blue-500/20 text-blue-400 font-bold border border-blue-500/30">
+                    {customInput.trim().split('\n').length}L
+                  </span>
+                ) : (
+                  <span className="text-[10px] opacity-60">STDIN</span>
+                )}
+              </button>
+
+              <button
                 onClick={() => setActiveTab('diagnostics')}
                 className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'diagnostics'
@@ -944,6 +968,18 @@ export default function App() {
                   </div>
 
                   <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setActiveTab('input')}
+                      className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
+                        customInput.trim()
+                          ? 'text-blue-400 border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20'
+                          : isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700/60 hover:bg-white/5 hover:text-zinc-200'
+                      }`}
+                      title="Manage standard input (STDIN)"
+                    >
+                      <span>{customInput.trim() ? '📥 STDIN Active' : '+ STDIN'}</span>
+                    </button>
+
                     {isTerminalRunning && (
                       <button
                         onClick={handleTerminalKill}
@@ -986,6 +1022,22 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Custom STDIN Active Banner */}
+                {customInput.trim() && (
+                  <div className="flex items-center justify-between text-[11px] px-2.5 py-1 mb-2 rounded bg-blue-950/40 border border-blue-500/30 text-blue-300 font-mono">
+                    <div className="flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
+                      <span>Custom STDIN attached ({customInput.trim().split('\n').length} line{customInput.trim().split('\n').length > 1 ? 's' : ''})</span>
+                    </div>
+                    <button
+                      onClick={() => setActiveTab('input')}
+                      className="text-blue-400 hover:text-blue-200 underline text-[10px] cursor-pointer font-medium"
+                    >
+                      Edit STDIN ↗
+                    </button>
+                  </div>
+                )}
+
                 {/* Main Unified Terminal Viewport */}
                 <div
                   className={`flex-1 ${isLight ? 'bg-slate-950 text-slate-100' : 'bg-[#0f1013] text-zinc-100'} rounded-lg p-3 border ${themeConfig.border} overflow-y-auto min-h-[420px] max-h-[640px] font-mono text-xs cursor-text flex flex-col shadow-inner`}
@@ -997,20 +1049,7 @@ export default function App() {
                         {terminalLogs}
                       </pre>
                       {isTerminalRunning && (
-                        <form
-                          onSubmit={handleTerminalInputSubmit}
-                          className="inline-flex items-center align-baseline ml-0.5"
-                        >
-                          <input
-                            ref={terminalInputRef}
-                            type="text"
-                            value={terminalInputVal}
-                            onChange={(e) => setTerminalInputVal(e.target.value)}
-                            autoFocus
-                            className="bg-transparent border-b border-emerald-400 outline-none font-mono text-xs text-white min-w-[70px] max-w-full px-1 py-0 caret-emerald-400 placeholder-zinc-600 focus:border-emerald-300"
-                            placeholder="type & ↵"
-                          />
-                        </form>
+                        <span className="inline-block w-2 h-3.5 bg-emerald-400 animate-pulse ml-0.5 align-middle" />
                       )}
                     </div>
                   ) : (
@@ -1020,14 +1059,117 @@ export default function App() {
                       </div>
                       <p className="font-mono text-xs font-semibold text-zinc-300">CodeLens Interactive Terminal</p>
                       <p className="text-[11px] text-zinc-500 max-w-xs leading-relaxed">
-                        Interactive standard I/O sandbox. Type prompts directly here just like in VS Code.
+                        Interactive standard I/O sandbox. Type prompts directly or pre-load Custom Input (STDIN).
                       </p>
                       <p className="text-[10px] text-zinc-600 font-mono">
                         Press <span className="text-zinc-400 font-bold">Run</span> or <span className="text-zinc-400 font-bold">⌘↵</span> to execute.
                       </p>
                     </div>
                   )}
+
+                  {/* Docked Interactive Input Bar when Running */}
+                  {isTerminalRunning && (
+                    <form
+                      onSubmit={handleTerminalInputSubmit}
+                      className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800 bg-[#0f1013]"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="text-emerald-400 font-mono text-xs font-bold pl-1">❯</span>
+                      <input
+                        ref={terminalInputRef}
+                        type="text"
+                        value={terminalInputVal}
+                        onChange={(e) => setTerminalInputVal(e.target.value)}
+                        autoFocus
+                        className="flex-1 bg-zinc-900 border border-zinc-700/80 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30"
+                        placeholder="Type input and press Enter..."
+                      />
+                      <button
+                        type="submit"
+                        className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-mono font-medium transition cursor-pointer flex items-center gap-1 shadow-xs"
+                      >
+                        <span>Send</span>
+                        <span className="text-[10px] opacity-75">↵</span>
+                      </button>
+                    </form>
+                  )}
                   <div ref={terminalBottomRef} />
+                </div>
+              </div>
+            )}
+
+            {/* Custom Input (STDIN) Tab */}
+            {activeTab === 'input' && (
+              <div className="flex flex-col h-full font-mono text-xs gap-2">
+                <div className={`flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-zinc-400'} pb-1.5 border-b ${themeConfig.border}`}>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[11px] font-mono font-semibold ${isLight ? 'text-slate-800' : 'text-zinc-300'} flex items-center gap-1.5`}>
+                      <span className="text-emerald-400">❯_</span>
+                      <span>Standard Input (STDIN)</span>
+                    </span>
+                    <span className="text-[10px] text-zinc-500 hidden sm:inline">
+                      • Passed directly to input() / scanf() / Scanner
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {customInput && (
+                      <button
+                        onClick={() => setCustomInput('')}
+                        className={`text-[10px] px-2 py-0.5 rounded border transition font-mono cursor-pointer ${
+                          isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
+                        }`}
+                        title="Clear custom input"
+                      >
+                        Clear
+                      </button>
+                    )}
+                    <button
+                      onClick={() => {
+                        const sample = language === 'python' ? '10\n20' : (language === 'java' ? '5\n1 2 3 4 5' : '42\nHello');
+                        setCustomInput(sample);
+                        showToast('✓ Sample STDIN loaded');
+                      }}
+                      className={`text-[10px] px-2 py-0.5 rounded border transition font-mono cursor-pointer ${
+                        isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
+                      }`}
+                      title="Load sample input"
+                    >
+                      Sample
+                    </button>
+                  </div>
+                </div>
+
+                <div className={`flex-1 rounded-lg border ${themeConfig.border} ${isLight ? 'bg-slate-950 text-slate-100' : 'bg-[#0f1013] text-zinc-100'} p-3 flex flex-col shadow-inner min-h-[420px]`}>
+                  <textarea
+                    value={customInput}
+                    onChange={(e) => setCustomInput(e.target.value)}
+                    placeholder={`Enter custom standard input here before running...\n\nExample for sequential inputs:\n10\n20\n\nEach line will be consumed by input() in Python, scanf() in C/C++, or Scanner in Java.`}
+                    className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-emerald-400 placeholder-zinc-600 focus:placeholder-zinc-700 selection:bg-emerald-800/40 selection:text-white"
+                    spellCheck="false"
+                  />
+                  <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-[10px] font-mono text-zinc-500">
+                    <span>
+                      {customInput.length > 0 ? (
+                        <span className="text-zinc-400 font-semibold">
+                          {customInput.split('\n').length} line{customInput.split('\n').length > 1 ? 's' : ''} • {customInput.length} chars
+                        </span>
+                      ) : (
+                        <span>No input supplied (program will receive empty stdin)</span>
+                      )}
+                    </span>
+                    <button
+                      onClick={() => {
+                        setActiveTab('console');
+                        handleRun();
+                      }}
+                      disabled={running}
+                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-mono font-medium text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95"
+                    >
+                      <span>Run with STDIN</span>
+                      <span className="text-[10px]">▶</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             )}

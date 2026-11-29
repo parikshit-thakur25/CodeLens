@@ -560,13 +560,14 @@ async def websocket_terminal_endpoint(websocket: WebSocket):
 
         code = init_msg.get("code", "")
         language = init_msg.get("language", "python")
+        stdin = init_msg.get("stdin", "")
         if not code.strip():
             await websocket.send_json({"type": "stderr", "data": "Code cannot be empty\n"})
             await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
             await websocket.close()
             return
 
-        await execute_interactive_ws(websocket, code, language)
+        await execute_interactive_ws(websocket, code, language, stdin=stdin)
     except WebSocketDisconnect:
         pass
     except Exception as e:
