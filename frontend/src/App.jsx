@@ -579,71 +579,61 @@ export default function App() {
 
   return (
     <div className={`min-h-screen ${themeConfig.bg} ${themeConfig.text} flex flex-col font-sans transition-colors duration-200 select-none`}>
-      {/* Top Navbar — Professional VS Code / Linear Aesthetic */}
+      {/* Top Navbar */}
       <header className={`border-b ${themeConfig.border} ${themeConfig.headerBg} px-4 py-2 sticky top-0 z-30 flex items-center justify-between gap-3 text-xs`}>
-        {/* Left: Clean, Minimalist Typography Logo & Workspace */}
-        <div className="flex items-center gap-3">
+        {/* Left: Brand & Files */}
+        <div className="flex items-center gap-2.5">
           <button
             onClick={() => setShowWorkspace(true)}
-            className={`p-1.5 px-2.5 rounded border ${isLight ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800' : `${themeConfig.border} hover:bg-black/10 dark:hover:bg-white/5`} transition flex items-center gap-1.5 cursor-pointer text-xs`}
+            className={`px-2.5 py-1.5 rounded border ${
+              isLight
+                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800'
+                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
+            } transition flex items-center gap-1.5 cursor-pointer text-xs`}
             title="Open Files Explorer"
           >
-            <span>📁</span>
-            <span className="font-medium hidden sm:inline">Files</span>
+            <span>Files</span>
             {workspaceFiles.length > 0 && (
-              <span className={`font-mono text-[10px] ${isLight ? 'text-slate-600 font-bold' : 'opacity-60'}`}>({workspaceFiles.length})</span>
+              <span className="text-[10px] opacity-60">({workspaceFiles.length})</span>
             )}
           </button>
 
           <button
             onClick={navigateToLanding}
-            className={`flex items-center gap-2 group cursor-pointer text-left px-2 py-1 rounded-md transition ${
-              isLight
-                ? 'hover:bg-slate-200/80 active:bg-slate-300'
-                : 'hover:bg-white/10 active:bg-white/15'
-            }`}
-            title="Return to Main Interface (Landing & Overview)"
+            className="flex items-center gap-1.5 cursor-pointer text-left px-2 py-1 rounded transition hover:opacity-80"
+            title="Return to Main Page"
           >
-            <span className="font-semibold text-sm tracking-tight flex items-center gap-1.5">
-              <span className={`font-mono text-base ${isLight ? 'text-blue-600 font-bold' : 'text-blue-400 font-bold'} group-hover:scale-110 transition-transform duration-150`}>λ</span>
-              <span className={`${isLight ? 'text-slate-900 font-extrabold' : 'text-zinc-100 font-bold'} group-hover:text-blue-500 transition-colors`}>CodeLens</span>
-              <span className={`${isLight ? 'text-slate-600 font-semibold' : 'text-zinc-500 font-normal'} text-xs`}>studio</span>
+            <span className={`font-semibold text-sm tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
+              CodeLens
             </span>
-            <span className={`hidden lg:inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded-full ${
-              isLight ? 'text-emerald-800 bg-emerald-100 border border-emerald-300 font-semibold' : 'text-emerald-400 bg-emerald-950/40 border border-emerald-800/40'
-            }`}>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Sandbox
-            </span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded transition hidden md:inline-flex items-center gap-1 font-medium ${
-              isLight ? 'text-slate-700 bg-white border border-slate-300 group-hover:border-slate-400 shadow-2xs' : 'text-zinc-300 border border-zinc-700/60 group-hover:border-zinc-500'
-            }`}>
-              ← Main Page
-            </span>
+            <span className="text-[11px] text-zinc-500 font-mono">IDE</span>
           </button>
         </div>
 
-        {/* Center: Language & Theme Vertical Dropdowns */}
+        {/* Center: Language & One-Click Background Switcher */}
         <div className="flex items-center gap-2">
-          {/* Vertical Language Dropdown */}
+          {/* Language Selector */}
           <div className="relative" onClick={(e) => e.stopPropagation()}>
             <button
-              onClick={() => {
-                setShowLangDropdown(!showLangDropdown)
-                setShowThemeDropdown(false)
-              }}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md border ${themeConfig.border} ${isLight ? 'bg-white hover:bg-slate-50 text-slate-800 shadow-xs' : 'bg-[#1e1e1e] hover:bg-[#2d2d2d] text-zinc-200'} transition cursor-pointer text-xs font-medium`}
+              onClick={() => setShowLangDropdown(!showLangDropdown)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded border ${
+                themeConfig.border
+              } ${
+                isLight
+                  ? 'bg-white hover:bg-slate-50 text-slate-800'
+                  : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
+              } transition cursor-pointer text-xs font-medium`}
             >
-              <span>{currentLangConfig.badge}</span>
               <span>{currentLangConfig.label}</span>
               <span className="text-[10px] opacity-60">▾</span>
             </button>
 
             {showLangDropdown && (
-              <div className={`absolute top-full mt-1 left-0 w-48 rounded-md shadow-2xl border ${themeConfig.border} ${isLight ? 'bg-white' : 'bg-[#252526]'} py-1 z-50 animate-fade-in`}>
-                <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-inherit">
-                  Select Language
-                </div>
+              <div
+                className={`absolute top-full mt-1 left-0 w-36 rounded border ${
+                  themeConfig.border
+                } ${isLight ? 'bg-white' : 'bg-zinc-900'} py-1 z-50 shadow-lg`}
+              >
                 {LANGUAGES.map((l) => (
                   <button
                     key={l.value}
@@ -651,112 +641,77 @@ export default function App() {
                     className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition cursor-pointer ${
                       language === l.value
                         ? 'bg-blue-600 text-white font-medium'
-                        : isLight ? 'text-slate-700 hover:bg-slate-100' : 'text-zinc-300 hover:bg-[#2a2d2e]'
+                        : isLight
+                        ? 'text-slate-700 hover:bg-slate-100'
+                        : 'text-zinc-300 hover:bg-zinc-800'
                     }`}
                   >
-                    <span className="flex items-center gap-2">
-                      <span>{l.badge}</span>
-                      <span>{l.label}</span>
-                    </span>
-                    <span className={`text-[10px] font-mono ${language === l.value ? 'text-blue-100' : 'text-zinc-500'}`}>
-                      {l.version}
-                    </span>
+                    <span>{l.label}</span>
+                    <span className="text-[10px] text-zinc-500">{l.version}</span>
                   </button>
                 ))}
               </div>
             )}
           </div>
 
-          {/* Vertical Theme / Background Dropdown */}
-          <div className="relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => {
-                setShowThemeDropdown(!showThemeDropdown)
-                setShowLangDropdown(false)
-              }}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border ${themeConfig.border} ${isLight ? 'bg-white hover:bg-slate-50 text-slate-700 shadow-xs' : 'bg-[#1e1e1e] hover:bg-[#2d2d2d] text-zinc-300'} transition cursor-pointer text-xs`}
-              title="Change Editor Theme & Background"
-            >
-              <span>🎨</span>
-              <span className="hidden md:inline">{themeConfig.label}</span>
-              <span className="text-[10px] opacity-60">▾</span>
-            </button>
-
-            {showThemeDropdown && (
-              <div className={`absolute top-full mt-1 right-0 w-44 rounded-md shadow-2xl border ${themeConfig.border} ${isLight ? 'bg-white' : 'bg-[#252526]'} py-1 z-50 animate-fade-in`}>
-                <div className="px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-zinc-500 border-b border-inherit">
-                  Editor Theme
-                </div>
-                {THEMES.map((t) => (
-                  <button
-                    key={t.value}
-                    onClick={() => {
-                      setCurrentTheme(t.value)
-                      setShowThemeDropdown(false)
-                    }}
-                    className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition cursor-pointer ${
-                      currentTheme === t.value
-                        ? 'bg-blue-600 text-white font-medium'
-                        : isLight ? 'text-slate-700 hover:bg-slate-100' : 'text-zinc-300 hover:bg-[#2a2d2e]'
-                    }`}
-                  >
-                    <span>{t.label}</span>
-                    {currentTheme === t.value && <span>✓</span>}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Simple 1-Click Background / Theme Switcher */}
+          <button
+            onClick={() => setCurrentTheme(isLight ? 'vscode-dark' : 'light')}
+            className={`p-1.5 px-2.5 rounded border ${
+              isLight
+                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800'
+                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
+            } transition cursor-pointer text-xs flex items-center justify-center`}
+            title={isLight ? 'Switch to Dark Mode (One-Click)' : 'Switch to Light Mode (One-Click)'}
+          >
+            <span className="text-sm leading-none">{isLight ? '🌙' : '☀️'}</span>
+          </button>
         </div>
 
         {/* Right: Action Buttons */}
         <div className="flex items-center gap-2">
-          {/* Polished Fast Run Button */}
+          {/* Normal Simple Run Button */}
           <button
             onClick={handleRun}
             disabled={running || analyzing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium text-xs transition cursor-pointer active:scale-95 shadow-sm bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex items-center gap-1.5 px-4 py-1.5 rounded font-medium text-xs transition cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
             title="Execute Code (⌘+Enter)"
           >
-            {running ? (
-              <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            ) : (
-              <span className="text-xs">▶</span>
+            {running && (
+              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
             )}
             <span>Run</span>
-            <kbd className="hidden md:inline-block px-1 py-0.2 text-[9px] font-mono bg-black/25 rounded opacity-80">⌘↵</kbd>
           </button>
 
-          {/* Polished Analyze Button */}
+          {/* Normal Simple Analyze Button */}
           <button
             onClick={handleAnalyze}
             disabled={running || analyzing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md font-medium text-xs transition cursor-pointer active:scale-95 shadow-sm bg-indigo-600 hover:bg-indigo-500 text-white border border-indigo-500/40 disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Algorithmic AST Analysis (⇧+⌘+Enter)"
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded font-medium text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+              isLight
+                ? 'bg-slate-800 hover:bg-slate-900 text-white'
+                : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700'
+            }`}
+            title="Analyze Complexity (⇧+⌘+Enter)"
           >
-            {analyzing ? (
-              <svg className="animate-spin h-3.5 w-3.5" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            ) : (
-              <span className="text-xs">⚡</span>
+            {analyzing && (
+              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
             )}
             <span>Analyze</span>
-            <kbd className="hidden md:inline-block px-1 py-0.2 text-[9px] font-mono bg-black/25 rounded opacity-80">⇧⌘↵</kbd>
           </button>
 
-          {/* History Icon */}
+          {/* Normal History Button */}
           <button
             onClick={handleToggleHistory}
             disabled={historyLoading}
-            className={`p-1.5 rounded-md border ${isLight ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-700' : `${themeConfig.border} hover:bg-black/10 dark:hover:bg-white/5 text-zinc-400 hover:text-zinc-200`} transition cursor-pointer text-xs`}
+            className={`px-2.5 py-1.5 rounded border ${
+              isLight
+                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-700'
+                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-300'
+            } transition cursor-pointer text-xs`}
             title="Past Analysis Records"
           >
-            📜
+            History
           </button>
         </div>
       </header>
@@ -871,34 +826,27 @@ export default function App() {
                 onClick={() => setActiveTab('console')}
                 className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'console'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-zinc-100 font-semibold'} shadow-xs border ${themeConfig.border}`
+                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
                     : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 <span>Terminal</span>
-                {isTerminalRunning ? (
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                ) : runResult ? (
-                  <span className={`inline-block w-1.5 h-1.5 rounded-full ${runResult.success ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                ) : null}
               </button>
 
               <button
                 onClick={() => setActiveTab('input')}
                 className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'input'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-zinc-100 font-semibold'} shadow-xs border ${themeConfig.border}`
+                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
                     : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
                 title="Custom Input / STDIN for programs"
               >
                 <span>Custom Input</span>
-                {customInput.trim() ? (
-                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-blue-500/20 text-blue-400 font-bold border border-blue-500/30">
-                    {customInput.trim().split('\n').length}L
+                {customInput.trim() && (
+                  <span className="text-[10px] text-zinc-400 font-mono">
+                    ({customInput.trim().split('\n').length}L)
                   </span>
-                ) : (
-                  <span className="text-[10px] opacity-60">STDIN</span>
                 )}
               </button>
 
@@ -906,12 +854,11 @@ export default function App() {
                 onClick={() => setActiveTab('diagnostics')}
                 className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
                   activeTab === 'diagnostics'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-zinc-100 font-semibold'} shadow-xs border ${themeConfig.border}`
+                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
                     : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
                 }`}
               >
                 <span>Complexity Diagnostics</span>
-                {analysisResult && <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-500" />}
               </button>
             </div>
 
@@ -946,20 +893,18 @@ export default function App() {
                 <div className={`flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-zinc-400'} mb-2 pb-1.5 border-b ${themeConfig.border}`}>
                   <div className="flex items-center gap-2">
                     <span className={`text-[11px] font-mono font-semibold ${isLight ? 'text-slate-800' : 'text-zinc-300'}`}>
-                      Interactive Terminal
+                      Terminal Output
                     </span>
                     {isTerminalRunning ? (
-                      <span className="flex items-center gap-1.5 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">
                         Running ({language.toUpperCase()})
                       </span>
                     ) : runResult ? (
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded flex items-center gap-1.5 ${
+                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${
                         runResult.success
-                          ? isLight ? 'bg-emerald-100 text-emerald-800' : 'bg-emerald-500/10 text-emerald-400'
-                          : isLight ? 'bg-rose-100 text-rose-800' : 'bg-rose-500/10 text-rose-400'
+                          ? isLight ? 'bg-slate-100 text-slate-800' : 'bg-zinc-800 text-zinc-300'
+                          : 'bg-rose-950/40 text-rose-400 border border-rose-800/40'
                       }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${runResult.success ? 'bg-emerald-500' : 'bg-rose-500'}`} />
                         Exit {runResult.exit_code ?? 0} ({runResult.execution_time_ms} ms)
                       </span>
                     ) : (
@@ -972,21 +917,20 @@ export default function App() {
                       onClick={() => setActiveTab('input')}
                       className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
                         customInput.trim()
-                          ? 'text-blue-400 border-blue-500/40 bg-blue-500/10 hover:bg-blue-500/20'
-                          : isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700/60 hover:bg-white/5 hover:text-zinc-200'
+                          ? 'text-zinc-200 border-zinc-500 bg-zinc-800'
+                          : isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
                       }`}
                       title="Manage standard input (STDIN)"
                     >
-                      <span>{customInput.trim() ? '📥 STDIN Active' : '+ STDIN'}</span>
+                      <span>{customInput.trim() ? 'STDIN Active' : '+ STDIN'}</span>
                     </button>
 
                     {isTerminalRunning && (
                       <button
                         onClick={handleTerminalKill}
-                        className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer transition shadow-xs"
+                        className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer transition"
                         title="Stop running program (Ctrl+C)"
                       >
-                        <span>■</span>
                         <span>Stop</span>
                       </button>
                     )}
@@ -998,11 +942,10 @@ export default function App() {
                           showToast('✓ Terminal logs copied')
                         }}
                         className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
-                          isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700/60 hover:bg-white/5 hover:text-zinc-200'
+                          isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
                         }`}
                         title="Copy terminal output"
                       >
-                        <span>📋</span>
                         <span>Copy</span>
                       </button>
                     )}
@@ -1013,7 +956,7 @@ export default function App() {
                         setRunResult(null)
                       }}
                       className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
-                        isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700/60 hover:bg-white/5 hover:text-zinc-200'
+                        isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
                       }`}
                       title="Clear terminal"
                     >
@@ -1022,16 +965,15 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Custom STDIN Active Banner */}
+                {/* Custom STDIN Active Notice */}
                 {customInput.trim() && (
-                  <div className="flex items-center justify-between text-[11px] px-2.5 py-1 mb-2 rounded bg-blue-950/40 border border-blue-500/30 text-blue-300 font-mono">
+                  <div className="flex items-center justify-between text-[11px] px-2.5 py-1 mb-2 rounded bg-zinc-800/80 border border-zinc-700 text-zinc-300 font-mono">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
-                      <span>Custom STDIN attached ({customInput.trim().split('\n').length} line{customInput.trim().split('\n').length > 1 ? 's' : ''})</span>
+                      <span>STDIN attached ({customInput.trim().split('\n').length} line{customInput.trim().split('\n').length > 1 ? 's' : ''})</span>
                     </div>
                     <button
                       onClick={() => setActiveTab('input')}
-                      className="text-blue-400 hover:text-blue-200 underline text-[10px] cursor-pointer font-medium"
+                      className="text-zinc-400 hover:text-white underline text-[10px] cursor-pointer"
                     >
                       Edit STDIN ↗
                     </button>
@@ -1040,29 +982,26 @@ export default function App() {
 
                 {/* Main Unified Terminal Viewport */}
                 <div
-                  className={`flex-1 ${isLight ? 'bg-slate-950 text-slate-100' : 'bg-[#0f1013] text-zinc-100'} rounded-lg p-3 border ${themeConfig.border} overflow-y-auto min-h-[420px] max-h-[640px] font-mono text-xs cursor-text flex flex-col shadow-inner`}
+                  className={`flex-1 ${isLight ? 'bg-slate-950 text-white' : 'bg-[#0f1013] text-white'} rounded-lg p-3 border ${themeConfig.border} overflow-y-auto min-h-[420px] max-h-[640px] font-mono text-xs cursor-text flex flex-col`}
                   onClick={() => terminalInputRef.current?.focus()}
                 >
                   {terminalLogs ? (
                     <div className="flex-1 font-mono text-xs leading-relaxed">
-                      <pre className="whitespace-pre-wrap font-mono inline text-emerald-400/90 selection:bg-emerald-800/40 selection:text-white">
+                      <pre className="whitespace-pre-wrap font-mono inline text-white selection:bg-zinc-700 selection:text-white">
                         {terminalLogs}
                       </pre>
                       {isTerminalRunning && (
-                        <span className="inline-block w-2 h-3.5 bg-emerald-400 animate-pulse ml-0.5 align-middle" />
+                        <span className="inline-block w-2 h-3.5 bg-white animate-pulse ml-0.5 align-middle" />
                       )}
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center flex-1 py-16 gap-2 text-center select-none text-zinc-500">
-                      <div className="w-9 h-9 rounded-full bg-zinc-900 border border-zinc-800 flex items-center justify-center text-emerald-400 font-mono text-sm shadow-inner">
-                        ❯_
-                      </div>
-                      <p className="font-mono text-xs font-semibold text-zinc-300">CodeLens Interactive Terminal</p>
+                      <p className="font-mono text-xs font-semibold text-zinc-300">Terminal</p>
                       <p className="text-[11px] text-zinc-500 max-w-xs leading-relaxed">
-                        Interactive standard I/O sandbox. Type prompts directly or pre-load Custom Input (STDIN).
+                        Output will be displayed here in white text.
                       </p>
                       <p className="text-[10px] text-zinc-600 font-mono">
-                        Press <span className="text-zinc-400 font-bold">Run</span> or <span className="text-zinc-400 font-bold">⌘↵</span> to execute.
+                        Press Run or ⌘↵ to execute.
                       </p>
                     </div>
                   )}
@@ -1074,22 +1013,21 @@ export default function App() {
                       className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800 bg-[#0f1013]"
                       onClick={(e) => e.stopPropagation()}
                     >
-                      <span className="text-emerald-400 font-mono text-xs font-bold pl-1">❯</span>
+                      <span className="text-zinc-400 font-mono text-xs font-bold pl-1">❯</span>
                       <input
                         ref={terminalInputRef}
                         type="text"
                         value={terminalInputVal}
                         onChange={(e) => setTerminalInputVal(e.target.value)}
                         autoFocus
-                        className="flex-1 bg-zinc-900 border border-zinc-700/80 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400/30"
+                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
                         placeholder="Type input and press Enter..."
                       />
                       <button
                         type="submit"
-                        className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded text-xs font-mono font-medium transition cursor-pointer flex items-center gap-1 shadow-xs"
+                        className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 rounded text-xs font-mono font-medium transition cursor-pointer"
                       >
-                        <span>Send</span>
-                        <span className="text-[10px] opacity-75">↵</span>
+                        Send ↵
                       </button>
                     </form>
                   )}
@@ -1104,11 +1042,10 @@ export default function App() {
                 <div className={`flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-zinc-400'} pb-1.5 border-b ${themeConfig.border}`}>
                   <div className="flex items-center gap-2">
                     <span className={`text-[11px] font-mono font-semibold ${isLight ? 'text-slate-800' : 'text-zinc-300'} flex items-center gap-1.5`}>
-                      <span className="text-emerald-400">❯_</span>
                       <span>Standard Input (STDIN)</span>
                     </span>
                     <span className="text-[10px] text-zinc-500 hidden sm:inline">
-                      • Passed directly to input() / scanf() / Scanner
+                      • Passed to input() / scanf() / Scanner
                     </span>
                   </div>
 
@@ -1140,22 +1077,22 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className={`flex-1 rounded-lg border ${themeConfig.border} ${isLight ? 'bg-slate-950 text-slate-100' : 'bg-[#0f1013] text-zinc-100'} p-3 flex flex-col shadow-inner min-h-[420px]`}>
+                <div className={`flex-1 rounded-lg border ${themeConfig.border} ${isLight ? 'bg-slate-950 text-white' : 'bg-[#0f1013] text-white'} p-3 flex flex-col min-h-[420px]`}>
                   <textarea
                     value={customInput}
                     onChange={(e) => setCustomInput(e.target.value)}
-                    placeholder={`Enter custom standard input here before running...\n\nExample for sequential inputs:\n10\n20\n\nEach line will be consumed by input() in Python, scanf() in C/C++, or Scanner in Java.`}
-                    className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-emerald-400 placeholder-zinc-600 focus:placeholder-zinc-700 selection:bg-emerald-800/40 selection:text-white"
+                    placeholder={`Enter standard input (stdin) here before running...\n\nExample for sequential inputs:\n10\n20\n\nEach line will be consumed by input() in Python, scanf() in C/C++, or Scanner in Java.`}
+                    className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-white placeholder-zinc-500 focus:placeholder-zinc-600 selection:bg-zinc-700 selection:text-white"
                     spellCheck="false"
                   />
                   <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-[10px] font-mono text-zinc-500">
                     <span>
                       {customInput.length > 0 ? (
-                        <span className="text-zinc-400 font-semibold">
+                        <span className="text-zinc-300 font-semibold">
                           {customInput.split('\n').length} line{customInput.split('\n').length > 1 ? 's' : ''} • {customInput.length} chars
                         </span>
                       ) : (
-                        <span>No input supplied (program will receive empty stdin)</span>
+                        <span>No input supplied</span>
                       )}
                     </span>
                     <button
@@ -1164,10 +1101,9 @@ export default function App() {
                         handleRun();
                       }}
                       disabled={running}
-                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white rounded font-mono font-medium text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm active:scale-95"
+                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-mono font-medium text-xs transition cursor-pointer flex items-center gap-1.5"
                     >
                       <span>Run with STDIN</span>
-                      <span className="text-[10px]">▶</span>
                     </button>
                   </div>
                 </div>
