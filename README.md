@@ -43,7 +43,7 @@ I built **CodeLens Studio** to solve both problems in one free, zero-setup brows
 
 ## ✨ Features & Architecture
 
-- **Living Flowchart Graph**: Code folds into standard flowchart shapes (*Terminal, Process, Loop Hexagon, Decision Diamond, I/O Parallelogram*). Step through execution, inspect path counts (`×7`, `×6`), or drag nodes with physics springs.
+- **Living Flowchart Graph (Right-Side Live Panel)**: Code dynamically parses into standard flowchart shapes on the right side of the editor. Features dedicated **Elongated Loop Hexagons** for `for` loops with connected **Exit Circle Junctions** indicating loop completion, **Decision Diamonds** for conditional branches and `while`/`do-while` loops, **I/O Parallelograms** for input/output streams, and clean arrow routing without text or point clipping.
 - **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13.2)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
 - **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks.
 - **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P`), and shortcuts.
@@ -70,12 +70,30 @@ Rather than timing volatile millisecond execution benchmarks, the compiler inspe
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Tools & Technologies
 
-- **Frontend**: React 19, Vite, Monaco Editor, Tailwind CSS, Lucide Icons, Pure SVG Flowchart Engine.
-- **Backend**: FastAPI (Python 3.12), Python `ast` module, Tree-Sitter (`c`, `cpp`, `java`).
-- **Execution**: Subprocess cloud sandbox container with Judge0 fallback.
-- **Deployment**: Render Cloud (FastAPI backend + Vite frontend) with custom domain routing.
+<div align="center">
+
+| Category | Tool / Technology | Role & Integration |
+|:---|:---|:---|
+| **Frontend Core** | <img src="https://skillicons.dev/icons?i=react" width="28" valign="middle"/> **React 19** | Concurrent UI state, reactive live code binding & component orchestration |
+| **Build Tool** | <img src="https://skillicons.dev/icons?i=vite" width="28" valign="middle"/> **Vite** | Blazing-fast Hot Module Replacement (HMR) & optimized production bundling |
+| **Code Editor** | <img src="https://skillicons.dev/icons?i=vscode" width="28" valign="middle"/> **Monaco Editor** | Industrial-grade VS Code editor core with pure pitch-black (`#000000`) & crisp white themes |
+| **Flowchart Engine** | <img src="https://skillicons.dev/icons?i=svg" width="28" valign="middle"/> **Living SVG Engine** | Real-time vector graph renderer mapping loops into preparation hexagons, exit junctions & diamonds |
+| **Styling** | <img src="https://skillicons.dev/icons?i=tailwind" width="28" valign="middle"/> **Tailwind CSS** | Custom high-contrast dark/light mode, responsive drawers, and utility design tokens |
+| **Backend API** | <img src="https://skillicons.dev/icons?i=fastapi" width="28" valign="middle"/> **FastAPI** | High-throughput asynchronous REST server with Pydantic type validation & auto OpenAPI docs |
+| **Web Server** | <img src="https://skillicons.dev/icons?i=python" width="28" valign="middle"/> **Uvicorn** | ASGI server handling concurrent execution requests and standard I/O streaming |
+| **AST Parser** | <img src="https://skillicons.dev/icons?i=py" width="28" valign="middle"/> **Python `ast`** | Lexical tree analysis for algorithmic depth detection without executing untrusted code |
+| **Grammar Engine** | <img src="https://skillicons.dev/icons?i=c" width="28" valign="middle"/> **Tree-Sitter** | Incremental concrete syntax tree parsing for C, C++, and Java syntax graphs |
+| **C / C++ Compiler** | <img src="https://skillicons.dev/icons?i=cpp" width="28" valign="middle"/> **GCC 13.2 / G++ 20** | Native GNU toolchain for sub-second compilation and execution |
+| **Java Runtime** | <img src="https://skillicons.dev/icons?i=java" width="28" valign="middle"/> **OpenJDK 21 (LTS)** | Production Java virtual machine supporting modern JDK features |
+| **Cloud Execution** | <img src="https://skillicons.dev/icons?i=linux" width="28" valign="middle"/> **Sandbox Runner** | Multi-tier execution sandbox (Native Subprocess + Judge0 CE fallback) with 5s hard timeout |
+| **Version Control** | <img src="https://skillicons.dev/icons?i=git" width="28" valign="middle"/> **Git & GitHub** | Distributed source control, automated verification suites & release tags |
+
+</div>
+
+<br/>
+
 
 ---
 
