@@ -67,8 +67,23 @@ export default function App() {
     if (typeof window !== 'undefined' && (window.location.hash.includes('compiler') || window.location.hash.includes('studio'))) {
       return 'compiler'
     }
-    return 'compiler'
+    return 'landing'
   })
+
+  // Listen to browser hash changes for smooth back/forward navigation
+  useEffect(() => {
+    const handleHashChange = () => {
+      if (typeof window !== 'undefined') {
+        if (window.location.hash.includes('compiler') || window.location.hash.includes('studio')) {
+          setCurrentView('compiler')
+        } else {
+          setCurrentView('landing')
+        }
+      }
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
 
   // File list matching the screenshot
   const [files, setFiles] = useState([
@@ -362,7 +377,14 @@ export default function App() {
   const activeSpectrumIdx = analysisResult ? getSpectrumIndex(analysisResult.estimated_time_complexity) : -1
 
   if (currentView === 'landing') {
-    return <LandingPage onLaunchStudio={() => setCurrentView('compiler')} />
+    return (
+      <LandingPage
+        onLaunchStudio={() => {
+          if (typeof window !== 'undefined') window.location.hash = 'studio'
+          setCurrentView('compiler')
+        }}
+      />
+    )
   }
 
   return (
@@ -371,8 +393,15 @@ export default function App() {
       <header className={`h-10 border-b px-3 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-slate-200' : 'bg-[#0c0d10] border-[#1f232b]'}`}>
         {/* Left: Brand & Breadcrumb */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 font-bold text-sm text-white">
-            <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-mono shadow-xs">
+          <div
+            onClick={() => {
+              if (typeof window !== 'undefined') window.location.hash = ''
+              setCurrentView('landing')
+            }}
+            className="flex items-center gap-2 font-bold text-sm text-white cursor-pointer hover:opacity-85 transition group"
+            title="Return to Home & Video Tutorial"
+          >
+            <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-mono shadow-xs group-hover:scale-105 transition-transform">
               ⚡
             </div>
             <span className={`font-semibold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>CodeLens</span>
@@ -403,6 +432,18 @@ export default function App() {
 
         {/* Right: Actions & Theme Toggle */}
         <div className="flex items-center gap-2.5 text-xs">
+          <button
+            onClick={() => {
+              if (typeof window !== 'undefined') window.location.hash = ''
+              setCurrentView('landing')
+            }}
+            className="text-zinc-400 hover:text-white transition px-2 py-1 rounded hover:bg-zinc-800/60 text-xs cursor-pointer flex items-center gap-1"
+            title="Return to Landing Page & Video Walkthrough"
+          >
+            <span>🏠</span>
+            <span className="hidden sm:inline">Landing / Guide</span>
+          </button>
+
           <span className={`hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono border ${
             isLight ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
           }`}>
