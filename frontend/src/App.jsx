@@ -1,124 +1,50 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import LandingPage from './LandingPage'
 
 const LANGUAGES = [
-  { value: 'python', label: 'Python 3', monaco: 'python', ext: 'main.py', version: 'v3.12', badge: '🐍' },
-  { value: 'c', label: 'C', monaco: 'c', ext: 'main.c', version: 'GCC 13', badge: '🔷' },
-  { value: 'cpp', label: 'C++ 20', monaco: 'cpp', ext: 'main.cpp', version: 'GCC 13', badge: '⚡' },
-  { value: 'java', label: 'Java 21', monaco: 'java', ext: 'Main.java', version: 'v21', badge: '☕' },
-]
-
-const THEMES = [
-  { value: 'vscode-dark', label: 'VS Code Dark', monacoTheme: 'vs-dark', bg: 'bg-[#1e1e1e]', surface: 'bg-[#252526]', border: 'border-[#3c3c3c]', text: 'text-[#cccccc]', headerBg: 'bg-[#323233]' },
-  { value: 'obsidian', label: 'Obsidian Black', monacoTheme: 'vs-dark', bg: 'bg-[#0d1117]', surface: 'bg-[#161b22]', border: 'border-[#30363d]', text: 'text-slate-200', headerBg: 'bg-[#161b22]' },
-  { value: 'light', label: 'Clean Light', monacoTheme: 'vs', bg: 'bg-[#f8fafc]', surface: 'bg-white', border: 'border-slate-200', text: 'text-slate-800', headerBg: 'bg-slate-100' },
+  { value: 'cpp', label: 'C++', monaco: 'cpp', ext: 'p.cpp', version: 'GCC 13', badge: 'cpp' },
+  { value: 'python', label: 'Python', monaco: 'python', ext: 'main.py', version: 'v3.12', badge: 'py' },
+  { value: 'c', label: 'C', monaco: 'c', ext: 'main.c', version: 'GCC 13', badge: 'c' },
+  { value: 'java', label: 'Java', monaco: 'java', ext: 'Main.java', version: 'v21', badge: 'java' },
 ]
 
 const DEFAULT_CODE = {
-  python: `def binary_search(arr, target):
-    """
-    Classic binary search: O(log n) time, O(1) space.
-    Halves search space at each iteration.
-    """
-    low = 0
-    high = len(arr) - 1
-    
-    while low <= high:
-        mid = (low + high) // 2
-        if arr[mid] == target:
-            return mid
-        elif arr[mid] < target:
-            low = mid + 1
-        else:
-            high = mid - 1
-            
-    return -1
+  cpp: `#include <stdio.h>
 
-# Sample execution test:
-dataset = [2, 7, 11, 15, 24, 38, 56, 72, 91, 105]
-target = 38
-idx = binary_search(dataset, target)
-print(f"Dataset: {dataset}")
-print(f"Target {target} located at index: {idx}")
+int main() {
+    // Loop from 1 to 5
+    for (int i = 1; i <= 5; i++) {
+        printf(%d\n, i);
+    }
+
+    return 0;
+}
+`,
+  python: `def main():
+    # Loop from 1 to 5
+    for i in range(1, 6):
+        print(i)
+
+if __name__ == __main__:
+    main()
 `,
   c: `#include <stdio.h>
 
-/**
- * Binary Search in C: O(log n) Time | O(1) Auxiliary Space
- */
-int binarySearch(int arr[], int size, int target) {
-    int low = 0, high = size - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}
-
 int main() {
-    int dataset[] = {2, 7, 11, 15, 24, 38, 56, 72, 91, 105};
-    int size = sizeof(dataset) / sizeof(dataset[0]);
-    int target = 38;
-    int idx = binarySearch(dataset, size, target);
-    printf("Dataset size: %d\\n", size);
-    printf("Target %d located at index: %d\\n", target, idx);
+    // Loop from 1 to 5
+    for (int i = 1; i <= 5; i++) {
+        printf(%d\n, i);
+    }
     return 0;
 }
 `,
-  cpp: `#include <iostream>
-#include <vector>
-
-using namespace std;
-
-// Binary Search: O(log n) Time | O(1) Auxiliary Space
-int binarySearch(const vector<int>& arr, int target) {
-    int low = 0, high = arr.size() - 1;
-    while (low <= high) {
-        int mid = low + (high - low) / 2;
-        if (arr[mid] == target) return mid;
-        if (arr[mid] < target) low = mid + 1;
-        else high = mid - 1;
-    }
-    return -1;
-}
-
-int main() {
-    vector<int> dataset = {2, 7, 11, 15, 24, 38, 56, 72, 91, 105};
-    int target = 38;
-    cout << "Dataset: [";
-    for (size_t i = 0; i < dataset.size(); ++i) {
-        cout << dataset[i] << (i + 1 < dataset.size() ? ", " : "");
-    }
-    cout << "]" << endl;
-    cout << "Target " << target << " located at index: " << binarySearch(dataset, target) << endl;
-    return 0;
-}
-`,
-  java: `import java.util.*;
-
-public class Main {
-    /**
-     * Binary Search: O(log n) Time | O(1) Auxiliary Space
-     */
-    public static int binarySearch(int[] arr, int target) {
-        int low = 0, high = arr.length - 1;
-        while (low <= high) {
-            int mid = low + (high - low) / 2;
-            if (arr[mid] == target) return mid;
-            if (arr[mid] < target) low = mid + 1;
-            else high = mid - 1;
-        }
-        return -1;
-    }
-
+  java: `public class Main {
     public static void main(String[] args) {
-        int[] dataset = {2, 7, 11, 15, 24, 38, 56, 72, 91, 105};
-        int target = 38;
-        System.out.println("Dataset: " + Arrays.toString(dataset));
-        System.out.println("Target " + target + " located at index: " + binarySearch(dataset, target));
+        // Loop from 1 to 5
+        for (int i = 1; i <= 5; i++) {
+            System.out.println(i);
+        }
     }
 }
 `,
@@ -141,255 +67,119 @@ export default function App() {
     if (typeof window !== 'undefined' && (window.location.hash.includes('compiler') || window.location.hash.includes('studio'))) {
       return 'compiler'
     }
-    return 'landing'
+    return 'compiler'
   })
 
-  const [language, setLanguage] = useState('python')
-  const [code, setCode] = useState(DEFAULT_CODE.python)
-  const [currentFileName, setCurrentFileName] = useState('main.py')
+  // File list matching the screenshot
+  const [files, setFiles] = useState([
+    { id: '1', name: 'main.py', language: 'python', ext: 'py', code: DEFAULT_CODE.python },
+    { id: '2', name: 'p.cpp', language: 'cpp', ext: 'cpp', code: DEFAULT_CODE.cpp },
+    { id: '3', name: 'main.c', language: 'c', ext: 'c', code: DEFAULT_CODE.c },
+    { id: '4', name: 'Main.java', language: 'java', ext: 'java', code: DEFAULT_CODE.java },
+  ])
+  const [activeFileId, setActiveFileId] = useState('2') // p.cpp active by default
+
+  const activeFile = files.find((f) => f.id === activeFileId) || files[1]
+  const language = activeFile.language
+  const code = activeFile.code
+  const currentFileName = activeFile.name
+
+  const setCode = (newCode) => {
+    setFiles((prev) => prev.map((f) => (f.id === activeFileId ? { ...f, code: newCode } : f)))
+  }
+
+  // Sidebar & Layout State
+  const [showSidebar, setShowSidebar] = useState(true)
+  const [activeActivityTab, setActiveActivityTab] = useState('files') // 'files', 'search', 'git', 'share'
+  const [bottomTab, setBottomTab] = useState('output') // 'output', 'input', 'diagnostics'
+  const [isBottomCollapsed, setIsBottomCollapsed] = useState(false)
+  const [isBottomMaximized, setIsBottomMaximized] = useState(false)
+
+  // Execution & Terminal State
   const [terminalLogs, setTerminalLogs] = useState('')
   const [terminalInputVal, setTerminalInputVal] = useState('')
   const [customInput, setCustomInput] = useState('')
   const [isTerminalRunning, setIsTerminalRunning] = useState(false)
+  const [running, setRunning] = useState(false)
+  const [analyzing, setAnalyzing] = useState(false)
+  const [runResult, setRunResult] = useState(null)
+  const [analysisResult, setAnalysisResult] = useState(null)
+  const [error, setError] = useState('')
+
+  // Theme & Telemetry
+  const [isLight, setIsLight] = useState(false)
+  const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 })
+  const [toast, setToast] = useState('')
+
+  // Modals & Popups
+  const [showCommandPalette, setShowCommandPalette] = useState(false)
+  const [showShortcutsModal, setShowShortcutsModal] = useState(false)
+  const [showAboutModal, setShowAboutModal] = useState(false)
+
   const wsRef = useRef(null)
   const terminalBottomRef = useRef(null)
   const terminalInputRef = useRef(null)
-
-  // Auto-scroll terminal to bottom when new logs or prompts arrive
-  useEffect(() => {
-    terminalBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [terminalLogs, isTerminalRunning])
-
-  // Dropdown States
-  const [showLangDropdown, setShowLangDropdown] = useState(false)
-  const [showThemeDropdown, setShowThemeDropdown] = useState(false)
-  const [currentTheme, setCurrentTheme] = useState('vscode-dark')
-
-  // Status & Results
-  const [analysisResult, setAnalysisResult] = useState(null)
-  const [runResult, setRunResult] = useState(null)
-  const [activeTab, setActiveTab] = useState('console')
-
-  const [analyzing, setAnalyzing] = useState(false)
-  const [running, setRunning] = useState(false)
-  const [error, setError] = useState('')
-
-  // Editor telemetry
-  const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 })
-  const [copied, setCopied] = useState(false)
-  const [toast, setToast] = useState('')
+  const editorRef = useRef(null)
 
   const showToast = (msg) => {
     setToast(msg)
     setTimeout(() => setToast(''), 2400)
   }
 
-  // File Workspace State (Local persistent storage)
-  const [showWorkspace, setShowWorkspace] = useState(false)
-  const [workspaceFiles, setWorkspaceFiles] = useState([])
-  const [workspaceLang, setWorkspaceLang] = useState('all')
-  const [saveModalOpen, setSaveModalOpen] = useState(false)
-  const [saveFileName, setSaveFileName] = useState('')
-
-  // History State
-  const [history, setHistory] = useState([])
-  const [showHistory, setShowHistory] = useState(false)
-  const [historyLoading, setHistoryLoading] = useState(false)
-
-  const editorRef = useRef(null)
-
-  // Synchronize browser back/forward buttons (<- left arrow navigation)
+  // Auto-scroll terminal
   useEffect(() => {
-    const handlePopState = () => {
-      const isCompiler = window.location.hash.includes('compiler') || window.location.hash.includes('studio')
-      setCurrentView(isCompiler ? 'compiler' : 'landing')
-    }
+    terminalBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [terminalLogs, isTerminalRunning])
 
-    window.addEventListener('popstate', handlePopState)
-    window.addEventListener('hashchange', handlePopState)
-    return () => {
-      window.removeEventListener('popstate', handlePopState)
-      window.removeEventListener('hashchange', handlePopState)
-    }
-  }, [])
-
-  const navigateToCompiler = () => {
-    window.history.pushState({ view: 'compiler' }, '', '#compiler')
-    setCurrentView('compiler')
+  const handleSelectFile = (file) => {
+    setActiveFileId(file.id)
   }
 
-  const navigateToLanding = () => {
-    try {
-      window.history.pushState({ view: 'landing' }, '', window.location.pathname || '/')
-    } catch {
-      window.location.hash = ''
-    }
-    setCurrentView('landing')
-  }
+  const handleCreateNewFile = () => {
+    const name = prompt('Enter file name (e.g. test.cpp, app.py):', 'code.cpp')
+    if (!name) return
+    const ext = name.split('.').pop().toLowerCase()
+    let lang = 'python'
+    if (ext === 'cpp' || ext === 'cc') lang = 'cpp'
+    else if (ext === 'c') lang = 'c'
+    else if (ext === 'java') lang = 'java'
 
-  // Close dropdowns on outside click
-  useEffect(() => {
-    const closeDropdowns = () => {
-      setShowLangDropdown(false)
-      setShowThemeDropdown(false)
-    }
-    window.addEventListener('click', closeDropdowns)
-    return () => window.removeEventListener('click', closeDropdowns)
-  }, [])
-
-  // Load persistent workspace files on mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('codelens_workspace_files') || localStorage.getItem('codelens_guest_files')
-      if (saved) {
-        setWorkspaceFiles(JSON.parse(saved))
-      }
-    } catch (_) {}
-  }, [])
-
-  const handleEditorDidMount = (editor) => {
-    editorRef.current = editor
-    editor.onDidChangeCursorPosition((e) => {
-      setCursorPos({
-        line: e.position.lineNumber,
-        col: e.position.column,
-      })
-    })
-  }
-
-  const handleLanguageChange = (newLang) => {
-    setLanguage(newLang)
-    setCode(DEFAULT_CODE[newLang])
-    const cfg = LANGUAGES.find((l) => l.value === newLang)
-    setCurrentFileName(cfg ? cfg.ext : 'snippet.txt')
-    setAnalysisResult(null)
-    setRunResult(null)
-    setError('')
-    setShowLangDropdown(false)
-  }
-
-  const jumpToLine = (lineNumber) => {
-    if (!editorRef.current) return
-    editorRef.current.revealLineInCenter(lineNumber)
-    editorRef.current.setPosition({ lineNumber, column: 1 })
-    editorRef.current.focus()
-  }
-
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(code)
-    setCopied(true)
-    showToast('✓ Code copied to clipboard')
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  const handleDownloadFile = () => {
-    const blob = new Blob([code], { type: 'text/plain;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const link = document.createElement('a')
-    link.href = url
-    link.download = currentFileName || `code.${language}`
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-    URL.revokeObjectURL(url)
-    showToast(`✓ Exported ${link.download}`)
-  }
-
-  // --- File Workspace Handlers (100% Local Browser Persistence) ---
-  const handleOpenSaveModal = () => {
-    setSaveFileName(currentFileName || `solution.${language === 'python' ? 'py' : language === 'cpp' ? 'cpp' : language === 'c' ? 'c' : 'java'}`)
-    setSaveModalOpen(true)
-  }
-
-  const handleSaveFileConfirm = () => {
-    if (!saveFileName.trim()) return
-    const name = saveFileName.trim()
     const newFile = {
-      id: Date.now(),
+      id: String(Date.now()),
       name,
-      language,
-      code,
-      updated_at: new Date().toISOString(),
+      language: lang,
+      ext,
+      code: DEFAULT_CODE[lang] || '// New file\n',
     }
-    const updated = [newFile, ...workspaceFiles.filter((f) => f.name !== name)]
-    setWorkspaceFiles(updated)
-    try {
-      localStorage.setItem('codelens_workspace_files', JSON.stringify(updated))
-    } catch (_) {}
-    setCurrentFileName(name)
-    setSaveModalOpen(false)
-    showToast(`✓ Saved "${name}" to workspace`)
+    setFiles((prev) => [...prev, newFile])
+    setActiveFileId(newFile.id)
+    showToast(`Created ${name}`)
   }
 
-  const handleLoadFile = (f) => {
-    setLanguage(f.language)
-    setCode(f.code)
-    setCurrentFileName(f.name)
-    setShowWorkspace(false)
-    setAnalysisResult(null)
-    setRunResult(null)
-    showToast(`📁 Loaded "${f.name}"`)
-  }
-
-  const handleDeleteFile = (fId) => {
-    const file = workspaceFiles.find((f) => f.id === fId)
-    const filtered = workspaceFiles.filter((f) => f.id !== fId)
-    setWorkspaceFiles(filtered)
-    try {
-      localStorage.setItem('codelens_workspace_files', JSON.stringify(filtered))
-    } catch (_) {}
-    showToast(`🗑️ Deleted ${file ? file.name : 'file'}`)
-  }
-
-  // --- History Handlers with Delete Support ---
-  const handleToggleHistory = async () => {
-    if (showHistory) {
-      setShowHistory(false)
+  const handleCloseFile = (id, e) => {
+    e.stopPropagation()
+    if (files.length <= 1) {
+      showToast('Cannot close the last open file')
       return
     }
-
-    setHistoryLoading(true)
-    try {
-      const response = await fetch(`${API_URL}/history`)
-      const data = await response.json()
-      setHistory(data)
-      setShowHistory(true)
-    } catch (_) {
-      setError('Could not retrieve past records.')
-    } finally {
-      setHistoryLoading(false)
+    const remaining = files.filter((f) => f.id !== id)
+    setFiles(remaining)
+    if (activeFileId === id) {
+      setActiveFileId(remaining[0].id)
     }
   }
 
-  const handleClearAllHistory = async () => {
-    if (!confirm('Clear all analysis history records?')) return
-    try {
-      await fetch(`${API_URL}/history`, { method: 'DELETE' })
-      setHistory([])
-    } catch (_) {}
-  }
-
-  const handleDeleteHistoryItem = async (recordId, e) => {
-    e.stopPropagation()
-    try {
-      await fetch(`${API_URL}/history/${recordId}`, { method: 'DELETE' })
-      setHistory(history.filter((h) => h.id !== recordId))
-    } catch (_) {}
-  }
-
-  // --- Execution & Analysis ---
+  // Run Execution
   const handleRun = () => {
     setError('')
-    setActiveTab('console')
+    setBottomTab('output')
+    setIsBottomCollapsed(false)
     setRunning(true)
     setIsTerminalRunning(true)
     setTerminalInputVal('')
 
-    // Close any previous websocket
     if (wsRef.current) {
-      try {
-        wsRef.current.close()
-      } catch (_) {}
+      try { wsRef.current.close() } catch (_) {}
     }
 
     const hasStdin = Boolean(customInput && customInput.trim())
@@ -506,7 +296,8 @@ export default function App() {
   const handleAnalyze = async () => {
     setError('')
     setAnalyzing(true)
-    setActiveTab('diagnostics')
+    setBottomTab('diagnostics')
+    setIsBottomCollapsed(false)
 
     try {
       const response = await fetch(`${API_URL}/analyze`, {
@@ -538,14 +329,23 @@ export default function App() {
         } else {
           handleRun()
         }
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+        e.preventDefault()
+        setShowCommandPalette((prev) => !prev)
       }
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [code, language])
+  }, [code, language, customInput])
+
+  const handleEditorDidMount = (editor) => {
+    editorRef.current = editor
+    editor.onDidChangeCursorPosition((e) => {
+      setCursorPos({ line: e.position.lineNumber, col: e.position.column })
+    })
+  }
 
   const currentLangConfig = LANGUAGES.find((l) => l.value === language) || LANGUAGES[0]
-  const themeConfig = THEMES.find((t) => t.value === currentTheme) || THEMES[0]
 
   const getSpectrumIndex = (complexityStr) => {
     if (!complexityStr) return -1
@@ -559,230 +359,307 @@ export default function App() {
     return 2
   }
 
-  const activeSpectrumIdx = analysisResult
-    ? getSpectrumIndex(analysisResult.estimated_time_complexity)
-    : -1
-
-  const filteredWorkspaceFiles = workspaceLang === 'all'
-    ? workspaceFiles
-    : workspaceFiles.filter((f) => f.language === workspaceLang)
-
-  const isLight = currentTheme === 'light'
+  const activeSpectrumIdx = analysisResult ? getSpectrumIndex(analysisResult.estimated_time_complexity) : -1
 
   if (currentView === 'landing') {
-    return (
-      <LandingPage
-        onLaunchStudio={navigateToCompiler}
-      />
-    )
+    return <LandingPage onLaunchStudio={() => setCurrentView('compiler')} />
   }
 
   return (
-    <div className={`min-h-screen ${themeConfig.bg} ${themeConfig.text} flex flex-col font-sans transition-colors duration-200 select-none`}>
-      {/* Top Navbar */}
-      <header className={`border-b ${themeConfig.border} ${themeConfig.headerBg} px-4 py-2 sticky top-0 z-30 flex items-center justify-between gap-3 text-xs`}>
-        {/* Left: Brand & Files */}
-        <div className="flex items-center gap-2.5">
-          <button
-            onClick={() => setShowWorkspace(true)}
-            className={`px-2.5 py-1.5 rounded border ${
-              isLight
-                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800'
-                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
-            } transition flex items-center gap-1.5 cursor-pointer text-xs`}
-            title="Open Files Explorer"
-          >
-            <span>Files</span>
-            {workspaceFiles.length > 0 && (
-              <span className="text-[10px] opacity-60">({workspaceFiles.length})</span>
-            )}
-          </button>
-
-          <button
-            onClick={navigateToLanding}
-            className="flex items-center gap-1.5 cursor-pointer text-left px-2 py-1 rounded transition hover:opacity-80"
-            title="Return to Main Page"
-          >
-            <span className={`font-semibold text-sm tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
-              CodeLens
-            </span>
-            <span className="text-[11px] text-zinc-500 font-mono">IDE</span>
-          </button>
-        </div>
-
-        {/* Center: Language & One-Click Background Switcher */}
-        <div className="flex items-center gap-2">
-          {/* Language Selector */}
-          <div className="relative" onClick={(e) => e.stopPropagation()}>
-            <button
-              onClick={() => setShowLangDropdown(!showLangDropdown)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded border ${
-                themeConfig.border
-              } ${
-                isLight
-                  ? 'bg-white hover:bg-slate-50 text-slate-800'
-                  : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
-              } transition cursor-pointer text-xs font-medium`}
-            >
-              <span>{currentLangConfig.label}</span>
-              <span className="text-[10px] opacity-60">▾</span>
-            </button>
-
-            {showLangDropdown && (
-              <div
-                className={`absolute top-full mt-1 left-0 w-36 rounded border ${
-                  themeConfig.border
-                } ${isLight ? 'bg-white' : 'bg-zinc-900'} py-1 z-50 shadow-lg`}
-              >
-                {LANGUAGES.map((l) => (
-                  <button
-                    key={l.value}
-                    onClick={() => handleLanguageChange(l.value)}
-                    className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between transition cursor-pointer ${
-                      language === l.value
-                        ? 'bg-blue-600 text-white font-medium'
-                        : isLight
-                        ? 'text-slate-700 hover:bg-slate-100'
-                        : 'text-zinc-300 hover:bg-zinc-800'
-                    }`}
-                  >
-                    <span>{l.label}</span>
-                    <span className="text-[10px] text-zinc-500">{l.version}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+    <div className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-slate-50 text-slate-800' : 'bg-[#090a0d] text-[#e1e4e8]'}`}>
+      {/* 1. Top Navbar (VS Code / ExecFlow Style) */}
+      <header className={`h-10 border-b px-3 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-slate-200' : 'bg-[#0c0d10] border-[#1f232b]'}`}>
+        {/* Left: Brand & Breadcrumb */}
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 font-bold text-sm text-white">
+            <div className="w-5 h-5 rounded bg-blue-600 flex items-center justify-center text-white text-xs font-mono shadow-xs">
+              ⚡
+            </div>
+            <span className={`font-semibold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>CodeLens</span>
           </div>
 
-          {/* Simple 1-Click Background / Theme Switcher */}
-          <button
-            onClick={() => setCurrentTheme(isLight ? 'vscode-dark' : 'light')}
-            className={`p-1.5 px-2.5 rounded border ${
-              isLight
-                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800'
-                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
-            } transition cursor-pointer text-xs flex items-center justify-center`}
-            title={isLight ? 'Switch to Dark Mode (One-Click)' : 'Switch to Light Mode (One-Click)'}
-          >
-            <span className="text-sm leading-none">{isLight ? '🌙' : '☀️'}</span>
-          </button>
+          <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-zinc-500 pl-2 border-l border-zinc-700/60">
+            <span>Workspace</span>
+            <span>/</span>
+            <span className={`font-medium ${isLight ? 'text-slate-800' : 'text-zinc-200'}`}>{currentFileName}</span>
+          </div>
         </div>
 
-        {/* Right: Action Buttons */}
-        <div className="flex items-center gap-2">
-          {/* Normal Simple Run Button */}
+        {/* Center: Command Palette Search Bar */}
+        <div
+          onClick={() => setShowCommandPalette(true)}
+          className={`hidden md:flex items-center justify-between px-3 py-1 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${
+            isLight ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-600' : 'bg-[#14161c] hover:bg-[#1a1d24] border-zinc-700/70 text-zinc-400'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            <span>🔍</span>
+            <span className="truncate text-[11px]">Search or run a command</span>
+          </div>
+          <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-slate-300 text-slate-700' : 'bg-zinc-800 border-zinc-700 text-zinc-300'}`}>
+            Cmd P
+          </kbd>
+        </div>
+
+        {/* Right: Actions & Theme Toggle */}
+        <div className="flex items-center gap-2.5 text-xs">
+          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono border ${
+            isLight ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+          }`}>
+            <span>☁</span>
+            <span>Connected</span>
+          </span>
+
           <button
-            onClick={handleRun}
-            disabled={running || analyzing}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded font-medium text-xs transition cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Execute Code (⌘+Enter)"
+            onClick={() => setShowShortcutsModal(true)}
+            className="text-zinc-400 hover:text-white transition px-1.5 py-1 text-xs cursor-pointer hidden sm:inline"
           >
-            {running && (
-              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            )}
-            <span>Run</span>
+            Shortcuts
           </button>
 
-          {/* Normal Simple Analyze Button */}
           <button
-            onClick={handleAnalyze}
-            disabled={running || analyzing}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded font-medium text-xs transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-              isLight
-                ? 'bg-slate-800 hover:bg-slate-900 text-white'
-                : 'bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700'
+            onClick={() => setShowAboutModal(true)}
+            className="text-zinc-400 hover:text-white transition px-1.5 py-1 text-xs cursor-pointer hidden sm:inline"
+          >
+            About
+          </button>
+
+          {/* 1-Click Theme Toggle Button */}
+          <button
+            onClick={() => setIsLight(!isLight)}
+            className={`p-1.5 px-2 rounded border transition cursor-pointer text-xs flex items-center justify-center ${
+              isLight ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800' : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
             }`}
-            title="Analyze Complexity (⇧+⌘+Enter)"
+            title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
           >
-            {analyzing && (
-              <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            )}
-            <span>Analyze</span>
-          </button>
-
-          {/* Normal History Button */}
-          <button
-            onClick={handleToggleHistory}
-            disabled={historyLoading}
-            className={`px-2.5 py-1.5 rounded border ${
-              isLight
-                ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-700'
-                : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-300'
-            } transition cursor-pointer text-xs`}
-            title="Past Analysis Records"
-          >
-            History
+            <span className="text-xs leading-none">{isLight ? '🌙' : '☀️'}</span>
           </button>
         </div>
       </header>
 
-      {/* Main Studio Viewport */}
-      <main className="flex-1 p-2 lg:p-3 grid grid-cols-1 lg:grid-cols-12 gap-2 max-w-[1900px] w-full mx-auto">
-        {/* Left Column: Editor Studio (7 cols) */}
-        <section className={`lg:col-span-7 flex flex-col rounded-lg border ${themeConfig.border} ${themeConfig.surface} overflow-hidden shadow-sm`}>
-          {/* File Tab Header with Save & Export */}
-          <div className={`flex items-center justify-between px-3 py-1.5 border-b ${themeConfig.border} ${themeConfig.headerBg} text-xs`}>
-            <div className="flex items-center gap-2">
-              <div className={`flex items-center gap-2 px-2.5 py-0.5 rounded ${themeConfig.bg} border ${isLight ? 'border-slate-300 text-slate-900 font-bold' : `${themeConfig.border} text-zinc-200 font-mono`} text-xs shadow-xs`}>
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>{currentFileName}</span>
+      {/* 2. Main Middle Body (Activity Bar + File Explorer + Editor + Terminal) */}
+      <div className="flex-1 flex overflow-hidden min-h-0">
+        {/* A. Far Left Activity Bar */}
+        <aside className={`w-11 border-r flex flex-col items-center py-2.5 gap-4 shrink-0 z-10 ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#0a0c0f] border-[#1f232b]'}`}>
+          <button
+            onClick={() => {
+              if (activeActivityTab === 'files' && showSidebar) {
+                setShowSidebar(false)
+              } else {
+                setActiveActivityTab('files')
+                setShowSidebar(true)
+              }
+            }}
+            className={`p-2 rounded transition cursor-pointer relative ${
+              activeActivityTab === 'files' && showSidebar
+                ? 'text-white'
+                : 'text-zinc-500 hover:text-zinc-300'
+            }`}
+            title="Explorer (Files)"
+          >
+            {activeActivityTab === 'files' && showSidebar && (
+              <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-blue-500 rounded-r" />
+            )}
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </button>
+
+          <button
+            onClick={() => setShowCommandPalette(true)}
+            className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+            title="Search"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </button>
+
+          <button
+            onClick={() => showToast('Git Repository: parikshit-thakur25/CodeLens')}
+            className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+            title="Source Control (Git)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="18" cy="18" r="3"/>
+              <circle cx="6" cy="6" r="3"/>
+              <path d="M13 6h3a2 2 0 0 1 2 2v7"/>
+              <line x1="6" y1="9" x2="6" y2="21"/>
+            </svg>
+          </button>
+
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(window.location.href)
+              showToast('✓ Link copied to clipboard')
+            }}
+            className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+            title="Share Workspace"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </button>
+
+          <button
+            onClick={handleCreateNewFile}
+            className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+            title="New File"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </aside>
+
+        {/* B. Files Explorer Sidebar */}
+        {showSidebar && (
+          <aside className={`w-48 lg:w-56 border-r flex flex-col shrink-0 text-xs select-none ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#0c0e12] border-[#1f232b]'}`}>
+            {/* Sidebar Title & Actions */}
+            <div className="flex items-center justify-between px-3 py-2 border-b border-inherit text-[11px] font-mono font-semibold tracking-wider text-zinc-400">
+              <span>FILES</span>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleCreateNewFile}
+                  className="text-zinc-400 hover:text-white transition cursor-pointer"
+                  title="New File"
+                >
+                  +
+                </button>
+                <button
+                  onClick={() => showToast('Folder creation ready')}
+                  className="text-zinc-400 hover:text-white transition cursor-pointer"
+                  title="New Folder"
+                >
+                  📁
+                </button>
+                <button
+                  onClick={() => setShowSidebar(false)}
+                  className="text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
+                  title="Hide Sidebar"
+                >
+                  ✕
+                </button>
               </div>
-
-              <button
-                onClick={handleOpenSaveModal}
-                className={`px-2 py-0.5 rounded border border-transparent transition text-[11px] flex items-center gap-1 cursor-pointer font-medium ${
-                  isLight ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 hover:border-slate-300' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 hover:border-zinc-700'
-                }`}
-                title="Save file to workspace"
-              >
-                <span>💾</span>
-                <span>Save</span>
-              </button>
-
-              <button
-                onClick={handleDownloadFile}
-                className={`px-2 py-0.5 rounded border border-transparent transition text-[11px] flex items-center gap-1 cursor-pointer font-medium ${
-                  isLight ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 hover:border-slate-300' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 hover:border-zinc-700'
-                }`}
-                title="Download file to computer"
-              >
-                <span>📥</span>
-                <span>Export</span>
-              </button>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handleCopyCode}
-                className={`px-2 py-0.5 rounded border border-transparent transition text-[11px] font-medium ${
-                  isLight ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 hover:border-slate-300' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 hover:border-zinc-700'
-                }`}
-                title="Copy Code"
-              >
-                {copied ? <span className="text-emerald-600 font-bold">✓ Copied</span> : <span>Copy</span>}
-              </button>
+            {/* File List */}
+            <div className="flex-1 overflow-y-auto py-1 font-mono text-xs">
+              {files.map((f) => {
+                const isActive = f.id === activeFileId
+                return (
+                  <div
+                    key={f.id}
+                    onClick={() => handleSelectFile(f)}
+                    className={`px-3 py-1.5 flex items-center justify-between cursor-pointer group transition relative ${
+                      isActive
+                        ? isLight
+                          ? 'bg-slate-200 text-slate-900 font-semibold'
+                          : 'bg-[#151922] text-white font-medium'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
+                    }`}
+                  >
+                    {isActive && (
+                      <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-blue-500" />
+                    )}
+                    <div className="flex items-center gap-2 truncate">
+                      <span className={`text-[10px] uppercase font-bold ${
+                        f.ext === 'py' ? 'text-amber-400' : (f.ext === 'cpp' ? 'text-blue-400' : 'text-emerald-400')
+                      }`}>
+                        {f.ext}
+                      </span>
+                      <span className="truncate">{f.name}</span>
+                    </div>
 
+                    <button
+                      onClick={(e) => handleCloseFile(f.id, e)}
+                      className="opacity-0 group-hover:opacity-100 hover:text-rose-400 transition text-[10px] px-1"
+                      title="Close file"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
+
+            {/* Bottom Workspace Tag */}
+            <div className="border-t border-inherit px-3 py-2 text-[11px] font-mono text-zinc-500">
+              <div className="font-bold text-zinc-400">Workspace</div>
+              <div className="text-[10px] text-zinc-500">On this computer</div>
+            </div>
+          </aside>
+        )}
+
+        {/* C. Center Editor & Bottom Panel */}
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0 bg-[#08090c]">
+          {/* Editor Header Tab Bar */}
+          <div className={`h-8 border-b flex items-center justify-between px-2 shrink-0 text-xs ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#0c0d12] border-[#1f232b]'}`}>
+            {/* Active Tab */}
+            <div className="flex items-center">
+              <div className={`flex items-center gap-2 px-3 py-1 border-t-2 border-blue-500 font-mono text-xs cursor-pointer ${
+                isLight ? 'bg-white text-slate-900 font-bold' : 'bg-[#08090c] text-white'
+              }`}>
+                <span className="text-[10px] uppercase font-bold text-blue-400">{activeFile.ext}</span>
+                <span>{activeFile.name}</span>
+                <span
+                  onClick={(e) => handleCloseFile(activeFile.id, e)}
+                  className="text-zinc-500 hover:text-zinc-300 ml-1 text-[10px] cursor-pointer"
+                >
+                  ✕
+                </span>
+              </div>
+            </div>
+
+            {/* Right Tools: Flowchart, Share, Capture, Focus */}
+            <div className="flex items-center gap-3 text-xs text-zinc-400 font-sans">
               <button
-                onClick={() => setCode(DEFAULT_CODE[language])}
-                className={`px-2 py-0.5 rounded border border-transparent transition text-[11px] font-medium ${
-                  isLight ? 'text-slate-700 hover:text-slate-950 hover:bg-slate-200 hover:border-slate-300' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5 hover:border-zinc-700'
-                }`}
-                title="Reset to boilerplate"
+                onClick={handleAnalyze}
+                className="hover:text-white transition cursor-pointer text-xs"
+                title="Algorithmic Flowchart & AST Diagnostics"
               >
-                Reset
+                Flowchart
+              </button>
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText(code)
+                  showToast('✓ Code copied')
+                }}
+                className="hover:text-white transition cursor-pointer text-xs"
+              >
+                Share
+              </button>
+              <button
+                onClick={() => showToast('Capture snapshot saved')}
+                className="hover:text-white transition cursor-pointer text-xs"
+              >
+                Capture
+              </button>
+              <button
+                onClick={() => setIsBottomCollapsed(!isBottomCollapsed)}
+                className="hover:text-white transition cursor-pointer text-xs"
+              >
+                Focus
               </button>
             </div>
           </div>
 
-          {/* Monaco Editor Container */}
-          <div className="flex-1 min-h-[480px] lg:min-h-[580px]">
+          {/* Monaco Editor Viewport */}
+          <div className="flex-1 min-h-0 bg-[#08090c]">
             <Editor
               height="100%"
               language={currentLangConfig.monaco}
               value={code}
-              onChange={(value) => setCode(value || '')}
+              onChange={(val) => setCode(val || '')}
               onMount={handleEditorDidMount}
-              theme={themeConfig.monacoTheme}
+              theme={isLight ? 'vs' : 'vs-dark'}
               options={{
                 fontSize: 13,
                 fontFamily: "'JetBrains Mono', Consolas, Menlo, monospace",
@@ -792,729 +669,379 @@ export default function App() {
                 lineNumbers: 'on',
                 lineHeight: 20,
                 smoothScrolling: true,
-                cursorBlinking: 'smooth',
-                padding: { top: 8, bottom: 8 },
+                padding: { top: 10, bottom: 10 },
                 renderLineHighlight: 'all',
               }}
             />
           </div>
 
-          {/* Editor Status Bar — VS Code Style */}
-          <div className={`px-3 py-1 border-t ${themeConfig.border} ${themeConfig.headerBg} flex items-center justify-between text-[11px] font-mono ${isLight ? 'text-slate-700 font-medium' : 'text-zinc-400'}`}>
+          {/* Runner & Input Control Bar (Right below Code Editor) */}
+          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#0c0d12] border-[#1f232b]'}`}>
             <div className="flex items-center gap-3">
-              <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
-              <span>•</span>
-              <span>UTF-8</span>
-              <span>•</span>
-              <span>Local Workspace</span>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <span>{code.length} chars</span>
-              <span>•</span>
-              <span>{currentLangConfig.label}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* Right Column: Console & Diagnostics HUD (5 cols) */}
-        <section className={`lg:col-span-5 flex flex-col rounded-lg border ${themeConfig.border} ${themeConfig.surface} overflow-hidden shadow-sm`}>
-          {/* Header Tab Bar */}
-          <div className={`flex items-center justify-between border-b ${themeConfig.border} ${themeConfig.headerBg} px-2 py-1`}>
-            <div className="flex items-center gap-1">
+              {/* Solid Blue Run Button */}
               <button
-                onClick={() => setActiveTab('console')}
-                className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'console'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
-                    : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
-                }`}
+                onClick={handleRun}
+                disabled={running}
+                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold px-4 py-1 rounded text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition disabled:opacity-50"
               >
-                <span>Terminal</span>
+                {running ? (
+                  <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>▶</span>
+                )}
+                <span>Run</span>
               </button>
 
+              {/* Input Toggle Button */}
               <button
-                onClick={() => setActiveTab('input')}
-                className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'input'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
-                    : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
+                onClick={() => {
+                  setBottomTab('input')
+                  setIsBottomCollapsed(false)
+                }}
+                className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition cursor-pointer font-medium ${
+                  bottomTab === 'input' && !isBottomCollapsed
+                    ? 'text-blue-400 bg-blue-500/10 border border-blue-500/30'
+                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
                 }`}
-                title="Custom Input / STDIN for programs"
               >
-                <span>Custom Input</span>
+                <span>{bottomTab === 'input' && !isBottomCollapsed ? '⌄' : '❯'}</span>
+                <span>Input</span>
                 {customInput.trim() && (
-                  <span className="text-[10px] text-zinc-400 font-mono">
-                    ({customInput.trim().split('\n').length}L)
+                  <span className="text-[9px] px-1 py-0.2 rounded bg-blue-600 text-white font-mono font-bold">
+                    {customInput.trim().split('\n').length}L
                   </span>
                 )}
               </button>
 
               <button
-                onClick={() => setActiveTab('diagnostics')}
-                className={`px-3 py-1 rounded text-xs font-medium transition cursor-pointer flex items-center gap-1.5 ${
-                  activeTab === 'diagnostics'
-                    ? `${themeConfig.bg} ${isLight ? 'text-slate-900 font-bold border-slate-300' : 'text-white font-semibold'} border ${themeConfig.border}`
-                    : isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200' : 'text-zinc-400 hover:text-zinc-200'
-                }`}
+                onClick={() => showToast('CLI arguments ready')}
+                className="text-zinc-400 hover:text-white transition px-2 py-1 text-xs cursor-pointer"
               >
-                <span>Complexity Diagnostics</span>
+                Arguments
               </button>
-            </div>
 
-            <button
-              onClick={() => {
-                setRunResult(null)
-                setAnalysisResult(null)
-                setError('')
-              }}
-              className={`text-[11px] font-mono px-2 py-0.5 rounded transition ${
-                isLight ? 'text-slate-600 hover:text-slate-950 hover:bg-slate-200 font-medium' : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
-              }`}
-            >
-              Clear
-            </button>
-          </div>
-
-          {/* Error Banner */}
-          {error && (
-            <div className="m-2 p-2 rounded bg-rose-950/40 border border-rose-800/40 text-rose-300 text-xs flex items-start gap-2">
-              <span>⚠️</span>
-              <p className="flex-1 font-mono">{error}</p>
-            </div>
-          )}
-
-          {/* Panel Viewport */}
-          <div className="flex-1 p-3 overflow-y-auto">
-            {/* Terminal Tab */}
-            {activeTab === 'console' && (
-              <div className="flex flex-col h-full font-mono text-xs">
-                {/* Terminal Toolbar */}
-                <div className={`flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-zinc-400'} mb-2 pb-1.5 border-b ${themeConfig.border}`}>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-[11px] font-mono font-semibold ${isLight ? 'text-slate-800' : 'text-zinc-300'}`}>
-                      Terminal Output
-                    </span>
-                    {isTerminalRunning ? (
-                      <span className="text-[10px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono">
-                        Running ({language.toUpperCase()})
-                      </span>
-                    ) : runResult ? (
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                        runResult.success
-                          ? isLight ? 'bg-slate-100 text-slate-800' : 'bg-zinc-800 text-zinc-300'
-                          : 'bg-rose-950/40 text-rose-400 border border-rose-800/40'
-                      }`}>
-                        Exit {runResult.exit_code ?? 0} ({runResult.execution_time_ms} ms)
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-zinc-500 font-mono">• Ready</span>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setActiveTab('input')}
-                      className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
-                        customInput.trim()
-                          ? 'text-zinc-200 border-zinc-500 bg-zinc-800'
-                          : isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
-                      }`}
-                      title="Manage standard input (STDIN)"
-                    >
-                      <span>{customInput.trim() ? 'STDIN Active' : '+ STDIN'}</span>
-                    </button>
-
-                    {isTerminalRunning && (
-                      <button
-                        onClick={handleTerminalKill}
-                        className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-mono font-semibold flex items-center gap-1 cursor-pointer transition"
-                        title="Stop running program (Ctrl+C)"
-                      >
-                        <span>Stop</span>
-                      </button>
-                    )}
-
-                    {terminalLogs && (
-                      <button
-                        onClick={() => {
-                          navigator.clipboard.writeText(terminalLogs)
-                          showToast('✓ Terminal logs copied')
-                        }}
-                        className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
-                          isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
-                        }`}
-                        title="Copy terminal output"
-                      >
-                        <span>Copy</span>
-                      </button>
-                    )}
-
-                    <button
-                      onClick={() => {
-                        setTerminalLogs('')
-                        setRunResult(null)
-                      }}
-                      className={`text-[10px] px-2 py-0.5 rounded border transition flex items-center gap-1 cursor-pointer font-mono ${
-                        isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
-                      }`}
-                      title="Clear terminal"
-                    >
-                      <span>Clear</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Custom STDIN Active Notice */}
-                {customInput.trim() && (
-                  <div className="flex items-center justify-between text-[11px] px-2.5 py-1 mb-2 rounded bg-zinc-800/80 border border-zinc-700 text-zinc-300 font-mono">
-                    <div className="flex items-center gap-1.5">
-                      <span>STDIN attached ({customInput.trim().split('\n').length} line{customInput.trim().split('\n').length > 1 ? 's' : ''})</span>
-                    </div>
-                    <button
-                      onClick={() => setActiveTab('input')}
-                      className="text-zinc-400 hover:text-white underline text-[10px] cursor-pointer"
-                    >
-                      Edit STDIN ↗
-                    </button>
-                  </div>
-                )}
-
-                {/* Main Unified Terminal Viewport */}
-                <div
-                  className={`flex-1 ${isLight ? 'bg-slate-950 text-white' : 'bg-[#0f1013] text-white'} rounded-lg p-3 border ${themeConfig.border} overflow-y-auto min-h-[420px] max-h-[640px] font-mono text-xs cursor-text flex flex-col`}
-                  onClick={() => terminalInputRef.current?.focus()}
-                >
-                  {terminalLogs ? (
-                    <div className="flex-1 font-mono text-xs leading-relaxed">
-                      <pre className="whitespace-pre-wrap font-mono inline text-white selection:bg-zinc-700 selection:text-white">
-                        {terminalLogs}
-                      </pre>
-                      {isTerminalRunning && (
-                        <span className="inline-block w-2 h-3.5 bg-white animate-pulse ml-0.5 align-middle" />
-                      )}
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center flex-1 py-16 gap-2 text-center select-none text-zinc-500">
-                      <p className="font-mono text-xs font-semibold text-zinc-300">Terminal</p>
-                      <p className="text-[11px] text-zinc-500 max-w-xs leading-relaxed">
-                        Output will be displayed here in white text.
-                      </p>
-                      <p className="text-[10px] text-zinc-600 font-mono">
-                        Press Run or ⌘↵ to execute.
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Docked Interactive Input Bar when Running */}
-                  {isTerminalRunning && (
-                    <form
-                      onSubmit={handleTerminalInputSubmit}
-                      className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800 bg-[#0f1013]"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <span className="text-zinc-400 font-mono text-xs font-bold pl-1">❯</span>
-                      <input
-                        ref={terminalInputRef}
-                        type="text"
-                        value={terminalInputVal}
-                        onChange={(e) => setTerminalInputVal(e.target.value)}
-                        autoFocus
-                        className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                        placeholder="Type input and press Enter..."
-                      />
-                      <button
-                        type="submit"
-                        className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 rounded text-xs font-mono font-medium transition cursor-pointer"
-                      >
-                        Send ↵
-                      </button>
-                    </form>
-                  )}
-                  <div ref={terminalBottomRef} />
-                </div>
-              </div>
-            )}
-
-            {/* Custom Input (STDIN) Tab */}
-            {activeTab === 'input' && (
-              <div className="flex flex-col h-full font-mono text-xs gap-2">
-                <div className={`flex items-center justify-between ${isLight ? 'text-slate-700' : 'text-zinc-400'} pb-1.5 border-b ${themeConfig.border}`}>
-                  <div className="flex items-center gap-2">
-                    <span className={`text-[11px] font-mono font-semibold ${isLight ? 'text-slate-800' : 'text-zinc-300'} flex items-center gap-1.5`}>
-                      <span>Standard Input (STDIN)</span>
-                    </span>
-                    <span className="text-[10px] text-zinc-500 hidden sm:inline">
-                      • Passed to input() / scanf() / Scanner
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    {customInput && (
-                      <button
-                        onClick={() => setCustomInput('')}
-                        className={`text-[10px] px-2 py-0.5 rounded border transition font-mono cursor-pointer ${
-                          isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
-                        }`}
-                        title="Clear custom input"
-                      >
-                        Clear
-                      </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        const sample = language === 'python' ? '10\n20' : (language === 'java' ? '5\n1 2 3 4 5' : '42\nHello');
-                        setCustomInput(sample);
-                        showToast('✓ Sample STDIN loaded');
-                      }}
-                      className={`text-[10px] px-2 py-0.5 rounded border transition font-mono cursor-pointer ${
-                        isLight ? 'text-slate-700 bg-white border-slate-300 hover:bg-slate-100' : 'text-zinc-400 border-zinc-700 hover:bg-white/5 hover:text-zinc-200'
-                      }`}
-                      title="Load sample input"
-                    >
-                      Sample
-                    </button>
-                  </div>
-                </div>
-
-                <div className={`flex-1 rounded-lg border ${themeConfig.border} ${isLight ? 'bg-slate-950 text-white' : 'bg-[#0f1013] text-white'} p-3 flex flex-col min-h-[420px]`}>
-                  <textarea
-                    value={customInput}
-                    onChange={(e) => setCustomInput(e.target.value)}
-                    placeholder={`Enter standard input (stdin) here before running...\n\nExample for sequential inputs:\n10\n20\n\nEach line will be consumed by input() in Python, scanf() in C/C++, or Scanner in Java.`}
-                    className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-white placeholder-zinc-500 focus:placeholder-zinc-600 selection:bg-zinc-700 selection:text-white"
-                    spellCheck="false"
-                  />
-                  <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-[10px] font-mono text-zinc-500">
-                    <span>
-                      {customInput.length > 0 ? (
-                        <span className="text-zinc-300 font-semibold">
-                          {customInput.split('\n').length} line{customInput.split('\n').length > 1 ? 's' : ''} • {customInput.length} chars
-                        </span>
-                      ) : (
-                        <span>No input supplied</span>
-                      )}
-                    </span>
-                    <button
-                      onClick={() => {
-                        setActiveTab('console');
-                        handleRun();
-                      }}
-                      disabled={running}
-                      className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-mono font-medium text-xs transition cursor-pointer flex items-center gap-1.5"
-                    >
-                      <span>Run with STDIN</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Diagnostics HUD Tab */}
-            {activeTab === 'diagnostics' && (
-              <div className="space-y-3">
-                {analyzing ? (
-                  <div className="flex items-center justify-center min-h-[380px] text-zinc-400 gap-2">
-                    <div className="w-4 h-4 rounded-full border-2 border-indigo-500 border-t-transparent animate-spin" />
-                    <span className={isLight ? 'text-slate-700 font-medium' : 'text-zinc-400'}>Analyzing code structure & loops...</span>
-                  </div>
-                ) : analysisResult ? (
-                  <>
-                    {/* Big-O Spectrum Radar */}
-                    <div className={`p-2.5 rounded border ${isLight ? 'bg-white border-slate-300 shadow-xs' : `${themeConfig.border} bg-[#181818]`}`}>
-                      <div className={`flex items-center justify-between text-[11px] mb-1.5 font-mono ${isLight ? 'text-slate-700 font-bold' : 'text-zinc-500'}`}>
-                        <span>COMPLEXITY RATING</span>
-                        <span>O(1) ➔ O(2^n)</span>
-                      </div>
-
-                      <div className="grid grid-cols-6 gap-1">
-                        {COMPLEXITY_SPECTRUM.map((item, idx) => {
-                          const isActive = idx === activeSpectrumIdx
-                          return (
-                            <div
-                              key={item.label}
-                              className={`p-1.5 rounded text-center border transition ${
-                                isActive
-                                  ? isLight
-                                    ? 'bg-blue-600 text-white font-extrabold border-blue-600 shadow-md shadow-blue-500/30 ring-1 ring-blue-600'
-                                    : 'bg-gradient-to-b from-blue-600/30 to-indigo-600/20 border-blue-500 text-white font-bold ring-1 ring-blue-500/70 shadow-sm shadow-blue-500/20'
-                                  : isLight
-                                    ? 'border-slate-300 bg-slate-50 text-slate-700 font-medium hover:border-slate-400'
-                                    : 'border-transparent text-zinc-500 opacity-60'
-                              }`}
-                            >
-                              <p className="font-mono text-[11px]">{item.label}</p>
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-
-                    {/* Dual Metric Cards */}
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className={`p-3 rounded border ${isLight ? 'bg-white border-slate-300 shadow-xs' : `${themeConfig.border} bg-[#181818]`}`}>
-                        <span className={`text-[10px] uppercase font-mono font-semibold block ${isLight ? 'text-slate-600 font-bold' : 'text-zinc-500'}`}>
-                          Time Complexity
-                        </span>
-                        <p className={`mt-1 text-xl font-bold font-mono ${isLight ? 'text-emerald-700 font-extrabold' : 'text-emerald-400'}`}>
-                          {analysisResult.estimated_time_complexity}
-                        </p>
-                      </div>
-
-                      <div className={`p-3 rounded border ${isLight ? 'bg-white border-slate-300 shadow-xs' : `${themeConfig.border} bg-[#181818]`}`}>
-                        <span className={`text-[10px] uppercase font-mono font-semibold block ${isLight ? 'text-slate-600 font-bold' : 'text-zinc-500'}`}>
-                          Auxiliary Space
-                        </span>
-                        <p className={`mt-1 text-xl font-bold font-mono ${isLight ? 'text-indigo-700 font-extrabold' : 'text-indigo-400'}`}>
-                          {analysisResult.estimated_space_complexity}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Algorithmic Efficiency Assessment */}
-                    {activeSpectrumIdx >= 0 && (
-                      <div>
-                        {activeSpectrumIdx <= 1 && (
-                          <div className={`p-2.5 rounded border text-xs flex items-center gap-2 ${
-                            isLight
-                              ? 'border-emerald-300 bg-emerald-50 text-emerald-950 font-medium'
-                              : 'border-emerald-800/40 bg-emerald-950/20 text-emerald-300'
-                          }`}>
-                            <span>⚡</span>
-                            <span><strong>Optimal Efficiency:</strong> Sub-linear scaling. Handles large-scale datasets with minimal latency.</span>
-                          </div>
-                        )}
-                        {activeSpectrumIdx >= 2 && activeSpectrumIdx <= 3 && (
-                          <div className={`p-2.5 rounded border text-xs flex items-center gap-2 ${
-                            isLight
-                              ? 'border-blue-300 bg-blue-50 text-blue-950 font-medium'
-                              : 'border-blue-800/40 bg-blue-950/20 text-blue-300'
-                          }`}>
-                            <span>🔷</span>
-                            <span><strong>Scalable Efficiency:</strong> Linear or linearithmic runtime. Standard production efficiency.</span>
-                          </div>
-                        )}
-                        {activeSpectrumIdx >= 4 && (
-                          <div className={`p-2.5 rounded border text-xs flex items-center gap-2 ${
-                            isLight
-                              ? 'border-amber-300 bg-amber-50 text-amber-950 font-medium'
-                              : 'border-amber-800/40 bg-amber-950/20 text-amber-300'
-                          }`}>
-                            <span>⚠️</span>
-                            <span><strong>Performance Bottleneck:</strong> Nested loops or recursion detected. Consider hash maps or two-pointer techniques.</span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Reasoning Breakdown */}
-                    {analysisResult.explanation && (
-                      <div className={`p-3 rounded border ${isLight ? 'bg-white border-slate-300 shadow-xs' : `${themeConfig.border} bg-[#181818]`}`}>
-                        <p className={`text-xs font-semibold mb-1 flex items-center gap-1.5 ${isLight ? 'text-slate-900 font-bold' : 'text-zinc-300'}`}>
-                          <span>💡</span> Diagnostic Breakdown
-                        </p>
-                        <p className={`text-xs leading-relaxed font-sans ${isLight ? 'text-slate-700 font-normal' : 'text-zinc-400'}`}>
-                          {analysisResult.explanation}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Bottlenecks List */}
-                    {analysisResult.bottlenecks && analysisResult.bottlenecks.length > 0 && (
-                      <div>
-                        <p className={`text-[10px] font-mono uppercase tracking-wider font-semibold mb-1.5 ${isLight ? 'text-slate-700 font-bold' : 'text-zinc-500'}`}>
-                          Detected Loop & Recursion Lines
-                        </p>
-                        <div className="space-y-1.5">
-                          {analysisResult.bottlenecks.map((b, idx) => (
-                            <div
-                              key={idx}
-                              onClick={() => jumpToLine(b.line)}
-                              className={`p-2.5 rounded border cursor-pointer transition flex items-start gap-2.5 group ${
-                                isLight
-                                  ? 'bg-white hover:bg-slate-50 border-slate-300 shadow-xs'
-                                  : `bg-[#181818] hover:bg-[#202020] ${themeConfig.border} hover:border-zinc-500`
-                              }`}
-                              title="Click to jump to line in editor"
-                            >
-                              <span className={`px-1.5 py-0.5 rounded font-mono text-xs font-semibold transition ${
-                                isLight
-                                  ? 'bg-slate-200 text-slate-800 group-hover:bg-blue-600 group-hover:text-white'
-                                  : 'bg-white/10 text-zinc-200 group-hover:bg-blue-600 group-hover:text-white'
-                              }`}>
-                                L{b.line}
-                              </span>
-                              <div className="flex-1">
-                                <div className="flex items-center justify-between">
-                                  <span className={`text-xs font-medium ${isLight ? 'text-slate-900 font-bold' : 'text-zinc-300'}`}>{b.type}</span>
-                                  <span className={`text-xs font-mono font-bold ${isLight ? 'text-amber-700 font-extrabold' : 'text-amber-400'}`}>{b.complexity}</span>
-                                </div>
-                                <p className={`text-[11px] mt-0.5 font-sans leading-normal ${isLight ? 'text-slate-600' : 'text-zinc-400'}`}>
-                                  {b.reason}
-                                </p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="text-zinc-500 flex flex-col items-center justify-center min-h-[380px] gap-1 text-center py-20">
-                    <p className="font-mono text-xs">Diagnostics ready</p>
-                    <p className="text-[11px] text-zinc-500">
-                      Press Analyze to estimate algorithmic Big-O complexity.
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
-      </main>
-
-      {/* Workspace Sidebar Drawer (Files grouped by language) */}
-      {showWorkspace && (
-        <div className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className={`w-full max-w-md ${themeConfig.surface} border-r ${themeConfig.border} h-full flex flex-col p-5 shadow-2xl`}>
-            <div className={`flex items-center justify-between pb-3 border-b ${themeConfig.border}`}>
-              <div className="flex items-center gap-2">
-                <span className="text-base">📁</span>
-                <h3 className={`text-sm font-semibold ${isLight ? 'text-slate-900 font-bold' : ''}`}>Workspace Files</h3>
-              </div>
               <button
-                onClick={() => setShowWorkspace(false)}
-                className={`w-7 h-7 rounded hover:bg-white/10 flex items-center justify-center transition cursor-pointer ${
-                  isLight ? 'text-slate-600 hover:text-slate-950' : 'text-zinc-400 hover:text-white'
-                }`}
+                onClick={handleAnalyze}
+                disabled={analyzing}
+                className="text-zinc-400 hover:text-white transition px-2 py-1 text-xs cursor-pointer"
               >
-                ✕
+                {analyzing ? 'Analyzing...' : 'Diagnostics'}
               </button>
             </div>
 
-            {/* Language filter pills for workspace */}
-            <div className={`flex items-center gap-1 py-2.5 border-b ${themeConfig.border} overflow-x-auto`}>
-              <button
-                onClick={() => setWorkspaceLang('all')}
-                className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${
-                  workspaceLang === 'all'
-                    ? 'bg-blue-600 text-white font-semibold'
-                    : isLight ? 'text-slate-700 hover:text-slate-950' : 'text-zinc-400 hover:text-zinc-200'
-                }`}
-              >
-                All ({workspaceFiles.length})
-              </button>
-              {LANGUAGES.map((l) => {
-                const count = workspaceFiles.filter((f) => f.language === l.value).length
-                return (
-                  <button
-                    key={l.value}
-                    onClick={() => setWorkspaceLang(l.value)}
-                    className={`px-2 py-1 rounded text-xs font-medium transition flex items-center gap-1 cursor-pointer ${
-                      workspaceLang === l.value
-                        ? 'bg-blue-600 text-white font-semibold'
-                        : isLight ? 'text-slate-700 hover:text-slate-950' : 'text-zinc-400 hover:text-zinc-200'
-                    }`}
-                  >
-                    <span>{l.badge}</span>
-                    <span>{l.label}</span>
-                    {count > 0 && <span className="text-[10px] opacity-60">({count})</span>}
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Workspace File List */}
-            <div className="flex-1 overflow-y-auto py-2.5 space-y-1.5">
-              {filteredWorkspaceFiles.length === 0 ? (
-                <div className={`text-center py-12 ${isLight ? 'text-slate-500' : 'text-zinc-500'}`}>
-                  <p className="text-xl mb-1">📂</p>
-                  <p className="text-xs">No files saved in this section yet.</p>
-                  <p className="text-[11px] mt-1">
-                    Click &quot;Save&quot; in the editor to store snippets.
-                  </p>
-                </div>
-              ) : (
-                filteredWorkspaceFiles.map((f) => (
-                  <div
-                    key={f.id}
-                    className={`p-2.5 rounded border transition flex items-center justify-between group ${
-                      isLight
-                        ? 'bg-white border-slate-300 hover:border-slate-400 shadow-xs'
-                        : `${themeConfig.border} ${themeConfig.bg} hover:border-zinc-500`
-                    }`}
-                  >
-                    <div
-                      onClick={() => handleLoadFile(f)}
-                      className="flex-1 cursor-pointer pr-2"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span>{LANGUAGES.find((l) => l.value === f.language)?.badge || '📄'}</span>
-                        <span className={`text-xs font-mono group-hover:text-blue-500 transition ${isLight ? 'text-slate-900 font-bold' : 'text-zinc-200 font-medium'}`}>
-                          {f.name}
-                        </span>
-                      </div>
-                      <p className={`text-[10px] font-mono mt-0.5 ${isLight ? 'text-slate-600' : 'text-zinc-500'}`}>
-                        {f.language.toUpperCase()} • {f.code.length} chars
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => handleLoadFile(f)}
-                        className="px-2 py-0.5 rounded text-[11px] bg-blue-600/20 text-blue-500 hover:bg-blue-600/30 transition cursor-pointer font-medium"
-                      >
-                        Open
-                      </button>
-                      <button
-                        onClick={() => handleDeleteFile(f.id)}
-                        className="text-zinc-400 hover:text-rose-500 p-1 transition text-xs cursor-pointer"
-                        title="Delete File"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  </div>
-                ))
+            <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
+              {runResult && (
+                <span className={runResult.success ? 'text-emerald-400' : 'text-rose-400'}>
+                  Exit {runResult.exit_code} ({runResult.execution_time_ms}ms)
+                </span>
               )}
             </div>
-
-            <div className={`pt-2.5 border-t ${themeConfig.border} text-[11px] flex items-center justify-between ${isLight ? 'text-slate-700 font-medium' : 'text-zinc-500'}`}>
-              <span>Local browser storage</span>
-              <span className={`font-mono ${isLight ? 'text-slate-600 font-semibold' : 'text-zinc-400'}`}>Zero login required</span>
-            </div>
           </div>
-        </div>
-      )}
 
-      {/* Save File Modal */}
-      {saveModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fade-in">
-          <div className={`w-full max-w-sm ${themeConfig.surface} border ${themeConfig.border} rounded-lg p-4 shadow-2xl`}>
-            <h3 className={`text-xs font-semibold mb-1 flex items-center gap-1.5 ${isLight ? 'text-slate-900 font-bold' : 'text-zinc-200'}`}>
-              <span>💾</span> Save to {language.toUpperCase()} Section
-            </h3>
-            <p className={`text-xs mb-3 ${isLight ? 'text-slate-600' : 'text-zinc-400'}`}>
-              Enter file name:
-            </p>
+          {/* Bottom Panel (Output / Input / Diagnostics) */}
+          <div className={`border-t flex flex-col shrink-0 transition-all duration-200 ${
+            isBottomCollapsed
+              ? 'h-8'
+              : isBottomMaximized
+              ? 'h-[80vh]'
+              : 'h-52 lg:h-64'
+          } ${isLight ? 'bg-slate-950 text-white border-slate-200' : 'bg-[#08090c] text-white border-[#1f232b]'}`}>
+            {/* Panel Tabs Header */}
+            <div className="h-8 px-3 border-b border-zinc-800 flex items-center justify-between text-xs shrink-0 select-none">
+              <div className="flex items-center gap-4">
+                <button
+                  onClick={() => {
+                    setBottomTab('output')
+                    setIsBottomCollapsed(false)
+                  }}
+                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
+                    bottomTab === 'output' && !isBottomCollapsed
+                      ? 'text-white'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  <span>Output</span>
+                  {bottomTab === 'output' && !isBottomCollapsed && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
+                  )}
+                </button>
 
-            <input
-              type="text"
-              value={saveFileName}
-              onChange={(e) => setSaveFileName(e.target.value)}
-              placeholder="e.g. solution.py"
-              className={`w-full ${themeConfig.bg} border ${isLight ? 'border-slate-300 text-slate-900 focus:bg-white' : `${themeConfig.border}`} rounded px-3 py-1.5 text-xs font-mono focus:outline-none focus:border-blue-500 mb-3`}
-              autoFocus
-            />
+                <button
+                  onClick={() => {
+                    setBottomTab('input')
+                    setIsBottomCollapsed(false)
+                  }}
+                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
+                    bottomTab === 'input' && !isBottomCollapsed
+                      ? 'text-white'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  <span>Input (STDIN)</span>
+                  {bottomTab === 'input' && !isBottomCollapsed && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
+                  )}
+                </button>
 
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setSaveModalOpen(false)}
-                className={`px-3 py-1 rounded text-xs transition ${isLight ? 'text-slate-600 hover:text-slate-900' : 'text-zinc-400 hover:text-zinc-200'}`}
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleSaveFileConfirm}
-                className="px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs transition cursor-pointer"
-              >
-                Save
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* History Slide-Over Drawer with Clear All & Delete Single */}
-      {showHistory && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50 backdrop-blur-xs animate-fade-in">
-          <div className={`w-full max-w-md ${themeConfig.surface} border-l ${themeConfig.border} h-full flex flex-col p-5 shadow-2xl`}>
-            <div className={`flex items-center justify-between pb-3 border-b ${themeConfig.border}`}>
-              <div className="flex items-center gap-2">
-                <span className="text-base">📜</span>
-                <h3 className={`text-sm font-semibold ${isLight ? 'text-slate-900 font-bold' : ''}`}>Analysis History</h3>
+                <button
+                  onClick={() => {
+                    setBottomTab('diagnostics')
+                    setIsBottomCollapsed(false)
+                  }}
+                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
+                    bottomTab === 'diagnostics' && !isBottomCollapsed
+                      ? 'text-white'
+                      : 'text-zinc-500 hover:text-zinc-300'
+                  }`}
+                >
+                  <span>Diagnostics</span>
+                  {bottomTab === 'diagnostics' && !isBottomCollapsed && (
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
+                  )}
+                </button>
               </div>
 
-              <div className="flex items-center gap-2">
-                {history.length > 0 && (
-                  <button
-                    onClick={handleClearAllHistory}
-                    className="text-xs text-rose-500 hover:text-rose-600 hover:underline cursor-pointer font-medium"
-                    title="Delete all history"
-                  >
-                    Clear All
-                  </button>
-                )}
+              {/* Right Panel Control Icons */}
+              <div className="flex items-center gap-3 text-zinc-400 text-xs font-mono">
                 <button
-                  onClick={() => setShowHistory(false)}
-                  className={`w-7 h-7 rounded hover:bg-white/10 flex items-center justify-center transition cursor-pointer ${isLight ? 'text-slate-600 hover:text-slate-950' : 'text-zinc-400 hover:text-white'}`}
+                  onClick={() => {
+                    setTerminalLogs('')
+                    setRunResult(null)
+                  }}
+                  className="hover:text-white transition cursor-pointer"
+                  title="Clear output"
                 >
-                  ✕
+                  Clear
+                </button>
+
+                <button
+                  onClick={() => setIsBottomMaximized(!isBottomMaximized)}
+                  className="hover:text-white transition cursor-pointer"
+                  title="Maximize Panel"
+                >
+                  ⤢
+                </button>
+
+                <button
+                  onClick={() => setIsBottomCollapsed(!isBottomCollapsed)}
+                  className="hover:text-white transition cursor-pointer"
+                  title="Toggle Panel"
+                >
+                  {isBottomCollapsed ? '⌃' : '⌄'}
                 </button>
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto py-3 space-y-2">
-              {history.length === 0 ? (
-                <p className={`${isLight ? 'text-slate-500' : 'text-zinc-500'} text-xs italic text-center py-12 font-mono`}>
-                  No previous records found.
-                </p>
-              ) : (
-                history.map((item) => (
-                  <div
-                    key={item.id}
-                    className={`p-3 rounded border transition group ${
-                      isLight
-                        ? 'bg-white border-slate-300 hover:border-slate-400 shadow-xs'
-                        : `${themeConfig.border} ${themeConfig.bg} hover:border-zinc-500`
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className={`text-[10px] font-mono ${isLight ? 'text-slate-600 font-semibold' : 'text-zinc-500'}`}>Record #{item.id}</span>
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center gap-1.5 text-xs font-mono font-semibold">
-                          <span className={isLight ? 'text-emerald-700 font-bold' : 'text-emerald-400'}>{item.time_complexity}</span>
-                          <span className={isLight ? 'text-slate-400' : 'text-zinc-500'}>•</span>
-                          <span className={isLight ? 'text-indigo-700 font-bold' : 'text-indigo-400'}>{item.space_complexity}</span>
-                        </div>
-                        {/* Delete Single History Record Button */}
+            {/* Panel Body Content (Always Crisp White Text) */}
+            {!isBottomCollapsed && (
+              <div className="flex-1 p-3 overflow-y-auto font-mono text-xs text-white leading-relaxed">
+                {bottomTab === 'output' && (
+                  <div className="flex flex-col h-full">
+                    {terminalLogs ? (
+                      <pre className="whitespace-pre-wrap font-mono text-white selection:bg-zinc-700 selection:text-white flex-1">
+                        {terminalLogs}
+                      </pre>
+                    ) : (
+                      <p className="text-zinc-500 italic select-none py-6">
+                        Press Run or ⌘↵ to compile and execute code. Output appears here in white.
+                      </p>
+                    )}
+
+                    {/* Docked Interactive Input Prompt if running */}
+                    {isTerminalRunning && (
+                      <form
+                        onSubmit={handleTerminalInputSubmit}
+                        className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800 bg-[#08090c]"
+                      >
+                        <span className="text-zinc-400 font-bold">❯</span>
+                        <input
+                          ref={terminalInputRef}
+                          type="text"
+                          value={terminalInputVal}
+                          onChange={(e) => setTerminalInputVal(e.target.value)}
+                          autoFocus
+                          className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
+                          placeholder="Type input and press Enter..."
+                        />
                         <button
-                          onClick={(e) => handleDeleteHistoryItem(item.id, e)}
-                          className="text-zinc-400 hover:text-rose-500 p-0.5 transition cursor-pointer text-xs"
-                          title="Delete this record"
+                          type="submit"
+                          className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 rounded text-xs font-mono cursor-pointer"
                         >
-                          🗑️
+                          Send ↵
+                        </button>
+                      </form>
+                    )}
+                    <div ref={terminalBottomRef} />
+                  </div>
+                )}
+
+                {bottomTab === 'input' && (
+                  <div className="flex flex-col h-full gap-2">
+                    <div className="flex items-center justify-between text-[11px] text-zinc-400 border-b border-zinc-800 pb-1.5">
+                      <span>Standard Input (STDIN) — Passed to input(), scanf(), Scanner</span>
+                      <div className="flex items-center gap-2">
+                        {customInput && (
+                          <button
+                            onClick={() => setCustomInput('')}
+                            className="hover:text-white transition cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                        <button
+                          onClick={() => {
+                            setCustomInput('10\n20\n30')
+                            showToast('✓ Sample STDIN loaded')
+                          }}
+                          className="hover:text-white transition cursor-pointer"
+                        >
+                          Sample
                         </button>
                       </div>
                     </div>
-                    <pre className={`text-[11px] font-mono line-clamp-3 p-2 rounded border overflow-hidden ${
-                      isLight ? 'bg-slate-50 text-slate-800 border-slate-200' : `${themeConfig.border} bg-[#181818] text-zinc-400`
-                    }`}>
-                      {item.code}
-                    </pre>
-                    <button
-                      onClick={() => {
-                        setCode(item.code)
-                        setShowHistory(false)
-                        showToast(`Loaded Record #${item.id}`)
-                      }}
-                      className="mt-1.5 text-xs font-medium text-blue-500 hover:underline transition flex items-center gap-1 cursor-pointer"
-                    >
-                      <span>Load into editor</span>
-                      <span>→</span>
-                    </button>
+
+                    <textarea
+                      value={customInput}
+                      onChange={(e) => setCustomInput(e.target.value)}
+                      placeholder="Type custom standard input here before running...\n\nExample:\n10\n20"
+                      className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-white placeholder-zinc-600 focus:placeholder-zinc-700 selection:bg-zinc-700 selection:text-white min-h-[90px]"
+                      spellCheck="false"
+                    />
+
+                    <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-[10px] text-zinc-500">
+                      <span>
+                        {customInput.length > 0 ? `${customInput.split('\n').length} line(s) • ${customInput.length} chars` : 'No input provided'}
+                      </span>
+                      <button
+                        onClick={() => {
+                          setBottomTab('output')
+                          handleRun()
+                        }}
+                        className="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded font-mono text-xs cursor-pointer shadow-xs"
+                      >
+                        Run with STDIN ▶
+                      </button>
+                    </div>
                   </div>
-                ))
-              )}
+                )}
+
+                {bottomTab === 'diagnostics' && (
+                  <div className="space-y-3">
+                    {analyzing ? (
+                      <p className="text-zinc-400">Analyzing code complexity...</p>
+                    ) : analysisResult ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-4 text-xs font-mono">
+                          <div>Time: <span className="text-emerald-400 font-bold text-sm">{analysisResult.estimated_time_complexity}</span></div>
+                          <div>Space: <span className="text-indigo-400 font-bold text-sm">{analysisResult.estimated_space_complexity}</span></div>
+                        </div>
+                        {analysisResult.explanation && (
+                          <p className="text-zinc-300 text-xs leading-relaxed">{analysisResult.explanation}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-zinc-500 italic">Click Diagnostics to analyze time & space complexity.</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Bottom Status Bar (VS Code Style) */}
+      <footer className={`h-6 border-t px-3 flex items-center justify-between text-[11px] font-mono shrink-0 select-none ${
+        isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
+      }`}>
+        <div className="flex items-center gap-3">
+          <span className="font-semibold text-blue-400">{currentLangConfig.label}</span>
+          <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
+          <span>Spaces: 4</span>
+          <span>UTF-8</span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <span>✓ Ready</span>
+          <span
+            onClick={() => setIsLight(!isLight)}
+            className="cursor-pointer hover:text-white transition"
+          >
+            Theme: {isLight ? 'Light' : 'Electric Dark'}
+          </span>
+        </div>
+      </footer>
+
+      {/* Shortcuts Modal */}
+      {showShortcutsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="bg-[#12151c] border border-zinc-700 rounded-lg max-w-sm w-full p-4 text-xs text-zinc-200 shadow-2xl">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-800 font-bold text-sm">
+              <span>Keyboard Shortcuts</span>
+              <button onClick={() => setShowShortcutsModal(false)} className="hover:text-white cursor-pointer">✕</button>
+            </div>
+            <div className="py-3 space-y-2 font-mono">
+              <div className="flex justify-between"><span>Run Code</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⌘ Enter</kbd></div>
+              <div className="flex justify-between"><span>Analyze Complexity</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⇧ ⌘ Enter</kbd></div>
+              <div className="flex justify-between"><span>Command Palette</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⌘ P</kbd></div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Floating Toast Notification */}
+      {/* About Modal */}
+      {showAboutModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="bg-[#12151c] border border-zinc-700 rounded-lg max-w-md w-full p-4 text-xs text-zinc-200 shadow-2xl space-y-2">
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-800 font-bold text-sm">
+              <span>About CodeLens Studio</span>
+              <button onClick={() => setShowAboutModal(false)} className="hover:text-white cursor-pointer">✕</button>
+            </div>
+            <p className="text-zinc-300 leading-relaxed">
+              CodeLens Studio is a high-performance multi-language compiler and Big-O algorithmic analyzer. Engineered by Parikshit Thakur.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Command Palette Modal */}
+      {showCommandPalette && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-xs p-4" onClick={() => setShowCommandPalette(false)}>
+          <div className="bg-[#12151c] border border-zinc-700 rounded-lg max-w-lg w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="p-3 border-b border-zinc-800 flex items-center gap-2">
+              <span>🔍</span>
+              <input
+                type="text"
+                autoFocus
+                placeholder="Type a command (e.g. run, cpp, theme, input)..."
+                className="bg-transparent w-full text-xs outline-none text-white font-mono"
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setShowCommandPalette(false)
+                }}
+              />
+            </div>
+            <div className="p-2 text-xs font-mono space-y-1 max-h-64 overflow-y-auto">
+              <div onClick={() => { handleRun(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
+                <span>▶ Run Program</span>
+                <span className="text-zinc-500">⌘↵</span>
+              </div>
+              <div onClick={() => { handleAnalyze(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
+                <span>⚡ Run Diagnostics</span>
+                <span className="text-zinc-500">⇧⌘↵</span>
+              </div>
+              <div onClick={() => { setIsLight(!isLight); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
+                <span>☀️ Toggle Light / Dark Mode</span>
+                <span className="text-zinc-500">1-Click</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-4 right-4 z-50 bg-[#161b22] text-zinc-100 border border-zinc-700/80 px-4 py-2 rounded-lg shadow-2xl text-xs flex items-center gap-2 backdrop-blur-md animate-fade-in font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="fixed bottom-8 right-6 z-50 bg-[#161b22] text-white border border-zinc-700 px-4 py-2 rounded shadow-2xl text-xs flex items-center gap-2 font-mono">
+          <span>✓</span>
           <span>{toast}</span>
         </div>
       )}
