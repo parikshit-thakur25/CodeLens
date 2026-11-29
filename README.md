@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🔍 CodeLens Studio
+# ⚡ ExecFlow (CodeLens Studio)
 
-### An online IDE that runs your code and explains its Big-O complexity.
+### An online code editor for students: turn Python, C, C++ & Java into interactive flowcharts, run with zero setup, and analyze Big-O complexity.
 
 [**Launch Live Studio**](https://codelens.parikshit07.tech) • [**Backend API Docs**](https://codelens-ijv2.onrender.com/docs) • [**Portfolio**](https://parikshit07.tech)
 
@@ -11,6 +11,7 @@
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![C / C++](https://img.shields.io/badge/C%20%2F%20C%2B%2B-GCC%2013-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](https://gcc.gnu.org)
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org)
+[![Flowchart](https://img.shields.io/badge/Flowchart-Living%20Graph-blue?style=flat-square)](https://codelens.parikshit07.tech)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React%2019-Vite-61DAFB?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
@@ -18,7 +19,7 @@
 <br/>
 
 <p align="center">
-  <img src="assets/codelens-preview.png" alt="CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
+  <img src="assets/codelens-preview.png" alt="ExecFlow / CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
 </p>
 
 </div>
@@ -29,51 +30,56 @@
 
 Hey! I'm Parikshit, a CSE student (AI & Data Science) at Graphic Era (Deemed to be University).
 
-While practicing DSA problems for placements and interviews, one thing always bothered me: most online compilers just give you runtime in milliseconds. That number fluctuates based on server load or CPU spikes, but it doesn't tell you whether your solution is actually **$O(n)$** or **$O(n^2)$**.
+While learning programming and practicing DSA problems for placements, two things always felt missing from standard online compilers:
+1. **Understanding Execution Flow**: Code is written as linear text, but loops, conditional branches, and function calls branch in two dimensions. Students often struggle to visualize which branch took place and how many times a loop ran.
+2. **Algorithmic Complexity**: Most compilers only return execution time in milliseconds—a noisy number that spikes on server load and doesn't reveal whether an algorithm is actually $O(n)$ or $O(n^2)$.
 
-I wanted to build an IDE where you don't just compile your code, but you actually understand its algorithmic cost:
-
-1. **No logins or setup**: Open the browser, pick a language, write code, hit run.
-2. **Static Big-O detection**: Instead of guessing runtime benchmarks, it inspects your code's syntax tree (using Python AST & Tree-Sitter) to detect nested loops, logarithmic steps, and recursion.
-3. **Line-by-line bottlenecks**: It highlights the specific line causing your complexity to spike so you know what to optimize.
-
----
-
-## ✨ What It Does
-
-- **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
-- **Static Big-O Analysis**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) using AST parsers without executing untrusted code.
-- **Bottleneck Highlighting**: Points directly to nested loops or recursion branches that are slowing your algorithm down.
-- **Monaco Editor (VS Code core)**: Full syntax highlighting, auto-closing brackets, shortcuts, and custom themes (*VS Code Dark, Obsidian Black, Clean Light*).
-- **Private & Local**: Snippets are saved directly in your browser's local storage. Nothing is stored in the cloud unless you export it.
+I built **ExecFlow / CodeLens Studio** to solve both problems in one free, zero-setup browser environment:
+- **Automatic Flowchart Generation**: Every program generates an interactive flowchart beside the code with real-time path highlighting and execution hit counters.
+- **Static Big-O Complexity Detection**: AST parsers and Tree-Sitter grammars inspect code structure to detect nested loops, geometric steppers, and recursion depth without executing untrusted code.
+- **Interactive Standard Input (STDIN)**: Dedicated input drawer supporting multi-line streams for competitive programming (`cin`, `scanf`, `input()`, `Scanner`).
 
 ---
 
-## 🧠 How the Complexity Engine Works
+## ✨ Features & Architecture
 
-Rather than timing how long your program takes to run (which depends on CPU and OS), CodeLens inspects the **structural syntax tree**:
+- **Living Flowchart Graph**: Code folds into standard flowchart shapes (*Terminal, Process, Loop Hexagon, Decision Diamond, I/O Parallelogram*). Step through execution, inspect path counts (`×7`, `×6`), or drag nodes with physics springs.
+- **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13.2)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
+- **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks.
+- **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P`), and shortcuts.
+- **40+ Colour Themes**: Contrast-checked color schemes including *Electric Blue, Signal, Obsidian, Emerald, and Rose* with a 1-click switcher.
+- **Private & Local**: Code and snippets are saved directly in local storage. Zero logins required.
 
-- **$O(1)$ Constant Time**: Direct math, variable assignments, and fixed-range iterations.
-- **$O(\log n)$ Logarithmic Time**: Halving/doubling loop steppers (like Binary Search: `mid = (low + high) // 2`, `low = mid + 1`, `n /= 2`).
-- **$O(n)$ Linear Time**: Single-pass loops over input arrays or strings.
+---
+
+## 🧠 How the Complexity & Flowchart Engines Work
+
+### 1. Structural Syntax Analysis (Tree-Sitter & Python AST)
+Rather than timing volatile millisecond execution benchmarks, the compiler inspects syntax trees:
+- **$O(1)$ Constant Time**: Direct arithmetic, variable assignments, and fixed-range iterations.
+- **$O(\log n)$ Logarithmic Time**: Halving/doubling loop steppers (Binary Search: `mid = (low + high) // 2`, `low = mid + 1`, `n /= 2`).
+- **$O(n)$ Linear Time**: Single-pass loops over input arrays, vectors, or strings.
 - **$O(n \log n)$ Linearithmic Time**: Divide-and-conquer merges and nested logarithmic iterations.
-- **$O(n^2)$ Polynomial Time**: Nested loops (like Bubble Sort or 2D matrix traversal).
-- **Space Complexity**: Inspects auxiliary data structures (arrays, hash maps) and recursion call stack depth.
+- **$O(n^2)$ Polynomial Time**: Nested loops (Bubble Sort, 2D matrix traversal).
+- **Space Complexity**: Inspects auxiliary data structures (dynamic arrays, vectors, hash tables) and recursion stack frames.
+
+### 2. Living Flowchart Generation
+- Programs are parsed into control flow blocks.
+- Each block maps directly to its corresponding code line numbers.
+- Stepping through execution highlights the active line, increments box hit counters, and colors solid taken paths vs dashed untaken branches.
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend**: React 19, Vite, Monaco Editor, Tailwind CSS, Lucide Icons.
+- **Frontend**: React 19, Vite, Monaco Editor, Tailwind CSS, Lucide Icons, Pure SVG Flowchart Engine.
 - **Backend**: FastAPI (Python 3.12), Python `ast` module, Tree-Sitter (`c`, `cpp`, `java`).
-- **Execution**: Subprocess sandbox engine with Judge0 CE fallback.
-- **Hosting**: Render Cloud (FastAPI backend + Vite frontend) with custom domain routing.
+- **Execution**: Subprocess cloud sandbox container with Judge0 fallback.
+- **Deployment**: Render Cloud (FastAPI backend + Vite frontend) with custom domain routing.
 
 ---
 
 ## 🚀 Running Locally
-
-If you'd like to run CodeLens locally on your machine:
 
 ### 1. Backend
 
@@ -92,7 +98,7 @@ python test_suite.py
 # Start API server
 uvicorn app.main:app --reload
 ```
-The API will be live at `http://localhost:8000` (docs at `/docs`).
+The API will be live at `http://localhost:8000` (docs at `http://localhost:8000/docs`).
 
 ### 2. Frontend
 
@@ -107,7 +113,7 @@ Open `http://localhost:5173` in your browser.
 
 ## 🧪 Testing
 
-CodeLens has a verification test suite that validates execution, timeouts, and Big-O accuracy across all 4 languages:
+ExecFlow / CodeLens includes a verification test suite that validates execution, timeouts, and Big-O accuracy across all languages:
 
 ```bash
 python test_suite.py
