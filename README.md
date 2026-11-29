@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ ExecFlow (CodeLens Studio)
+# 🔍 CodeLens Studio
 
 ### An online code editor for students: turn Python, C, C++ & Java into interactive flowcharts, run with zero setup, and analyze Big-O complexity.
 
@@ -19,7 +19,7 @@
 <br/>
 
 <p align="center">
-  <img src="assets/codelens-preview.png" alt="ExecFlow / CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
+  <img src="assets/codelens-preview.png" alt="CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
 </p>
 
 </div>
@@ -34,7 +34,7 @@ While learning programming and practicing DSA problems for placements, two thing
 1. **Understanding Execution Flow**: Code is written as linear text, but loops, conditional branches, and function calls branch in two dimensions. Students often struggle to visualize which branch took place and how many times a loop ran.
 2. **Algorithmic Complexity**: Most compilers only return execution time in milliseconds—a noisy number that spikes on server load and doesn't reveal whether an algorithm is actually $O(n)$ or $O(n^2)$.
 
-I built **ExecFlow / CodeLens Studio** to solve both problems in one free, zero-setup browser environment:
+I built **CodeLens Studio** to solve both problems in one free, zero-setup browser environment:
 - **Automatic Flowchart Generation**: Every program generates an interactive flowchart beside the code with real-time path highlighting and execution hit counters.
 - **Static Big-O Complexity Detection**: AST parsers and Tree-Sitter grammars inspect code structure to detect nested loops, geometric steppers, and recursion depth without executing untrusted code.
 - **Interactive Standard Input (STDIN)**: Dedicated input drawer supporting multi-line streams for competitive programming (`cin`, `scanf`, `input()`, `Scanner`).
@@ -113,7 +113,7 @@ Open `http://localhost:5173` in your browser.
 
 ## 🧪 Testing
 
-ExecFlow / CodeLens includes a verification test suite that validates execution, timeouts, and Big-O accuracy across all languages:
+CodeLens includes a verification test suite that validates execution, timeouts, and Big-O accuracy across all languages:
 
 ```bash
 python test_suite.py

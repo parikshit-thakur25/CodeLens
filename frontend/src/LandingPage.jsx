@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import './execflow-about.css'
+import './codelens-about.css'
 
 export default function LandingPage({ onLaunchStudio }) {
   const [theme, setTheme] = useState(() => {
@@ -10,12 +10,15 @@ export default function LandingPage({ onLaunchStudio }) {
     return 'dark'
   })
 
-  // Selected language: 'py', 'c', or 'cpp'
+  // Selected language in Stage: 'py', 'c', or 'cpp'
   const [selectedLang, setSelectedLang] = useState('py')
 
   // Step in the execution stage: 0 to 19
   const [stepIdx, setStepIdx] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
+
+  // Interactive Complexity Demo State
+  const [activeComplexityExample, setActiveComplexityExample] = useState(0)
 
   // Interactive Theme Preview Palette
   const [previewPalette, setPreviewPalette] = useState('electric-blue')
@@ -164,7 +167,6 @@ export default function LandingPage({ onLaunchStudio }) {
   }
 
   // Node coordinates on 490 x 548 canvas
-  // start(245, 26), init(245, 90), loop(245, 166), test(245, 274), add(245, 380), out(245, 454), end(245, 520)
   const NODES = {
     start: { id: 'start', cx: 245, cy: 26, w: 96, h: 34, type: 'term', label: 'Start' },
     init: { id: 'init', cx: 245, cy: 90, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'total = 0' : 'total = 0;' },
@@ -175,21 +177,109 @@ export default function LandingPage({ onLaunchStudio }) {
     end: { id: 'end', cx: 245, cy: 520, w: 96, h: 34, type: 'term', label: 'End' },
   }
 
+  // Complexity Engine Interactive Examples
+  const COMPLEXITY_EXAMPLES = [
+    {
+      id: 'bs',
+      title: 'Binary Search',
+      lang: 'C++',
+      file: 'binary_search.cpp',
+      time: 'O(log n)',
+      space: 'O(1)',
+      spectrumIdx: 1, // log n
+      insight: 'Logarithmic step halving detected at mid calculation. Zero auxiliary data structures.',
+      code: `// Binary Search in C++ (GCC 13.2)
+int binarySearch(int arr[], int n, int target) {
+    int low = 0, high = n - 1;
+    while (low <= high) {
+        int mid = low + (high - low) / 2; // O(log n) halving
+        if (arr[mid] == target) return mid;
+        else if (arr[mid] < target) low = mid + 1;
+        else high = mid - 1;
+    }
+    return -1;
+}`,
+    },
+    {
+      id: 'ms',
+      title: 'Merge Sort',
+      lang: 'Python',
+      file: 'merge_sort.py',
+      time: 'O(n log n)',
+      space: 'O(n)',
+      spectrumIdx: 3, // n log n
+      insight: 'Divide-and-conquer recursion tree of depth log n with linear merge allocations.',
+      code: `# Merge Sort in Python 3.12
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])    # log n recursion
+    right = merge_sort(arr[mid:])
+    return merge(left, right)       # O(n) auxiliary merge`,
+    },
+    {
+      id: 'bubble',
+      title: 'Matrix Traversal',
+      lang: 'C',
+      file: 'matrix_scan.c',
+      time: 'O(n²)',
+      space: 'O(1)',
+      spectrumIdx: 4, // n^2
+      insight: 'Nested iteration detected: Outer loop bounded by N, inner loop bounded by M.',
+      code: `// 2D Matrix Scan in C (GCC 13.2)
+void scanMatrix(int mat[N][N], int n) {
+    for (int i = 0; i < n; i++) {       // Outer loop: O(n)
+        for (int j = 0; j < n; j++) {   // Inner loop: O(n) -> Bottleneck!
+            process(mat[i][j]);
+        }
+    }
+}`,
+    },
+    {
+      id: 'fib',
+      title: 'Fibonacci Recursion',
+      lang: 'Java',
+      file: 'Fibonacci.java',
+      time: 'O(2^n)',
+      space: 'O(n)',
+      spectrumIdx: 5, // 2^n
+      insight: 'Unmemoized branching recursion: 2 calls per frame generate exponential tree depth.',
+      code: `// Naive Recursive Fibonacci in Java 21
+public static int fib(int n) {
+    if (n <= 1) return n;
+    return fib(n - 1) + fib(n - 2); // 2^n binary call branching
+}`,
+    },
+  ]
+
+  const curEx = COMPLEXITY_EXAMPLES[activeComplexityExample]
+
+  const SPECTRUM_ITEMS = [
+    { label: 'O(1)', color: '#10b981', desc: 'Constant' },
+    { label: 'O(log n)', color: '#06b6d4', desc: 'Logarithmic' },
+    { label: 'O(n)', color: '#3b82f6', desc: 'Linear' },
+    { label: 'O(n log n)', color: '#8b5cf6', desc: 'Quasi-Linear' },
+    { label: 'O(n²)', color: '#f59e0b', desc: 'Quadratic' },
+    { label: 'O(2^n)', color: '#ef4444', desc: 'Exponential' },
+  ]
+
   return (
     <div className="lg-page">
       {/* 1. Header Navigation */}
       <header className="about-top">
         <div className="about-head">
           <div onClick={onLaunchStudio} className="about-home cursor-pointer">
-            <img src="/icons/mark-v2.svg" width="22" height="22" alt="ExecFlow mark" />
+            <img src="/icons/mark-v2.svg" width="22" height="22" alt="CodeLens mark" />
             <span className="wordmark">
-              <span className="wm-exec">Exec</span>
-              <span className="wm-flow">Flow</span>
+              <span className="wm-exec">Code</span>
+              <span className="wm-flow">Lens</span>
             </span>
           </div>
 
           <nav className="about-nav" aria-label="On this page">
             <a href="#features">features</a>
+            <a href="#complexity">complexity</a>
             <a href="#editor">the editor</a>
             <a href="#changelog">what's new</a>
           </nav>
@@ -213,12 +303,12 @@ export default function LandingPage({ onLaunchStudio }) {
             style={{ display: 'inline-flex' }}
           >
             {theme === 'dark' ? (
-              <svg className="i-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <svg className="i-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <circle cx="10" cy="10" r="3.5" />
                 <path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4" />
               </svg>
             ) : (
-              <svg className="i-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <svg className="i-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                 <path d="M16 12.5A6.5 6.5 0 0 1 7.5 4a6.5 6.5 0 1 0 8.5 8.5Z" />
               </svg>
             )}
@@ -235,7 +325,7 @@ export default function LandingPage({ onLaunchStudio }) {
               Your Python, C or C++ becomes a flowchart. Then it <span className="lg-run-word">runs</span>.
             </h1>
             <p className="about-lede">
-              ExecFlow is a free code editor for students that runs in your browser. Every program gets a flowchart drawn from its code. Press Run and the chart shows which boxes ran, how many times, and which branch was taken.
+              CodeLens is a free code editor for students that runs in your browser. Every program gets a flowchart drawn from its code, and your algorithmic Time & Space complexity is explained in real time. Press Run and the chart shows which boxes ran, how many times, and which branch was taken.
             </p>
             <p className="lg-spec">
               <span>Runs on your own device ·</span> <span>nothing to install ·</span> <span>works offline</span>
@@ -250,8 +340,8 @@ export default function LandingPage({ onLaunchStudio }) {
                   <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
                 </svg>
               </button>
-              <a className="about-btn about-btn-ghost" href="#changelog">
-                What's new
+              <a className="about-btn about-btn-ghost" href="#complexity">
+                Complexity Engine
               </a>
             </div>
           </div>
@@ -349,32 +439,22 @@ export default function LandingPage({ onLaunchStudio }) {
 
                     {/* Flowchart Connecting Edges */}
                     <g className="edges">
-                      {/* start -> init */}
                       <path d="M245 43 L245 70" className={`edge ${takenEdges.has('start>init') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      
-                      {/* init -> loop */}
                       <path d="M245 110 L245 143" className={`edge ${takenEdges.has('init>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-
-                      {/* loop -> test */}
                       <path d="M245 189 L245 226" className={`edge ${takenEdges.has('loop>test') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
                       <text x="255" y="210" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">next n</text>
 
-                      {/* test -> add (yes) */}
                       <path d="M245 322 L245 360" className={`edge ${takenEdges.has('test>add') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
                       <text x="255" y="344" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">yes</text>
 
-                      {/* test -> loop (no loopback left) */}
                       <path d="M165 274 L78 274 L78 166 L155 166" className={`edge ${takenEdges.has('test>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
                       <text x="120" y="266" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono" textAnchor="middle">no</text>
 
-                      {/* add -> loop (loopback left) */}
                       <path d="M175 380 L44 380 L44 148 L220 148" className={`edge ${takenEdges.has('add>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
 
-                      {/* loop -> out (done to right) */}
                       <path d="M335 166 L424 166 L424 454 L315 454" className={`edge ${takenEdges.has('loop>out') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
                       <text x="432" y="300" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">done</text>
 
-                      {/* out -> end */}
                       <path d="M245 474 L245 503" className={`edge ${takenEdges.has('out>end') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
                     </g>
 
@@ -389,7 +469,6 @@ export default function LandingPage({ onLaunchStudio }) {
                             className={`nd ${ranCount > 0 ? 'ran' : ''} ${isNodeActive ? 'now' : ''}`}
                             tabIndex={0}
                           >
-                            {/* Shape */}
                             {node.type === 'term' && (
                               <rect
                                 x={node.cx - node.w / 2}
@@ -461,7 +540,6 @@ export default function LandingPage({ onLaunchStudio }) {
                               />
                             )}
 
-                            {/* Node Label Text */}
                             <text
                               x={node.cx}
                               y={node.cy + 4}
@@ -474,7 +552,6 @@ export default function LandingPage({ onLaunchStudio }) {
                               {node.label}
                             </text>
 
-                            {/* Node Hit Badge */}
                             {ranCount > 0 && node.id !== 'start' && node.id !== 'end' && (
                               <g className="badge on" transform={`translate(${node.cx + node.w / 2 - 8}, ${node.cy - node.h / 2 - 6})`}>
                                 <rect width="22" height="15" rx="3" fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="1" />
@@ -603,7 +680,7 @@ export default function LandingPage({ onLaunchStudio }) {
               <span className="lg-sec-num">02 / features</span>
               <h2 id="feat-title">Everything around the graph works without setup.</h2>
             </div>
-            <p>No installer, no account, no waiting for a server. These are the parts that make ExecFlow easy to keep using.</p>
+            <p>No installer, no account, no waiting for a server. These are the parts that make CodeLens easy to keep using.</p>
           </div>
 
           <ol className="lg-tree" id="lg-tree">
@@ -629,23 +706,22 @@ export default function LandingPage({ onLaunchStudio }) {
               </div>
             </li>
 
-            {/* Node 02 */}
+            {/* Node 02: Time and Space Complexity */}
             <li className="lg-fnode">
               <div className="lg-card">
                 <div>
                   <span className="lg-port">node 02</span>
-                  <h3>Share code as a link</h3>
+                  <h3>Static Time & Space Complexity Diagnostics</h3>
                   <p>
-                    Send one file or a whole folder as a short link. The code can travel inside the link, so anyone can open it in ExecFlow with no account. Or link the file in your repository, or make a secret gist anyone with the link can open.
+                    CodeLens inspects syntax trees (Python AST & Tree-Sitter) to detect Big-O bounds ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights loops causing performance bottlenecks—without relying on fluctuating execution timers.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <rect className="g-box" x="4" y="10" width="62" height="76" rx="6" />
-                  <path className="g-line" d="M14 28 H52 M22 44 H56 M22 58 H50 M22 72 H54" />
-                  <path className="g-flow" d="M70 48 H92" />
-                  <circle className="g-dot" cx="70" cy="48" r="4" />
-                  <rect className="g-box" x="94" y="34" width="34" height="28" rx="14" />
-                  <path className="g-line" d="M104 48 h14 M106 44 q-4 4 0 8 M116 44 q4 4 0 8" />
+                  <rect className="g-box" x="10" y="8" width="112" height="76" rx="6" />
+                  <path className="g-line" d="M20 70 Q50 68 80 40 T110 20" stroke="var(--action)" strokeWidth="2" fill="none" />
+                  <text className="g-t" x="24" y="32">O(n log n)</text>
+                  <circle className="g-dot" cx="80" cy="40" r="4" fill="var(--action)" />
+                  <text className="g-m" x="20" y="78">AST parser</text>
                 </svg>
               </div>
             </li>
@@ -655,19 +731,18 @@ export default function LandingPage({ onLaunchStudio }) {
               <div className="lg-card">
                 <div>
                   <span className="lg-port">node 03</span>
-                  <h3>GitHub sync, if you want it</h3>
+                  <h3>Share code as a link</h3>
                   <p>
-                    Your files are kept in your browser first, and nothing leaves it unless you connect GitHub or share a link. Sign in with GitHub and your changes sync to your own private repository, each commit named after its files.
+                    Send one file or a whole folder as a short link. The code can travel inside the link, so anyone can open it in CodeLens with no account. Or link the file in your repository, or make a secret gist anyone with the link can open.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <path className="g-line" d="M14 48 H118" />
-                  <circle className="g-box" cx="22" cy="48" r="7" />
-                  <circle className="g-box" cx="56" cy="48" r="7" />
-                  <circle className="g-box" cx="90" cy="48" r="7" />
-                  <circle className="g-dot" cx="118" cy="48" r="7" />
-                  <path className="g-flow" d="M90 48 V22 H118 V41" />
-                  <text className="g-m" x="10" y="82">your repo</text>
+                  <rect className="g-box" x="4" y="10" width="62" height="76" rx="6" />
+                  <path className="g-line" d="M14 28 H52 M22 44 H56 M22 58 H50 M22 72 H54" />
+                  <path className="g-flow" d="M70 48 H92" />
+                  <circle className="g-dot" cx="70" cy="48" r="4" />
+                  <rect className="g-box" x="94" y="34" width="34" height="28" rx="14" />
+                  <path className="g-line" d="M104 48 h14 M106 44 q-4 4 0 8 M116 44 q4 4 0 8" />
                 </svg>
               </div>
             </li>
@@ -701,14 +776,133 @@ export default function LandingPage({ onLaunchStudio }) {
           </ol>
         </section>
 
-        {/* Section 03: Your Colours */}
+        {/* Section 03: Separate Feature: Static Time & Space Complexity */}
+        <section className="lg-band" id="complexity" aria-labelledby="complexity-title">
+          <div className="lg-sec-head">
+            <div>
+              <span className="lg-sec-num">03 / algorithmic analysis</span>
+              <h2 id="complexity-title">Static Time & Space Complexity Diagnostics</h2>
+            </div>
+            <p>
+              Understand algorithmic efficiency before you run. CodeLens parses structural AST syntax to calculate worst-case Big-O bounds and highlight bottlenecks line by line.
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-5 md:p-8 space-y-6 shadow-sm">
+            {/* Algorithm Switcher Tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] pb-4">
+              <div className="flex flex-wrap items-center gap-2">
+                {COMPLEXITY_EXAMPLES.map((ex, idx) => (
+                  <button
+                    key={ex.id}
+                    onClick={() => setActiveComplexityExample(idx)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition cursor-pointer ${
+                      activeComplexityExample === idx
+                        ? 'bg-[var(--action)] text-[var(--on-action)] border-[var(--action)] font-bold shadow-sm'
+                        : 'border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {ex.title} ({ex.lang})
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={onLaunchStudio}
+                className="about-btn about-btn-ghost text-xs cursor-pointer py-1 px-3"
+              >
+                Analyze in Studio →
+              </button>
+            </div>
+
+            {/* Main Complexity Viewer Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Code View (7 cols) */}
+              <div className="lg:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--terminal-bg)] overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--divider)] text-xs font-mono text-[var(--text-muted)]">
+                  <span>{curEx.file}</span>
+                  <span className="text-[var(--action)]">{curEx.lang}</span>
+                </div>
+                <pre className="p-4 font-mono text-xs leading-relaxed text-[var(--terminal-fg)] overflow-x-auto whitespace-pre">
+                  {curEx.code}
+                </pre>
+              </div>
+
+              {/* Right Diagnostic Cards (5 cols) */}
+              <div className="lg:col-span-5 space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-1">
+                    <span className="text-[10px] uppercase font-mono tracking-wider text-[var(--text-muted)] block">
+                      Time Complexity
+                    </span>
+                    <span className="text-2xl font-bold font-mono text-emerald-500 block">
+                      {curEx.time}
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)] block">
+                      Worst-case asymptotic
+                    </span>
+                  </div>
+
+                  <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-1">
+                    <span className="text-[10px] uppercase font-mono tracking-wider text-[var(--text-muted)] block">
+                      Space Complexity
+                    </span>
+                    <span className="text-2xl font-bold font-mono text-sky-500 block">
+                      {curEx.space}
+                    </span>
+                    <span className="text-[11px] text-[var(--text-secondary)] block">
+                      Auxiliary allocation
+                    </span>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text)] space-y-1">
+                  <span className="font-semibold text-[var(--action)] block">AST Structural Insight:</span>
+                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                    {curEx.insight}
+                  </p>
+                </div>
+
+                {/* Big-O Spectrum Bar */}
+                <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
+                  <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
+                    Big-O Spectrum Position
+                  </span>
+                  <div className="grid grid-cols-6 gap-1 text-center font-mono text-[10px]">
+                    {SPECTRUM_ITEMS.map((item, idx) => {
+                      const isActive = curEx.spectrumIdx === idx
+                      return (
+                        <div
+                          key={item.label}
+                          className={`p-1.5 rounded border transition-all ${
+                            isActive
+                              ? 'border-[var(--action)] font-bold scale-105 shadow-sm'
+                              : 'border-transparent opacity-60'
+                          }`}
+                          style={{
+                            backgroundColor: isActive ? `${item.color}22` : 'transparent',
+                            color: isActive ? item.color : 'inherit',
+                          }}
+                        >
+                          <div>{item.label}</div>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 04: Your Colours */}
         <section className="lg-band about-themes" aria-labelledby="themes-title">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">03 / your colours</span>
+              <span className="lg-sec-num">04 / your colours</span>
               <h2 id="themes-title">Your colours</h2>
             </div>
-            <p>ExecFlow Signal is the default. 40+ themes are one click away in Settings, each checked for readable contrast. Pick one to see the editor in it.</p>
+            <p>CodeLens Signal is the default. 40+ themes are one click away in Settings, each checked for readable contrast. Pick one to see the editor in it.</p>
           </div>
 
           <div className="tp">
@@ -767,11 +961,11 @@ export default function LandingPage({ onLaunchStudio }) {
           </div>
         </section>
 
-        {/* Section 04: The Editor */}
+        {/* Section 05: The Editor */}
         <section className="lg-band" id="editor" aria-labelledby="ed-title">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">04 / the editor</span>
+              <span className="lg-sec-num">05 / the editor</span>
               <h2 id="ed-title">Code, graph and output, side by side.</h2>
             </div>
             <p>Press Run and the chart marks the path the program took, with a count on every box that ran and the output beside it.</p>
@@ -781,7 +975,7 @@ export default function LandingPage({ onLaunchStudio }) {
             <div className="lg-mock-bar" aria-hidden="true">
               <span className="lg-mock-mark">
                 <img src="/icons/mark-v2.svg" width="16" height="16" alt="" />
-                ExecFlow
+                CodeLens
               </span>
               <span className="lg-mock-tab">sum_evens.py</span>
               <span className="lg-mock-tab off">notes.txt</span>
@@ -863,7 +1057,7 @@ export default function LandingPage({ onLaunchStudio }) {
             <figure className="about-shot">
               <img
                 src={theme === 'dark' ? '/media/about-flowchart-dark.webp' : '/media/about-flowchart-light.webp'}
-                alt="ExecFlow editor interface showing code and flowchart"
+                alt="CodeLens editor interface showing code and flowchart"
                 width="1200"
                 height="900"
                 loading="lazy"
@@ -872,12 +1066,12 @@ export default function LandingPage({ onLaunchStudio }) {
           </div>
         </section>
 
-        {/* Section 05: The Tour Video */}
+        {/* Section 06: The Tour Video */}
         <section className="lg-band about-video" aria-labelledby="video-title" id="launch-video">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">05 / the tour</span>
-              <h2 id="video-title">ExecFlow in 23 seconds</h2>
+              <span className="lg-sec-num">06 / the tour</span>
+              <h2 id="video-title">CodeLens in 23 seconds</h2>
             </div>
             <p>A short film of the real app: write, run, see the flow, on a phone too.</p>
           </div>
@@ -917,10 +1111,10 @@ export default function LandingPage({ onLaunchStudio }) {
                 <li>See how it flows. The flowchart is drawn beside the code: the chart of a C program, grades.c, draws from Start to its end.</li>
                 <li>Every box is a line of your code. A decision box is clicked and its line in the code lights up.</li>
                 <li>On your phone too. Run sits in reach of your thumb. On a phone, grades.c switches between Code and its flowchart, and Run waits in the dock at the bottom.</li>
-                <li>The ExecFlow mark and name, Open the editor, and the address codelens.parikshit07.tech.</li>
+                <li>The CodeLens mark and name, Open the editor, and the address codelens.parikshit07.tech.</li>
               </ol>
               <p>
-                <a href={theme === 'dark' ? '/media/launch-dark.mp4' : '/media/launch.mp4'} download="execflow.mp4">
+                <a href={theme === 'dark' ? '/media/launch-dark.mp4' : '/media/launch.mp4'} download="codelens.mp4">
                   Download the video
                 </a>{' '}
                 (MP4, 0.8 MB).
@@ -929,11 +1123,11 @@ export default function LandingPage({ onLaunchStudio }) {
           </div>
         </section>
 
-        {/* Section 06: What's New / Log */}
+        {/* Section 07: What's New / Log */}
         <section className="lg-band about-changelog" aria-labelledby="changelog-title" id="changelog">
           <div className="lg-log">
             <div>
-              <span className="lg-sec-num">06 / log</span>
+              <span className="lg-sec-num">07 / log</span>
               <h2 id="changelog-title">What's new</h2>
             </div>
           </div>
@@ -943,7 +1137,7 @@ export default function LandingPage({ onLaunchStudio }) {
           </p>
 
           <ul className="release-facts">
-            <li>You are on <strong className="release-mono">ExecFlow v0.5.0</strong></li>
+            <li>You are on <strong className="release-mono">CodeLens v0.5.0</strong></li>
             <li><strong>12 releases</strong> since Oct 2026</li>
           </ul>
 
@@ -956,7 +1150,7 @@ export default function LandingPage({ onLaunchStudio }) {
                     <time className="release-date">Nov 2026</time>
                   </div>
                   <div className="release-body">
-                    <h3 className="release-title">Tree-Sitter Complexity & ExecFlow Studio Redesign</h3>
+                    <h3 className="release-title">Tree-Sitter Complexity & CodeLens Studio Redesign</h3>
                     <ul className="release-items">
                       <li className="release-item">
                         <span className="release-tag" data-kind="added">added</span>
@@ -1017,7 +1211,7 @@ export default function LandingPage({ onLaunchStudio }) {
 
       {/* Footer */}
       <footer className="about-foot">
-        <p className="about-foot-note">ExecFlow is free for students.</p>
+        <p className="about-foot-note">CodeLens is free for students.</p>
         <nav aria-label="More">
           <a href="/privacy" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Privacy</a>
           <a href="/terms" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Terms</a>
