@@ -745,14 +745,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Main Middle Row: Flowchart on Left + Monaco Editor on Right */}
+          {/* Main Middle Row: Monaco Editor on Left + Flowchart on Right */}
           <div className="flex-1 flex overflow-hidden min-h-0">
-            {showFlowchartPanel && (
-              <div className="w-[300px] sm:w-[340px] md:w-[380px] shrink-0 h-full border-r border-[#1f232b]">
-                <FlowchartPanel code={code} language={language} isLight={isLight} />
-              </div>
-            )}
-
             {/* Monaco Editor Viewport - 100% Pure Black (#000000) or Pure White (#ffffff) */}
             <div className={`flex-1 min-h-0 h-full ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
               <Editor
@@ -776,6 +770,13 @@ export default function App() {
                 }}
               />
             </div>
+
+            {/* Live Flowchart on the Right Side */}
+            {showFlowchartPanel && (
+              <div className={`w-[320px] sm:w-[360px] md:w-[420px] shrink-0 h-full border-l ${isLight ? 'border-slate-200' : 'border-[#1f232b]'}`}>
+                <FlowchartPanel code={code} language={language} isLight={isLight} />
+              </div>
+            )}
           </div>
 
           {/* Runner & Input Control Bar (Right below Code Editor) */}
