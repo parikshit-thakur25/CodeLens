@@ -18,7 +18,7 @@
 <br/>
 
 <p align="center">
-  <img src="https://www.parikshit07.tech/codelens-ui.png" alt="CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
+  <img src="assets/codelens-preview.png" alt="CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
 </p>
 
 </div>
