@@ -427,7 +427,7 @@ export default function App() {
 
   return (
     <div className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-slate-50 text-slate-800' : 'bg-[#090a0d] text-[#e1e4e8]'}`}>
-      {/* 1. Top Navbar (VS Code / ExecFlow Style) */}
+      {/* 1. Top Navbar (VS Code / CodeLens Style) */}
       <header className={`h-10 border-b px-3 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-slate-200' : 'bg-[#0c0d10] border-[#1f232b]'}`}>
         {/* Left: Brand & Breadcrumb */}
         <div className="flex items-center gap-3">
