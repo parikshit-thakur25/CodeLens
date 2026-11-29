@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import LandingPage from './LandingPage'
+import FlowchartPanel from './FlowchartPanel'
 
 const LANGUAGES = [
   { value: 'cpp', label: 'C++', monaco: 'cpp', ext: 'p.cpp', version: 'GCC 13', badge: 'cpp' },
@@ -10,44 +11,10 @@ const LANGUAGES = [
 ]
 
 const DEFAULT_CODE = {
-  cpp: `#include <stdio.h>
-
-int main() {
-    // Loop from 1 to 5
-    for (int i = 1; i <= 5; i++) {
-        printf(%d\n, i);
-    }
-
-    return 0;
-}
-`,
-  python: `def main():
-    # Loop from 1 to 5
-    for i in range(1, 6):
-        print(i)
-
-if __name__ == __main__:
-    main()
-`,
-  c: `#include <stdio.h>
-
-int main() {
-    // Loop from 1 to 5
-    for (int i = 1; i <= 5; i++) {
-        printf(%d\n, i);
-    }
-    return 0;
-}
-`,
-  java: `public class Main {
-    public static void main(String[] args) {
-        // Loop from 1 to 5
-        for (int i = 1; i <= 5; i++) {
-            System.out.println(i);
-        }
-    }
-}
-`,
+  cpp: '',
+  python: '',
+  c: '',
+  java: '',
 }
 
 const COMPLEXITY_SPECTRUM = [
@@ -85,23 +52,57 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
-  // File list matching the screenshot
-  const [files, setFiles] = useState([
-    { id: '1', name: 'main.py', language: 'python', ext: 'py', code: DEFAULT_CODE.python },
-    { id: '2', name: 'p.cpp', language: 'cpp', ext: 'cpp', code: DEFAULT_CODE.cpp },
-    { id: '3', name: 'main.c', language: 'c', ext: 'c', code: DEFAULT_CODE.c },
-    { id: '4', name: 'Main.java', language: 'java', ext: 'java', code: DEFAULT_CODE.java },
-  ])
-  const [activeFileId, setActiveFileId] = useState('2') // p.cpp active by default
+  // Persistent file workspace with zero forced default template code
+  const [files, setFiles] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('codelens:workspace_files')
+        if (saved) {
+          const parsed = JSON.parse(saved)
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed
+          }
+        }
+      } catch (e) {
+        console.error('Failed to load saved files:', e)
+      }
+    }
+    return [
+      { id: '1', name: 'p.cpp', language: 'cpp', ext: 'cpp', code: '' },
+    ]
+  })
 
-  const activeFile = files.find((f) => f.id === activeFileId) || files[1]
+  const [activeFileId, setActiveFileId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const savedActive = localStorage.getItem('codelens:active_file_id')
+        if (savedActive) return savedActive
+      } catch (e) {}
+    }
+    return '1'
+  })
+
+  // Synchronize workspace files to localStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('codelens:workspace_files', JSON.stringify(files))
+        localStorage.setItem('codelens:active_file_id', activeFileId)
+      } catch (e) {}
+    }
+  }, [files, activeFileId])
+
+  const activeFile = files.find((f) => f.id === activeFileId) || files[0] || { id: '1', name: 'p.cpp', language: 'cpp', ext: 'cpp', code: '' }
   const language = activeFile.language
-  const code = activeFile.code
+  const code = activeFile.code || ''
   const currentFileName = activeFile.name
 
   const setCode = (newCode) => {
     setFiles((prev) => prev.map((f) => (f.id === activeFileId ? { ...f, code: newCode } : f)))
   }
+
+  // Left-Hand Flowchart Panel Toggle
+  const [showFlowchartPanel, setShowFlowchartPanel] = useState(true)
 
   // Sidebar & Layout State
   const [showSidebar, setShowSidebar] = useState(true)
@@ -164,7 +165,7 @@ export default function App() {
       name,
       language: lang,
       ext,
-      code: DEFAULT_CODE[lang] || '// New file\n',
+      code: '', // Blank code - zero forced template code
     }
     setFiles((prev) => [...prev, newFile])
     setActiveFileId(newFile.id)
@@ -172,12 +173,16 @@ export default function App() {
   }
 
   const handleCloseFile = (id, e) => {
-    e.stopPropagation()
-    if (files.length <= 1) {
-      showToast('Cannot close the last open file')
+    if (e) e.stopPropagation()
+    const remaining = files.filter((f) => f.id !== id)
+    if (remaining.length === 0) {
+      // User closed all files - reset to a single clean blank file
+      const resetFile = { id: String(Date.now()), name: 'p.cpp', language: 'cpp', ext: 'cpp', code: '' }
+      setFiles([resetFile])
+      setActiveFileId(resetFile.id)
+      showToast('Workspace reset with clean blank file')
       return
     }
-    const remaining = files.filter((f) => f.id !== id)
     setFiles(remaining)
     if (activeFileId === id) {
       setActiveFileId(remaining[0].id)
@@ -353,11 +358,44 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [code, language, customInput])
 
-  const handleEditorDidMount = (editor) => {
+  const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor
     editor.onDidChangeCursorPosition((e) => {
       setCursorPos({ line: e.position.lineNumber, col: e.position.column })
     })
+
+    if (monaco) {
+      // Define 100% Pure Pitch Black Theme (#000000)
+      monaco.editor.defineTheme('codelens-black', {
+        base: 'vs-dark',
+        inherit: true,
+        rules: [],
+        colors: {
+          'editor.background': '#000000',
+          'editorGutter.background': '#000000',
+          'editorLineNumber.foreground': '#4b5563',
+          'editorLineNumber.activeForeground': '#ffffff',
+          'editor.lineHighlightBackground': '#111111',
+          'editorCursor.foreground': '#38bdf8',
+          'editorWhitespace.foreground': '#222222',
+        },
+      })
+
+      // Define 100% Pure Crisp White Theme (#ffffff)
+      monaco.editor.defineTheme('codelens-white', {
+        base: 'vs',
+        inherit: true,
+        rules: [],
+        colors: {
+          'editor.background': '#ffffff',
+          'editorGutter.background': '#ffffff',
+          'editorLineNumber.foreground': '#94a3b8',
+          'editorLineNumber.activeForeground': '#0f172a',
+          'editor.lineHighlightBackground': '#f8fafc',
+          'editorCursor.foreground': '#2563eb',
+        },
+      })
+    }
   }
 
   const currentLangConfig = LANGUAGES.find((l) => l.value === language) || LANGUAGES[0]
@@ -660,26 +698,41 @@ export default function App() {
             </div>
 
             {/* Right Tools: Flowchart, Share, Capture, Focus */}
-            <div className="flex items-center gap-3 text-xs text-zinc-400 font-sans">
+            <div className="flex items-center gap-2.5 text-xs text-zinc-400 font-sans">
+              <button
+                onClick={() => setShowFlowchartPanel((prev) => !prev)}
+                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-0.5 rounded font-medium ${
+                  showFlowchartPanel
+                    ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+                    : 'text-zinc-400 hover:text-white border border-transparent'
+                }`}
+                title="Toggle Live Code Flowchart on Left Hand Side"
+              >
+                <span>❖</span>
+                <span>Flowchart {showFlowchartPanel ? 'ON' : 'OFF'}</span>
+              </button>
+
               <button
                 onClick={handleAnalyze}
-                className="hover:text-white transition cursor-pointer text-xs"
-                title="Algorithmic Flowchart & AST Diagnostics"
+                className="hover:text-white transition cursor-pointer text-xs flex items-center gap-1"
+                title="Run AST Complexity Analysis"
               >
-                Flowchart
+                <span>📊</span>
+                <span className="hidden sm:inline">Analyze</span>
               </button>
+
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(code)
                   showToast('✓ Code copied')
                 }}
-                className="hover:text-white transition cursor-pointer text-xs"
+                className="hover:text-white transition cursor-pointer text-xs hidden sm:inline"
               >
                 Share
               </button>
               <button
                 onClick={() => showToast('Capture snapshot saved')}
-                className="hover:text-white transition cursor-pointer text-xs"
+                className="hover:text-white transition cursor-pointer text-xs hidden sm:inline"
               >
                 Capture
               </button>
@@ -692,28 +745,37 @@ export default function App() {
             </div>
           </div>
 
-          {/* Monaco Editor Viewport */}
-          <div className="flex-1 min-h-0 bg-[#08090c]">
-            <Editor
-              height="100%"
-              language={currentLangConfig.monaco}
-              value={code}
-              onChange={(val) => setCode(val || '')}
-              onMount={handleEditorDidMount}
-              theme={isLight ? 'vs' : 'vs-dark'}
-              options={{
-                fontSize: 13,
-                fontFamily: "'JetBrains Mono', Consolas, Menlo, monospace",
-                fontLigatures: true,
-                minimap: { enabled: false },
-                scrollBeyondLastLine: false,
-                lineNumbers: 'on',
-                lineHeight: 20,
-                smoothScrolling: true,
-                padding: { top: 10, bottom: 10 },
-                renderLineHighlight: 'all',
-              }}
-            />
+          {/* Main Middle Row: Flowchart on Left + Monaco Editor on Right */}
+          <div className="flex-1 flex overflow-hidden min-h-0">
+            {showFlowchartPanel && (
+              <div className="w-[300px] sm:w-[340px] md:w-[380px] shrink-0 h-full border-r border-[#1f232b]">
+                <FlowchartPanel code={code} language={language} isLight={isLight} />
+              </div>
+            )}
+
+            {/* Monaco Editor Viewport - 100% Pure Black (#000000) or Pure White (#ffffff) */}
+            <div className={`flex-1 min-h-0 h-full ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
+              <Editor
+                height="100%"
+                language={currentLangConfig.monaco}
+                value={code}
+                onChange={(val) => setCode(val || '')}
+                onMount={handleEditorDidMount}
+                theme={isLight ? 'codelens-white' : 'codelens-black'}
+                options={{
+                  fontSize: 13,
+                  fontFamily: "'JetBrains Mono', Consolas, Menlo, monospace",
+                  fontLigatures: true,
+                  minimap: { enabled: false },
+                  scrollBeyondLastLine: false,
+                  lineNumbers: 'on',
+                  lineHeight: 20,
+                  smoothScrolling: true,
+                  padding: { top: 10, bottom: 10 },
+                  renderLineHighlight: 'all',
+                }}
+              />
+            </div>
           </div>
 
           {/* Runner & Input Control Bar (Right below Code Editor) */}
