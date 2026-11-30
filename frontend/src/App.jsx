@@ -470,18 +470,6 @@ export default function App() {
 
         {/* Right: Actions & Theme Toggle */}
         <div className="flex items-center gap-2.5 text-xs">
-          <button
-            onClick={() => {
-              if (typeof window !== 'undefined') window.location.hash = ''
-              setCurrentView('landing')
-            }}
-            className="text-zinc-400 hover:text-white transition px-2 py-1 rounded hover:bg-zinc-800/60 text-xs cursor-pointer flex items-center gap-1"
-            title="Return to Landing Page & Video Walkthrough"
-          >
-            <span>🏠</span>
-            <span className="hidden sm:inline">Landing / Guide</span>
-          </button>
-
           <span className={`hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono border ${
             isLight ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
           }`}>
