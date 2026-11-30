@@ -23,9 +23,136 @@ export default function LandingPage({ onLaunchStudio }) {
   // Interactive Theme Preview Palette
   const [previewPalette, setPreviewPalette] = useState('electric-blue')
 
-  // Video play state in Section 05
-  const videoRef = useRef(null)
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false)
+  // Professional Studio Palettes with live CSS variables
+  const PALETTES = {
+    'electric-blue': {
+      id: 'electric-blue',
+      name: 'Electric Blue',
+      desc: 'Deep cobalt night with electric blue execution highlights',
+      accent: '#38bdf8',
+      vars: {
+        '--bg': '#0c0c0e',
+        '--surface': '#141417',
+        '--surface-raised': '#23232a',
+        '--divider': '#24242b',
+        '--border': '#33333c',
+        '--border-strong': '#7a7a88',
+        '--text': '#f2f2f5',
+        '--text-secondary': '#c4c4ce',
+        '--action': '#38bdf8',
+        '--on-action': '#0c0c0e',
+        '--active-line': 'rgba(56, 189, 248, 0.15)',
+        '--syn-keyword': '#e2b987',
+        '--syn-variable': '#f2f2f5',
+      },
+    },
+    signal: {
+      id: 'signal',
+      name: 'Signal Pro',
+      desc: 'High-contrast studio dark with sapphire accents',
+      accent: '#3b82f6',
+      vars: {
+        '--bg': '#15181d',
+        '--surface': '#0b0d10',
+        '--surface-raised': '#262b33',
+        '--divider': '#252932',
+        '--border': '#323742',
+        '--border-strong': '#6d7584',
+        '--text': '#eff1f5',
+        '--text-secondary': '#c0c5ce',
+        '--action': '#3b82f6',
+        '--on-action': '#ffffff',
+        '--active-line': 'rgba(59, 130, 246, 0.15)',
+        '--syn-keyword': '#f472b6',
+        '--syn-variable': '#eff1f5',
+      },
+    },
+    obsidian: {
+      id: 'obsidian',
+      name: 'Obsidian Jet',
+      desc: 'OLED pitch-black with cyan syntax markers',
+      accent: '#06b6d4',
+      vars: {
+        '--bg': '#000000',
+        '--surface': '#090a0d',
+        '--surface-raised': '#161922',
+        '--divider': '#1c202a',
+        '--border': '#282e3d',
+        '--border-strong': '#4f5b75',
+        '--text': '#f8fafc',
+        '--text-secondary': '#94a3b8',
+        '--action': '#06b6d4',
+        '--on-action': '#000000',
+        '--active-line': 'rgba(6, 182, 212, 0.15)',
+        '--syn-keyword': '#38bdf8',
+        '--syn-variable': '#f8fafc',
+      },
+    },
+    emerald: {
+      id: 'emerald',
+      name: 'Emerald Matrix',
+      desc: 'Cybernetic dark with vivid emerald execution flow',
+      accent: '#10b981',
+      vars: {
+        '--bg': '#06130e',
+        '--surface': '#0c221a',
+        '--surface-raised': '#16382b',
+        '--divider': '#1c4233',
+        '--border': '#255844',
+        '--border-strong': '#367c61',
+        '--text': '#ecfdf5',
+        '--text-secondary': '#a7f3d0',
+        '--action': '#10b981',
+        '--on-action': '#06130e',
+        '--active-line': 'rgba(16, 185, 129, 0.15)',
+        '--syn-keyword': '#34d399',
+        '--syn-variable': '#ecfdf5',
+      },
+    },
+    rose: {
+      id: 'rose',
+      name: 'Synthwave Rose',
+      desc: 'Midnight violet with vibrant neon rose controls',
+      accent: '#f43f5e',
+      vars: {
+        '--bg': '#0f0c15',
+        '--surface': '#191424',
+        '--surface-raised': '#271f38',
+        '--divider': '#33294a',
+        '--border': '#443763',
+        '--border-strong': '#6c579c',
+        '--text': '#fdf2f8',
+        '--text-secondary': '#fbcfe8',
+        '--action': '#f43f5e',
+        '--on-action': '#ffffff',
+        '--active-line': 'rgba(244, 63, 94, 0.15)',
+        '--syn-keyword': '#fb7185',
+        '--syn-variable': '#fdf2f8',
+      },
+    },
+    amber: {
+      id: 'amber',
+      name: 'Amber Glow',
+      desc: 'Monochrome terminal warm amber phosphors',
+      accent: '#f59e0b',
+      vars: {
+        '--bg': '#100c08',
+        '--surface': '#1b140c',
+        '--surface-raised': '#2b2014',
+        '--divider': '#3a2b1c',
+        '--border': '#523d27',
+        '--border-strong': '#7d5c3a',
+        '--text': '#fffbeb',
+        '--text-secondary': '#fde68a',
+        '--action': '#f59e0b',
+        '--on-action': '#100c08',
+        '--active-line': 'rgba(245, 158, 11, 0.15)',
+        '--syn-keyword': '#fbbf24',
+        '--syn-variable': '#fffbeb',
+      },
+    },
+  }
+
 
   // Languages data for the Living Stage
   const LANGS = {
@@ -154,17 +281,6 @@ export default function LandingPage({ onLaunchStudio }) {
     setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
   }
 
-  // Handle video toggle
-  const toggleVideo = () => {
-    if (!videoRef.current) return
-    if (videoRef.current.paused) {
-      videoRef.current.play()
-      setIsVideoPlaying(true)
-    } else {
-      videoRef.current.pause()
-      setIsVideoPlaying(false)
-    }
-  }
 
   // Node coordinates on 490 x 548 canvas
   const NODES = {
@@ -751,9 +867,9 @@ public static int fib(int n) {
               <div className="lg-card">
                 <div>
                   <span className="lg-port">node 04</span>
-                  <h3>40+ colour themes. Works on phones.</h3>
+                  <h3>Pro Light &amp; Dark Themes. Works on phones.</h3>
                   <p>
-                    Pick a look you can stare at for an hour. The same editor, flowchart included, works on a phone screen, with Run in reach of your thumb.
+                    High-contrast syntax themes designed for extended focus. The same editor, flowchart included, works smoothly on phone screens with Run in reach of your thumb.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
@@ -763,7 +879,7 @@ public static int fib(int n) {
                   <rect className="s4" x="4" y="34" width="20" height="20" rx="4" />
                   <rect className="s5" x="28" y="34" width="20" height="20" rx="4" />
                   <rect className="s6" x="52" y="34" width="20" height="20" rx="4" />
-                  <text className="g-t g-big" x="4" y="80">40+</text>
+                  <text className="g-t g-big" x="4" y="80">PRO</text>
                   <rect className="g-box" x="88" y="4" width="40" height="88" rx="8" />
                   <rect className="g-line" x="98" y="20" width="20" height="10" rx="3" />
                   <path className="g-flow" d="M108 30 V44" />
@@ -901,11 +1017,18 @@ public static int fib(int n) {
               <span className="lg-sec-num">04 / your colours</span>
               <h2 id="themes-title">Your colours</h2>
             </div>
-            <p>CodeLens Signal is the default. 40+ themes are one click away in Settings, each checked for readable contrast. Pick one to see the editor in it.</p>
+            <p>Designed for readable contrast and syntax hierarchy. Pick a pro palette below to preview CodeLens in it, or switch Light / Dark mode in Studio with ⌘P.</p>
           </div>
 
           <div className="tp">
-            <figure className="tp-window" data-palette={previewPalette}>
+            <figure
+              className="tp-window"
+              data-palette={previewPalette}
+              style={{
+                ...PALETTES[previewPalette]?.vars,
+                transition: 'all 0.3s ease',
+              }}
+            >
               <div className="tp-frame" aria-hidden="true">
                 <div className="tp-top">
                   <span className="tp-file">grades.py</span>
@@ -932,30 +1055,37 @@ public static int fib(int n) {
                   <span>Average: 80.0</span>
                 </div>
               </div>
-              <figcaption className="tp-caption">The editor in {previewPalette}</figcaption>
+              <figcaption className="tp-caption">
+                The editor in <strong style={{ color: PALETTES[previewPalette]?.accent }}>{PALETTES[previewPalette]?.name}</strong> — {PALETTES[previewPalette]?.desc}
+              </figcaption>
             </figure>
 
             <div className="flex flex-wrap items-center gap-2 pt-4">
-              {[
-                { id: 'electric-blue', label: 'Electric Blue' },
-                { id: 'signal', label: 'Signal' },
-                { id: 'obsidian', label: 'Obsidian' },
-                { id: 'emerald', label: 'Emerald' },
-                { id: 'rose', label: 'Rose' },
-              ].map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPreviewPalette(p.id)}
-                  className={`px-3 py-1.5 rounded text-xs font-mono border cursor-pointer transition ${
-                    previewPalette === p.id
-                      ? 'border-blue-500 bg-blue-500/20 text-white'
-                      : 'border-zinc-700 hover:border-zinc-500 text-zinc-400'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
+              {Object.values(PALETTES).map((p) => {
+                const isActive = previewPalette === p.id
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPreviewPalette(p.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition flex items-center gap-2 ${
+                      isActive
+                        ? 'border-[var(--action)] bg-[var(--action)]/15 text-white font-bold shadow-xs'
+                        : 'border-zinc-800 hover:border-zinc-600 text-zinc-400 bg-zinc-900/40'
+                    }`}
+                    style={{
+                      borderColor: isActive ? p.accent : undefined,
+                      color: isActive ? '#ffffff' : undefined,
+                    }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
+                      style={{ backgroundColor: p.accent }}
+                    ></span>
+                    <span>{p.name}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
         </section>
@@ -1062,63 +1192,6 @@ public static int fib(int n) {
                 loading="lazy"
               />
             </figure>
-          </div>
-        </section>
-
-        {/* Section 06: The Tour Video */}
-        <section className="lg-band about-video" aria-labelledby="video-title" id="launch-video">
-          <div className="lg-sec-head">
-            <div>
-              <span className="lg-sec-num">06 / the tour</span>
-              <h2 id="video-title">CodeLens in 23 seconds</h2>
-            </div>
-            <p>A short film of the real app: write, run, see the flow, on a phone too.</p>
-          </div>
-
-          <div className="lg-video-row">
-            <div className="about-stage" onClick={toggleVideo} style={{ cursor: 'pointer' }}>
-              <video
-                ref={videoRef}
-                className="about-player"
-                playsInline
-                muted
-                loop
-                autoPlay
-                poster={theme === 'dark' ? '/media/launch-dark-poster.webp' : '/media/launch-poster.webp'}
-                src={theme === 'dark' ? '/media/launch-dark.mp4' : '/media/launch.mp4'}
-                width="1280"
-                height="720"
-              />
-              <button
-                type="button"
-                className="about-play cursor-pointer"
-                style={{ display: isVideoPlaying ? 'none' : 'block' }}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  toggleVideo()
-                }}
-              >
-                Play video
-              </button>
-            </div>
-
-            <div className="about-note" id="video-text">
-              <p>The video has no sound. What it shows, in the real app:</p>
-              <ol>
-                <li>Write code. A two-line Python program, hello.py, types itself into the editor.</li>
-                <li>Run it. Right in the browser. Nothing to install. Run is pressed and "Hello, Parikshit" appears in the output.</li>
-                <li>See how it flows. The flowchart is drawn beside the code: the chart of a C program, grades.c, draws from Start to its end.</li>
-                <li>Every box is a line of your code. A decision box is clicked and its line in the code lights up.</li>
-                <li>On your phone too. Run sits in reach of your thumb. On a phone, grades.c switches between Code and its flowchart, and Run waits in the dock at the bottom.</li>
-                <li>The CodeLens mark and name, Open the editor, and the address codelens.parikshit07.tech.</li>
-              </ol>
-              <p>
-                <a href={theme === 'dark' ? '/media/launch-dark.mp4' : '/media/launch.mp4'} download="codelens.mp4">
-                  Download the video
-                </a>{' '}
-                (MP4, 0.8 MB).
-              </p>
-            </div>
           </div>
         </section>
 
