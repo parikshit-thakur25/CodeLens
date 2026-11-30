@@ -281,7 +281,6 @@ public static int fib(int n) {
             <a href="#features">features</a>
             <a href="#complexity">complexity</a>
             <a href="#editor">the editor</a>
-            <a href="#changelog">what's new</a>
           </nav>
 
           <span className="lg-spacer"></span>
@@ -1119,75 +1118,6 @@ public static int fib(int n) {
                 </a>{' '}
                 (MP4, 0.8 MB).
               </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 07: What's New / Log */}
-        <section className="lg-band about-changelog" aria-labelledby="changelog-title" id="changelog">
-          <div className="lg-log">
-            <div>
-              <span className="lg-sec-num">07 / log</span>
-              <h2 id="changelog-title">What's new</h2>
-            </div>
-          </div>
-
-          <p className="lg-log-lede">
-            Every change that reached the site, newest first. Features raise the middle number, fixes the last one.
-          </p>
-
-          <ul className="release-facts">
-            <li>You are on <strong className="release-mono">CodeLens v0.5.0</strong></li>
-            <li><strong>12 releases</strong> since Oct 2026</li>
-          </ul>
-
-          <div className="release-layout">
-            <div className="release-card">
-              <ol className="release-list">
-                <li className="release is-first">
-                  <div className="release-meta">
-                    <span className="release-badge">v0.5.0</span>
-                    <time className="release-date">Nov 2026</time>
-                  </div>
-                  <div className="release-body">
-                    <h3 className="release-title">Tree-Sitter Complexity & CodeLens Studio Redesign</h3>
-                    <ul className="release-items">
-                      <li className="release-item">
-                        <span className="release-tag" data-kind="added">added</span>
-                        <span>Multi-language Monaco editor with interactive STDIN drawer.</span>
-                      </li>
-                      <li className="release-item">
-                        <span className="release-tag" data-kind="added">added</span>
-                        <span>Static Big-O complexity diagnostics for C++, Python, C, and Java.</span>
-                      </li>
-                      <li className="release-item">
-                        <span className="release-tag" data-kind="changed">changed</span>
-                        <span>Living Graph with live draggable nodes and step-by-step flowchart execution.</span>
-                      </li>
-                    </ul>
-                  </div>
-                </li>
-
-                <li className="release">
-                  <div className="release-meta">
-                    <span className="release-badge">v0.4.0</span>
-                    <time className="release-date">Oct 2026</time>
-                  </div>
-                  <div className="release-body">
-                    <h3 className="release-title">Share links & WebAssembly Sandbox</h3>
-                    <ul className="release-items">
-                      <li className="release-item">
-                        <span className="release-tag" data-kind="added">added</span>
-                        <span>Share a file: a link to it in your repository or a secret gist.</span>
-                      </li>
-                      <li className="release-item">
-                        <span className="release-tag" data-kind="changed">changed</span>
-                        <span>Offline compilation using Clang WebAssembly and Pyodide.</span>
-                      </li>
-                    </ul>
-                  </div>
-                </li>
-              </ol>
             </div>
           </div>
         </section>
