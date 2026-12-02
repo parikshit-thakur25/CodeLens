@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🔍 CodeLens Studio
+<img src="assets/codelens-logo.svg" alt="CodeLens Logo" width="56" height="56" />
+
+# CodeLens Studio
 
 ### An online code editor for students: turn Python, C, C++ & Java into interactive flowcharts, run with zero setup, and analyze Big-O complexity.
 
