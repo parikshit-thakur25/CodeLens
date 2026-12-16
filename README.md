@@ -49,7 +49,7 @@ I built **CodeLens Studio** to solve both problems in one free, zero-setup brows
 - **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13.2)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
 - **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks.
 - **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P`), and shortcuts.
-- **40+ Colour Themes**: Contrast-checked color schemes including *Electric Blue, Signal, Obsidian, Emerald, and Rose* with a 1-click switcher.
+- **Pro Light & Dark Themes**: High-contrast **Electric Dark** (`#000000`) and **Clean Light** studio themes with a 1-click switcher (`Cmd P`), plus 6 interactive preview palettes (*Electric Blue, Signal Pro, Obsidian Jet, Emerald Matrix, Synthwave Rose, and Amber Glow*).
 - **Private & Local**: Code and snippets are saved directly in local storage. Zero logins required.
 
 ---
@@ -95,7 +95,6 @@ Rather than timing volatile millisecond execution benchmarks, the compiler inspe
 </div>
 
 <br/>
-
 
 ---
 
