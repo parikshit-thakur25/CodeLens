@@ -1017,7 +1017,7 @@ public static int fib(int n) {
               <span className="lg-sec-num">04 / your colours</span>
               <h2 id="themes-title">Your colours</h2>
             </div>
-            <p>Designed for readable contrast and syntax hierarchy. Pick a pro palette below to preview CodeLens in it, or switch Light / Dark mode in Studio with ⌘P.</p>
+            <p>Designed for readable contrast and syntax hierarchy. Pick a pro palette below to preview CodeLens in it, or switch Light / Dark mode in Studio with ⌘P / Ctrl+P.</p>
           </div>
 
           <div className="tp">

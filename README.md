@@ -48,8 +48,8 @@ I built **CodeLens Studio** to solve both problems in one free, zero-setup brows
 - **Living Flowchart Graph (Right-Side Live Panel)**: Code dynamically parses into standard flowchart shapes on the right side of the editor. Features dedicated **Elongated Loop Hexagons** for `for` loops with connected **Exit Circle Junctions** indicating loop completion, **Decision Diamonds** for conditional branches and `while`/`do-while` loops, **I/O Parallelograms** for input/output streams, and clean arrow routing without text or point clipping.
 - **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13.2)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
 - **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks.
-- **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P`), and shortcuts.
-- **Pro Light & Dark Themes**: High-contrast **Electric Dark** (`#000000`) and **Clean Light** studio themes with a 1-click switcher (`Cmd P`), plus 6 interactive preview palettes (*Electric Blue, Signal Pro, Obsidian Jet, Emerald Matrix, Synthwave Rose, and Amber Glow*).
+- **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P` / `Ctrl+P`), and shortcuts.
+- **Pro Light & Dark Themes**: High-contrast **Electric Dark** (`#000000`) and **Clean Light** studio themes with a 1-click switcher (`Cmd P` / `Ctrl+P`), plus 6 interactive preview palettes (*Electric Blue, Signal Pro, Obsidian Jet, Emerald Matrix, Synthwave Rose, and Amber Glow*).
 - **Private & Local**: Code and snippets are saved directly in local storage. Zero logins required.
 
 ---

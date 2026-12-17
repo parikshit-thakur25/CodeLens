@@ -129,6 +129,7 @@ export default function App() {
 
   // Modals & Popups
   const [showCommandPalette, setShowCommandPalette] = useState(false)
+  const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
   const [showShortcutsModal, setShowShortcutsModal] = useState(false)
   const [showAboutModal, setShowAboutModal] = useState(false)
 
@@ -462,7 +463,7 @@ export default function App() {
             <span className="truncate text-[11px]">Search or run a command</span>
           </div>
           <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-slate-300 text-slate-700' : 'bg-zinc-800 border-zinc-700 text-zinc-300'}`}>
-            Cmd P
+            {isMac ? '⌘ P' : 'Ctrl+P'}
           </kbd>
         </div>
 
@@ -1071,9 +1072,9 @@ export default function App() {
               <button onClick={() => setShowShortcutsModal(false)} className="hover:text-white cursor-pointer">✕</button>
             </div>
             <div className="py-3 space-y-2 font-mono">
-              <div className="flex justify-between"><span>Run Code</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⌘ Enter</kbd></div>
-              <div className="flex justify-between"><span>Analyze Complexity</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⇧ ⌘ Enter</kbd></div>
-              <div className="flex justify-between"><span>Command Palette</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">⌘ P</kbd></div>
+              <div className="flex justify-between"><span>Run Code</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ Enter' : 'Ctrl+Enter'}</kbd></div>
+              <div className="flex justify-between"><span>Analyze Complexity</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌘ Enter' : 'Ctrl+Shift+Enter'}</kbd></div>
+              <div className="flex justify-between"><span>Command Palette</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ P' : 'Ctrl+P'}</kbd></div>
             </div>
           </div>
         </div>
