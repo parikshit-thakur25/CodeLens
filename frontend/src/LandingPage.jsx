@@ -1,5 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
-import './codelens-about.css'
+import React, { useState, useEffect } from 'react'
 import './codelens-crafted.css'
 
 export default function LandingPage({ onLaunchStudio }) {
@@ -11,7 +10,9 @@ export default function LandingPage({ onLaunchStudio }) {
     return 'dark'
   })
 
-  // Selected language in Stage: 'py', 'c', or 'cpp'
+  const isDark = theme === 'dark'
+
+  // Selected language in Interactive Workbench: 'py', 'c', or 'cpp'
   const [selectedLang, setSelectedLang] = useState('py')
 
   // Step in the execution stage: 0 to 19
@@ -24,142 +25,90 @@ export default function LandingPage({ onLaunchStudio }) {
   // Interactive Theme Preview Palette
   const [previewPalette, setPreviewPalette] = useState('electric-blue')
 
-  // Professional Studio Palettes with live CSS variables
   const PALETTES = {
     'electric-blue': {
       id: 'electric-blue',
       name: 'Electric Blue',
       desc: 'Deep cobalt night with electric blue execution highlights',
       accent: '#38bdf8',
-      vars: {
-        '--bg': '#0c0c0e',
-        '--surface': '#141417',
-        '--surface-raised': '#23232a',
-        '--divider': '#24242b',
-        '--border': '#33333c',
-        '--border-strong': '#7a7a88',
-        '--text': '#f2f2f5',
-        '--text-secondary': '#c4c4ce',
-        '--action': '#38bdf8',
-        '--on-action': '#0c0c0e',
-        '--active-line': 'rgba(56, 189, 248, 0.15)',
-        '--syn-keyword': '#e2b987',
-        '--syn-variable': '#f2f2f5',
-      },
+      bg: '#0c0c0e',
+      surface: '#141417',
+      border: '#27272f',
+      text: '#f2f2f5',
+      muted: '#94a3b8',
+      keyword: '#e2b987',
+      activeLine: 'rgba(56, 189, 248, 0.15)',
     },
     signal: {
       id: 'signal',
       name: 'Signal Pro',
       desc: 'High-contrast studio dark with sapphire accents',
       accent: '#3b82f6',
-      vars: {
-        '--bg': '#15181d',
-        '--surface': '#0b0d10',
-        '--surface-raised': '#262b33',
-        '--divider': '#252932',
-        '--border': '#323742',
-        '--border-strong': '#6d7584',
-        '--text': '#eff1f5',
-        '--text-secondary': '#c0c5ce',
-        '--action': '#3b82f6',
-        '--on-action': '#ffffff',
-        '--active-line': 'rgba(59, 130, 246, 0.15)',
-        '--syn-keyword': '#f472b6',
-        '--syn-variable': '#eff1f5',
-      },
+      bg: '#15181d',
+      surface: '#0b0d10',
+      border: '#2b313c',
+      text: '#eff1f5',
+      muted: '#9ca3af',
+      keyword: '#f472b6',
+      activeLine: 'rgba(59, 130, 246, 0.16)',
     },
     obsidian: {
       id: 'obsidian',
       name: 'Obsidian Jet',
       desc: 'OLED pitch-black with cyan syntax markers',
       accent: '#06b6d4',
-      vars: {
-        '--bg': '#000000',
-        '--surface': '#090a0d',
-        '--surface-raised': '#161922',
-        '--divider': '#1c202a',
-        '--border': '#282e3d',
-        '--border-strong': '#4f5b75',
-        '--text': '#f8fafc',
-        '--text-secondary': '#94a3b8',
-        '--action': '#06b6d4',
-        '--on-action': '#000000',
-        '--active-line': 'rgba(6, 182, 212, 0.15)',
-        '--syn-keyword': '#38bdf8',
-        '--syn-variable': '#f8fafc',
-      },
+      bg: '#000000',
+      surface: '#090a0d',
+      border: '#222633',
+      text: '#f8fafc',
+      muted: '#94a3b8',
+      keyword: '#38bdf8',
+      activeLine: 'rgba(6, 182, 212, 0.16)',
     },
     emerald: {
       id: 'emerald',
       name: 'Emerald Matrix',
       desc: 'Cybernetic dark with vivid emerald execution flow',
       accent: '#10b981',
-      vars: {
-        '--bg': '#06130e',
-        '--surface': '#0c221a',
-        '--surface-raised': '#16382b',
-        '--divider': '#1c4233',
-        '--border': '#255844',
-        '--border-strong': '#367c61',
-        '--text': '#ecfdf5',
-        '--text-secondary': '#a7f3d0',
-        '--action': '#10b981',
-        '--on-action': '#06130e',
-        '--active-line': 'rgba(16, 185, 129, 0.15)',
-        '--syn-keyword': '#34d399',
-        '--syn-variable': '#ecfdf5',
-      },
+      bg: '#06130e',
+      surface: '#0c221a',
+      border: '#1f4938',
+      text: '#ecfdf5',
+      muted: '#6ee7b7',
+      keyword: '#34d399',
+      activeLine: 'rgba(16, 185, 129, 0.16)',
     },
     rose: {
       id: 'rose',
       name: 'Synthwave Rose',
       desc: 'Midnight violet with vibrant neon rose controls',
       accent: '#f43f5e',
-      vars: {
-        '--bg': '#0f0c15',
-        '--surface': '#191424',
-        '--surface-raised': '#271f38',
-        '--divider': '#33294a',
-        '--border': '#443763',
-        '--border-strong': '#6c579c',
-        '--text': '#fdf2f8',
-        '--text-secondary': '#fbcfe8',
-        '--action': '#f43f5e',
-        '--on-action': '#ffffff',
-        '--active-line': 'rgba(244, 63, 94, 0.15)',
-        '--syn-keyword': '#fb7185',
-        '--syn-variable': '#fdf2f8',
-      },
+      bg: '#0f0c15',
+      surface: '#191424',
+      border: '#372c4f',
+      text: '#fdf2f8',
+      muted: '#f9a8d4',
+      keyword: '#fb7185',
+      activeLine: 'rgba(244, 63, 94, 0.16)',
     },
     amber: {
       id: 'amber',
       name: 'Amber Glow',
       desc: 'Monochrome terminal warm amber phosphors',
       accent: '#f59e0b',
-      vars: {
-        '--bg': '#100c08',
-        '--surface': '#1b140c',
-        '--surface-raised': '#2b2014',
-        '--divider': '#3a2b1c',
-        '--border': '#523d27',
-        '--border-strong': '#7d5c3a',
-        '--text': '#fffbeb',
-        '--text-secondary': '#fde68a',
-        '--action': '#f59e0b',
-        '--on-action': '#100c08',
-        '--active-line': 'rgba(245, 158, 11, 0.15)',
-        '--syn-keyword': '#fbbf24',
-        '--syn-variable': '#fffbeb',
-      },
+      bg: '#100c08',
+      surface: '#1b140c',
+      border: '#42311f',
+      text: '#fffbeb',
+      muted: '#fcd34d',
+      keyword: '#fbbf24',
+      activeLine: 'rgba(245, 158, 11, 0.16)',
     },
   }
 
-
-  // Languages data for the Living Stage
   const LANGS = {
     py: {
       id: 'py',
-      idx: '01',
       file: 'sum_evens.py',
       name: 'Python',
       lines: [
@@ -172,7 +121,6 @@ export default function LandingPage({ onLaunchStudio }) {
     },
     c: {
       id: 'c',
-      idx: '02',
       file: 'sum_evens.c',
       name: 'C',
       lines: [
@@ -190,7 +138,6 @@ export default function LandingPage({ onLaunchStudio }) {
     },
     cpp: {
       id: 'cpp',
-      idx: '03',
       file: 'sum_evens.cpp',
       name: 'C++',
       lines: [
@@ -208,40 +155,31 @@ export default function LandingPage({ onLaunchStudio }) {
     },
   }
 
-  // The 19 execution steps of sum_evens
   const STEPS = [
     { id: 'start', total: 0, say: 'Start. The program begins.' },
-    { id: 'init', total: 0, say: 'total is set to 0' },
-    // n = 1
-    { id: 'loop', n: 1, total: 0, say: 'loop: n is 1, next n' },
-    { id: 'test', n: 1, total: 0, say: '1 % 2 == 0 is false, so no' },
-    // n = 2
-    { id: 'loop', n: 2, total: 0, say: 'loop: n is 2, next n' },
-    { id: 'test', n: 2, total: 0, say: '2 % 2 == 0 is true, so yes' },
-    { id: 'add', n: 2, total: 2, say: 'total += 2, total is now 2' },
-    // n = 3
-    { id: 'loop', n: 3, total: 2, say: 'loop: n is 3, next n' },
-    { id: 'test', n: 3, total: 2, say: '3 % 2 == 0 is false, so no' },
-    // n = 4
-    { id: 'loop', n: 4, total: 2, say: 'loop: n is 4, next n' },
-    { id: 'test', n: 4, total: 2, say: '4 % 2 == 0 is true, so yes' },
-    { id: 'add', n: 4, total: 6, say: 'total += 4, total is now 6' },
-    // n = 5
-    { id: 'loop', n: 5, total: 6, say: 'loop: n is 5, next n' },
-    { id: 'test', n: 5, total: 6, say: '5 % 2 == 0 is false, so no' },
-    // n = 6
-    { id: 'loop', n: 6, total: 6, say: 'loop: n is 6, next n' },
-    { id: 'test', n: 6, total: 6, say: '6 % 2 == 0 is true, so yes' },
-    { id: 'add', n: 6, total: 12, say: 'total += 6, total is now 12' },
-    // exit loop
-    { id: 'loop', total: 12, done: true, say: 'loop: no more values of n, so done' },
-    { id: 'out', total: 12, say: 'the program prints 12' },
-    { id: 'end', total: 12, say: 'End. The program finished.' },
+    { id: 'init', total: 0, say: 'total is initialized to 0' },
+    { id: 'loop', n: 1, total: 0, say: 'loop: n = 1 (next iteration)' },
+    { id: 'test', n: 1, total: 0, say: '1 % 2 == 0 is false -> skip' },
+    { id: 'loop', n: 2, total: 0, say: 'loop: n = 2 (next iteration)' },
+    { id: 'test', n: 2, total: 0, say: '2 % 2 == 0 is true -> branch yes' },
+    { id: 'add', n: 2, total: 2, say: 'total += 2 -> total is 2' },
+    { id: 'loop', n: 3, total: 2, say: 'loop: n = 3 (next iteration)' },
+    { id: 'test', n: 3, total: 2, say: '3 % 2 == 0 is false -> skip' },
+    { id: 'loop', n: 4, total: 2, say: 'loop: n = 4 (next iteration)' },
+    { id: 'test', n: 4, total: 2, say: '4 % 2 == 0 is true -> branch yes' },
+    { id: 'add', n: 4, total: 6, say: 'total += 4 -> total is 6' },
+    { id: 'loop', n: 5, total: 6, say: 'loop: n = 5 (next iteration)' },
+    { id: 'test', n: 5, total: 6, say: '5 % 2 == 0 is false -> skip' },
+    { id: 'loop', n: 6, total: 6, say: 'loop: n = 6 (next iteration)' },
+    { id: 'test', n: 6, total: 6, say: '6 % 2 == 0 is true -> branch yes' },
+    { id: 'add', n: 6, total: 12, say: 'total += 6 -> total is 12' },
+    { id: 'loop', total: 12, done: true, say: 'loop finished -> exit loop' },
+    { id: 'out', total: 12, say: 'prints 12 to stdout' },
+    { id: 'end', total: 12, say: 'Program exited with code 0' },
   ]
 
   const currentStep = STEPS[stepIdx] || STEPS[0]
 
-  // Calculate hit counts and visited paths up to stepIdx
   const counts = {}
   const takenEdges = new Set()
   for (let i = 0; i <= stepIdx; i++) {
@@ -252,7 +190,6 @@ export default function LandingPage({ onLaunchStudio }) {
     }
   }
 
-  // Auto-play interval for the Living Stage
   useEffect(() => {
     if (!isPlaying) return
     const timer = setInterval(() => {
@@ -267,23 +204,10 @@ export default function LandingPage({ onLaunchStudio }) {
     return () => clearInterval(timer)
   }, [isPlaying])
 
-  // Sync theme attribute with document
   useEffect(() => {
-    document.body.classList.add('about')
-    document.documentElement.dataset.theme = theme
-    document.documentElement.dataset.palette = 'electric-blue'
     localStorage.setItem('codeeditor:about-scheme', theme)
-    return () => {
-      document.body.classList.remove('about')
-    }
   }, [theme])
 
-  const toggleTheme = () => {
-    setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
-  }
-
-
-  // Node coordinates on 490 x 548 canvas
   const NODES = {
     start: { id: 'start', cx: 245, cy: 26, w: 96, h: 34, type: 'term', label: 'Start' },
     init: { id: 'init', cx: 245, cy: 90, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'total = 0' : 'total = 0;' },
@@ -294,7 +218,6 @@ export default function LandingPage({ onLaunchStudio }) {
     end: { id: 'end', cx: 245, cy: 520, w: 96, h: 34, type: 'term', label: 'End' },
   }
 
-  // Complexity Engine Interactive Examples
   const COMPLEXITY_EXAMPLES = [
     {
       id: 'bs',
@@ -303,7 +226,7 @@ export default function LandingPage({ onLaunchStudio }) {
       file: 'binary_search.cpp',
       time: 'O(log n)',
       space: 'O(1)',
-      spectrumIdx: 1, // log n
+      spectrumIdx: 1,
       insight: 'Logarithmic step halving detected at mid calculation. Zero auxiliary data structures.',
       code: `// Binary Search in C++ (GCC 13.2)
 int binarySearch(int arr[], int n, int target) {
@@ -324,7 +247,7 @@ int binarySearch(int arr[], int n, int target) {
       file: 'merge_sort.py',
       time: 'O(n log n)',
       space: 'O(n)',
-      spectrumIdx: 3, // n log n
+      spectrumIdx: 3,
       insight: 'Divide-and-conquer recursion tree of depth log n with linear merge allocations.',
       code: `# Merge Sort in Python 3.12
 def merge_sort(arr):
@@ -342,7 +265,7 @@ def merge_sort(arr):
       file: 'matrix_scan.c',
       time: 'O(n²)',
       space: 'O(1)',
-      spectrumIdx: 4, // n^2
+      spectrumIdx: 4,
       insight: 'Nested iteration detected: Outer loop bounded by N, inner loop bounded by M.',
       code: `// 2D Matrix Scan in C (GCC 13.2)
 void scanMatrix(int mat[N][N], int n) {
@@ -360,7 +283,7 @@ void scanMatrix(int mat[N][N], int n) {
       file: 'Fibonacci.java',
       time: 'O(2^n)',
       space: 'O(n)',
-      spectrumIdx: 5, // 2^n
+      spectrumIdx: 5,
       insight: 'Unmemoized branching recursion: 2 calls per frame generate exponential tree depth.',
       code: `// Naive Recursive Fibonacci in Java 21
 public static int fib(int n) {
@@ -373,322 +296,194 @@ public static int fib(int n) {
   const curEx = COMPLEXITY_EXAMPLES[activeComplexityExample]
 
   const SPECTRUM_ITEMS = [
-    { label: 'O(1)', color: '#10b981', desc: 'Constant' },
-    { label: 'O(log n)', color: '#06b6d4', desc: 'Logarithmic' },
-    { label: 'O(n)', color: '#3b82f6', desc: 'Linear' },
-    { label: 'O(n log n)', color: '#8b5cf6', desc: 'Quasi-Linear' },
-    { label: 'O(n²)', color: '#f59e0b', desc: 'Quadratic' },
-    { label: 'O(2^n)', color: '#ef4444', desc: 'Exponential' },
+    { label: 'O(1)', color: '#10b981' },
+    { label: 'O(log n)', color: '#06b6d4' },
+    { label: 'O(n)', color: '#3b82f6' },
+    { label: 'O(n log n)', color: '#8b5cf6' },
+    { label: 'O(n²)', color: '#f59e0b' },
+    { label: 'O(2^n)', color: '#ef4444' },
   ]
 
+  const CAPABILITIES = [
+    {
+      tag: '01 · SANDBOX',
+      title: 'Multi-Language Execution',
+      desc: 'Compile and run Python 3.12, C (GCC 13), C++ 20, and Java 21 in sub-second runs with custom STDIN streams—zero local setup.',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+      ),
+    },
+    {
+      tag: '02 · FLOWCHART MAKER',
+      title: 'Live AST Flowchart Canvas',
+      desc: 'Every function, loop, and conditional branch renders into standard flowchart geometry beside your code—hexagons, diamonds, and I/O blocks.',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <rect x="3" y="3" width="7" height="5" rx="1.5" />
+          <rect x="14" y="16" width="7" height="5" rx="1.5" />
+          <path d="M6.5 8v4a2 2 0 0 0 2 2h7a2 2 0 0 1 2 2" />
+        </svg>
+      ),
+    },
+    {
+      tag: '03 · COMPLEXITY',
+      title: 'Static Time & Space Big-O',
+      desc: 'Inspects Python AST and Tree-Sitter syntax trees to compute asymptotic Big-O bounds (O(1) to O(2ⁿ)) and flag nested-loop bottlenecks.',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+      ),
+    },
+    {
+      tag: '04 · WORKSPACE',
+      title: 'Adaptive Dark & Light Studio',
+      desc: 'Built on Monaco Editor with local file persistence, keyboard-first Command Palette (⌘P / Ctrl+P), and responsive desktop & mobile controls.',
+      icon: (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <line x1="9" y1="4" x2="9" y2="20" />
+        </svg>
+      ),
+    },
+  ]
+
+  const activePal = PALETTES[previewPalette]
+
   return (
-    <div className="lg-page">
-      {/* 1. Header Navigation */}
-      <header className="about-top">
-        <div className="about-head">
-          <div onClick={onLaunchStudio} className="about-home cursor-pointer">
-            <img src="/icons/mark-v2.svg" width="22" height="22" alt="CodeLens mark" />
-            <span className="wordmark">
-              <span className="wm-exec">Code</span>
-              <span className="wm-flow">Lens</span>
-            </span>
-          </div>
-
-          <nav className="about-nav" aria-label="On this page">
-            <a href="#features">features</a>
-            <a href="#complexity">complexity</a>
-            <a href="#editor">the editor</a>
-          </nav>
-
-          <span className="lg-spacer"></span>
-
-          <button
-            onClick={onLaunchStudio}
-            className="about-btn about-btn-ghost about-open cursor-pointer"
-          >
-            Launch Studio
-          </button>
-
+    <div className={`cl-landing min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#0b0d11] text-zinc-100' : 'bg-[#fafaf8] text-stone-900'}`}>
+      {/* Top Sticky Navigation */}
+      <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${isDark ? 'bg-[#0b0d11]/85 border-white/[0.08]' : 'bg-[#fafaf8]/85 border-stone-200'}`}>
+        <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
-            className="lg-icon-btn lg-toggle cursor-pointer"
-            id="lg-toggle"
-            aria-pressed={theme === 'dark'}
-            aria-label="Toggle theme"
-            onClick={toggleTheme}
-            style={{ display: 'inline-flex' }}
+            onClick={onLaunchStudio}
+            className="flex items-center gap-2.5 cursor-pointer group"
           >
-            {theme === 'dark' ? (
-              <svg className="i-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <circle cx="10" cy="10" r="3.5" />
-                <path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2 16 16M4 16l1.8-1.8M14.2 5.8 16 4" />
-              </svg>
-            ) : (
-              <svg className="i-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <path d="M16 12.5A6.5 6.5 0 0 1 7.5 4a6.5 6.5 0 1 0 8.5 8.5Z" />
-              </svg>
-            )}
+            <img src="/icons/mark-v2.svg" width="24" height="24" alt="CodeLens logo" className="rounded-md group-hover:scale-105 transition-transform" />
+            <span className="font-bold text-[15px] tracking-tight">CodeLens</span>
           </button>
+
+          <nav className={`hidden md:flex items-center gap-6 text-xs cl-mono ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+            <a href="#workbench" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>workbench</a>
+            <a href="#capabilities" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>capabilities</a>
+            <a href="#complexity" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>complexity</a>
+            <a href="#themes" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>themes</a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              className={`p-2 rounded-lg border cursor-pointer transition ${
+                isDark ? 'border-white/[0.1] bg-[#11141a] hover:bg-white/[0.06] text-zinc-300' : 'border-stone-200 bg-white hover:bg-stone-100 text-stone-700'
+              }`}
+              aria-label="Toggle theme"
+              title="Toggle theme"
+            >
+              {isDark ? (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="5" />
+                  <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+              ) : (
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={onLaunchStudio}
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold cursor-pointer transition shadow-xs border border-white/15"
+            >
+              Launch Studio →
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* 2. Main Content */}
-      <main id="content">
-        {/* Section 01: Hero */}
-        <section className="about-hero" aria-labelledby="hero-title">
-          <div className="lg-hero-copy">
-            <h1 id="hero-title" tabIndex={-1}>
-              Write code. Watch its logic <span className="lg-run-word">unfold</span> in real time.
-            </h1>
-            <p className="about-lede">
-              CodeLens is an interactive browser IDE built for students and problem-solvers. Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch and loop count, and inspect Time &amp; Space complexity before you submit.
-            </p>
-            <p className="lg-spec">
-              <span>Python 3.12 · C &amp; C++ 20 · Java 21 ·</span> <span>Live AST Flowchart ·</span> <span>Instant Big-O</span>
-            </p>
-            <div className="about-ctas">
-              <button
-                onClick={onLaunchStudio}
-                className="about-btn about-btn-primary cursor-pointer flex items-center gap-2"
-              >
-                <span>Launch Studio</span>
-                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" width="16" height="16">
-                  <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
-                </svg>
-              </button>
-              <a className="about-btn about-btn-ghost" href="#complexity">
-                Explore Complexity
-              </a>
-            </div>
+      <main className="max-w-6xl mx-auto px-5">
+        {/* 1. Centered Editorial Hero */}
+        <section className="pt-16 pb-12 text-center max-w-3xl mx-auto space-y-6">
+          <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] cl-mono border ${
+            isDark ? 'bg-[#11141a] border-white/[0.1] text-blue-400' : 'bg-white border-stone-200 text-blue-700'
+          }`}>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>PYTHON · C · C++ · JAVA // LIVE AST FLOWCHART</span>
           </div>
 
-          {/* Living Stage: Code + Flowchart + Run Controls */}
-          <div className="lg-stage" data-phase={isPlaying ? 'run' : 'idle'} data-step={stepIdx} data-playing={isPlaying ? 'true' : 'false'}>
-            <div className="lg-switcher">
-              <p className="lg-sw-now">
-                <span className="lg-sw-idx" id="lg-sw-idx">{LANGS[selectedLang].idx}</span>
-                <span>/ 03</span>
-                <span>
-                  <span className="lg-sw-dot" aria-hidden="true"></span> now running · <span className="lg-sw-file">{LANGS[selectedLang].file}</span>
-                </span>
-              </p>
-              <div className="lg-sw-tabs" role="tablist" aria-label="Language of the sample program">
-                {['py', 'c', 'cpp'].map((langKey) => (
-                  <button
-                    key={langKey}
-                    type="button"
-                    className="lg-sw-tab cursor-pointer"
-                    role="tab"
-                    aria-selected={selectedLang === langKey}
-                    onClick={() => {
-                      setSelectedLang(langKey)
-                      setStepIdx(0)
-                      setIsPlaying(false)
-                    }}
-                  >
-                    {LANGS[langKey].name}
-                    <span className="lg-seg" aria-hidden="true">
-                      <span className="seg-fill"></span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+          <h1 className="text-4xl sm:text-5xl md:text-[54px] font-bold tracking-[-0.035em] leading-[1.08]">
+            Write code. Watch its logic{' '}
+            <span className="text-blue-500">unfold</span> in real time.
+          </h1>
 
-            <div id="lg-stage-panel" role="tabpanel">
-              <div className="lg-stage-body">
-                {/* Editor Column */}
-                <div className="lg-ed-col">
-                  <div className="lg-col-cap">
-                    <span className="lg-file">{LANGS[selectedLang].file}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{LANGS[selectedLang].name}</span>
-                  </div>
+          <p className={`text-base sm:text-lg leading-relaxed max-w-2xl mx-auto ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+            CodeLens is an interactive browser IDE for students and problem-solvers. Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch, and inspect Time &amp; Space complexity before you submit.
+          </p>
 
-                  <ol className="lg-code" aria-label={`Source code of ${LANGS[selectedLang].file}`}>
-                    {LANGS[selectedLang].lines.map((ln) => {
-                      const isLineActive = ln.node === currentStep.id
-                      const hitCount = ln.node ? counts[ln.node] || 0 : 0
-                      return (
-                        <li
-                          key={ln.num}
-                          data-line={ln.num}
-                          className={isLineActive ? 'active-line' : ''}
-                          style={{
-                            backgroundColor: isLineActive ? 'var(--selection)' : 'transparent',
-                            transition: 'background-color 0.2s ease',
-                          }}
-                        >
-                          <span className="ln" aria-hidden="true">{ln.num}</span>
-                          <span className="src">{ln.code}</span>
-                          <span className="hits" aria-hidden="true">
-                            {hitCount > 0 ? `×${hitCount}` : ''}
-                          </span>
-                        </li>
-                      )
-                    })}
-                  </ol>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onLaunchStudio}
+              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold cursor-pointer transition shadow-sm border border-white/15 flex items-center gap-2"
+            >
+              <span>Launch Studio</span>
+              <span>→</span>
+            </button>
+            <a
+              href="#workbench"
+              className={`px-5 py-2.5 rounded-lg text-sm font-medium border transition ${
+                isDark ? 'bg-[#11141a] border-white/[0.1] hover:border-white/[0.22] text-zinc-200' : 'bg-white border-stone-200 hover:border-stone-300 text-stone-800'
+              }`}
+            >
+              Try Interactive Flowchart
+            </a>
+          </div>
+        </section>
 
-                  <div className="lg-outbox">
-                    <span className="lg-cap" id="lg-out-cap">output</span>
-                    <output className="lg-out" aria-live="polite">
-                      {stepIdx >= 18 ? (
-                        <span className="ok">12</span>
-                      ) : (
-                        <span className="none">nothing printed yet</span>
-                      )}
-                    </output>
-                  </div>
-                </div>
-
-                {/* SVG Flowchart Graph Column */}
-                <div className="lg-gr-col">
-                  <svg className="lg-graph" id="lg-graph" viewBox="0 0 490 548" role="group">
-                    <defs>
-                      <marker id="g1-ai" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-                        <path d="M0 0 L8 4 L0 8 Z" className="arr-idle" fill="var(--border-strong)" />
-                      </marker>
-                      <marker id="g1-ah" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
-                        <path d="M0 0 L8 4 L0 8 Z" className="arr-hot" fill="var(--action)" />
-                      </marker>
-                    </defs>
-
-                    {/* Flowchart Connecting Edges */}
-                    <g className="edges">
-                      <path d="M245 43 L245 70" className={`edge ${takenEdges.has('start>init') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <path d="M245 110 L245 143" className={`edge ${takenEdges.has('init>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <path d="M245 189 L245 226" className={`edge ${takenEdges.has('loop>test') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <text x="255" y="210" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">next n</text>
-
-                      <path d="M245 322 L245 360" className={`edge ${takenEdges.has('test>add') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <text x="255" y="344" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">yes</text>
-
-                      <path d="M165 274 L78 274 L78 166 L155 166" className={`edge ${takenEdges.has('test>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <text x="120" y="266" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono" textAnchor="middle">no</text>
-
-                      <path d="M175 380 L44 380 L44 148 L220 148" className={`edge ${takenEdges.has('add>loop') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-
-                      <path d="M335 166 L424 166 L424 454 L315 454" className={`edge ${takenEdges.has('loop>out') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                      <text x="432" y="300" className="e-lbl" fill="var(--text-muted)" fontSize="11" fontFamily="Geist Mono">done</text>
-
-                      <path d="M245 474 L245 503" className={`edge ${takenEdges.has('out>end') ? 'e-draw' : 'e-base'}`} strokeWidth="1.8" fill="none" markerEnd="url(#g1-ai)" />
-                    </g>
-
-                    {/* Flowchart Nodes */}
-                    <g className="nodes">
-                      {Object.values(NODES).map((node) => {
-                        const isNodeActive = currentStep.id === node.id
-                        const ranCount = counts[node.id] || 0
-                        return (
-                          <g
-                            key={node.id}
-                            className={`nd ${ranCount > 0 ? 'ran' : ''} ${isNodeActive ? 'now' : ''}`}
-                            tabIndex={0}
-                          >
-                            {node.type === 'term' && (
-                              <rect
-                                x={node.cx - node.w / 2}
-                                y={node.cy - node.h / 2}
-                                width={node.w}
-                                height={node.h}
-                                rx={node.h / 2}
-                                className="shape"
-                                fill={isNodeActive ? 'var(--action)' : 'var(--surface-raised)'}
-                                stroke={isNodeActive ? 'var(--action)' : 'var(--border)'}
-                                strokeWidth="1.6"
-                              />
-                            )}
-                            {node.type === 'proc' && (
-                              <rect
-                                x={node.cx - node.w / 2}
-                                y={node.cy - node.h / 2}
-                                width={node.w}
-                                height={node.h}
-                                rx="7"
-                                className="shape"
-                                fill={isNodeActive ? 'var(--action)' : 'var(--surface-raised)'}
-                                stroke={isNodeActive ? 'var(--action)' : 'var(--border)'}
-                                strokeWidth="1.6"
-                              />
-                            )}
-                            {node.type === 'loop' && (
-                              <polygon
-                                points={`
-                                  ${node.cx - node.w / 2 + 16},${node.cy - node.h / 2}
-                                  ${node.cx + node.w / 2 - 16},${node.cy - node.h / 2}
-                                  ${node.cx + node.w / 2},${node.cy}
-                                  ${node.cx + node.w / 2 - 16},${node.cy + node.h / 2}
-                                  ${node.cx - node.w / 2 + 16},${node.cy + node.h / 2}
-                                  ${node.cx - node.w / 2},${node.cy}
-                                `}
-                                className="shape"
-                                fill={isNodeActive ? 'var(--action)' : 'var(--surface-raised)'}
-                                stroke={isNodeActive ? 'var(--action)' : 'var(--border)'}
-                                strokeWidth="1.6"
-                              />
-                            )}
-                            {node.type === 'dec' && (
-                              <polygon
-                                points={`
-                                  ${node.cx},${node.cy - node.h / 2}
-                                  ${node.cx + node.w / 2},${node.cy}
-                                  ${node.cx},${node.cy + node.h / 2}
-                                  ${node.cx - node.w / 2},${node.cy}
-                                `}
-                                className="shape"
-                                fill={isNodeActive ? 'var(--action)' : 'var(--surface-raised)'}
-                                stroke={isNodeActive ? 'var(--action)' : 'var(--border)'}
-                                strokeWidth="1.6"
-                              />
-                            )}
-                            {node.type === 'io' && (
-                              <polygon
-                                points={`
-                                  ${node.cx - node.w / 2 + 12},${node.cy - node.h / 2}
-                                  ${node.cx + node.w / 2},${node.cy - node.h / 2}
-                                  ${node.cx + node.w / 2 - 12},${node.cy + node.h / 2}
-                                  ${node.cx - node.w / 2},${node.cy + node.h / 2}
-                                `}
-                                className="shape"
-                                fill={isNodeActive ? 'var(--action)' : 'var(--surface-raised)'}
-                                stroke={isNodeActive ? 'var(--action)' : 'var(--border)'}
-                                strokeWidth="1.6"
-                              />
-                            )}
-
-                            <text
-                              x={node.cx}
-                              y={node.cy + 4}
-                              textAnchor="middle"
-                              className="lbl"
-                              fill={isNodeActive ? 'var(--on-action)' : 'var(--text)'}
-                              fontSize="12"
-                              fontFamily="Geist Mono"
-                            >
-                              {node.label}
-                            </text>
-
-                            {ranCount > 0 && node.id !== 'start' && node.id !== 'end' && (
-                              <g className="badge on" transform={`translate(${node.cx + node.w / 2 - 8}, ${node.cy - node.h / 2 - 6})`}>
-                                <rect width="22" height="15" rx="3" fill="var(--surface)" stroke="var(--border-strong)" strokeWidth="1" />
-                                <text x="11" y="11" textAnchor="middle" fontSize="10" fontFamily="Geist Mono" fill="var(--text)">
-                                  ×{ranCount}
-                                </text>
-                              </g>
-                            )}
-                          </g>
-                        )
-                      })}
-                    </g>
-                  </svg>
-                </div>
+        {/* 2. Full-Width Interactive Workbench (Code + Live Flowchart Maker + Step Controls) */}
+        <section id="workbench" className="pb-20">
+          <div className={`rounded-xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+            {/* Workbench Top Toolbar */}
+            <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 ${isDark ? 'bg-[#161a22] border-white/[0.08]' : 'bg-[#f4f4f0] border-stone-200'}`}>
+              {/* Language Switcher Pills */}
+              <div className="flex items-center gap-1.5">
+                {['py', 'c', 'cpp'].map((langKey) => {
+                  const active = selectedLang === langKey
+                  return (
+                    <button
+                      key={langKey}
+                      type="button"
+                      onClick={() => {
+                        setSelectedLang(langKey)
+                        setStepIdx(0)
+                        setIsPlaying(false)
+                      }}
+                      className={`px-3 py-1 rounded-md text-xs cl-mono cursor-pointer transition border ${
+                        active
+                          ? 'bg-blue-600 text-white border-blue-500 font-semibold'
+                          : isDark
+                          ? 'bg-[#0b0d11] text-zinc-400 border-white/[0.08] hover:text-zinc-200'
+                          : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900'
+                      }`}
+                    >
+                      {LANGS[langKey].file}
+                    </button>
+                  )
+                })}
               </div>
 
-              {/* Run Controls Bar */}
-              <div className="lg-ctl" role="group" aria-label="Run controls">
+              {/* Execution Step Controls */}
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  className="lg-btn lg-btn-run cursor-pointer"
                   onClick={() => {
                     if (stepIdx >= STEPS.length - 1) {
                       setStepIdx(0)
@@ -697,225 +492,303 @@ public static int fib(int n) {
                       setIsPlaying(!isPlaying)
                     }
                   }}
+                  className="px-3.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1.5"
                 >
-                  <svg className="lg-dotplay" viewBox="0 0 18 18" aria-hidden="true" width="18" height="18">
-                    <circle cx="9" cy="9" r="8" fill="currentColor" fillOpacity="0.15" />
-                    {isPlaying ? (
-                      <path d="M6 5.5h2v7h-2zM10 5.5h2v7h-2z" fill="currentColor" />
-                    ) : (
-                      <path d="M7 5.2v7.6L12.6 9z" fill="currentColor" />
-                    )}
-                  </svg>
-                  <span>{isPlaying ? 'Pause' : stepIdx >= STEPS.length - 1 ? 'Run again' : 'Run'}</span>
+                  <span>{isPlaying ? 'Pause' : stepIdx >= STEPS.length - 1 ? 'Run Again' : 'Run Trace'}</span>
                 </button>
 
                 <button
                   type="button"
-                  className="lg-icon-btn cursor-pointer"
-                  aria-label="Step back"
                   disabled={stepIdx <= 0}
                   onClick={() => {
                     setIsPlaying(false)
                     setStepIdx((p) => Math.max(0, p - 1))
                   }}
+                  className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer disabled:opacity-40 transition ${
+                    isDark ? 'border-white/[0.1] bg-[#0b0d11] hover:bg-white/[0.06]' : 'border-stone-200 bg-white hover:bg-stone-100'
+                  }`}
+                  title="Step Back"
                 >
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-                    <path d="M3 3h1.8v10H3zM13 3v10L6 8z" />
-                  </svg>
+                  ←
                 </button>
 
                 <button
                   type="button"
-                  className="lg-icon-btn cursor-pointer"
-                  aria-label="Step forward"
                   disabled={stepIdx >= STEPS.length - 1}
                   onClick={() => {
                     setIsPlaying(false)
                     setStepIdx((p) => Math.min(STEPS.length - 1, p + 1))
                   }}
+                  className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer disabled:opacity-40 transition ${
+                    isDark ? 'border-white/[0.1] bg-[#0b0d11] hover:bg-white/[0.06]' : 'border-stone-200 bg-white hover:bg-stone-100'
+                  }`}
+                  title="Step Forward"
                 >
-                  <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
-                    <path d="M11.2 3H13v10h-1.8zM3 3v10l7-5z" />
-                  </svg>
+                  →
                 </button>
 
                 <button
                   type="button"
-                  className="lg-btn lg-btn-replay cursor-pointer"
                   onClick={() => {
                     setStepIdx(0)
                     setIsPlaying(true)
                   }}
+                  className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer transition ${
+                    isDark ? 'border-white/[0.1] bg-[#0b0d11] hover:bg-white/[0.06]' : 'border-stone-200 bg-white hover:bg-stone-100'
+                  }`}
                 >
-                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" width="16" height="16">
-                    <path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" />
-                  </svg>
-                  <span className="lg-rp-t">Replay</span>
+                  Replay
                 </button>
+              </div>
+            </div>
 
-                <p className="lg-readout">
-                  step <b>{String(stepIdx).padStart(2, '0')}</b>/19 {currentStep.say ? `· ${currentStep.say}` : ''}
-                </p>
+            {/* 2-Column Interactive Split: Code & Output (Left) + Flowchart Maker (Right) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12">
+              {/* Left: Code + Console Output */}
+              <div className={`lg:col-span-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r ${isDark ? 'border-white/[0.08] bg-[#0e1117]' : 'border-stone-200 bg-white'}`}>
+                <div className="p-4 space-y-1 cl-mono text-[13px] leading-6 overflow-x-auto">
+                  {LANGS[selectedLang].lines.map((ln) => {
+                    const isLineActive = ln.node === currentStep.id
+                    const hitCount = ln.node ? counts[ln.node] || 0 : 0
+                    return (
+                      <div
+                        key={ln.num}
+                        className={`flex items-center justify-between px-2.5 py-0.5 rounded transition-colors ${
+                          isLineActive
+                            ? isDark
+                              ? 'bg-blue-500/20 text-white'
+                              : 'bg-blue-50 text-blue-950'
+                            : isDark
+                            ? 'text-zinc-300'
+                            : 'text-stone-700'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 whitespace-pre">
+                          <span className={`w-4 text-right text-[11px] select-none ${isDark ? 'text-zinc-600' : 'text-stone-400'}`}>
+                            {ln.num}
+                          </span>
+                          <span>{ln.code}</span>
+                        </div>
+                        {hitCount > 0 && (
+                          <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
+                            isDark ? 'bg-blue-500/20 text-blue-300' : 'bg-blue-100 text-blue-700'
+                          }`}>
+                            ×{hitCount}
+                          </span>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+
+                {/* Output & Step Readout */}
+                <div className={`p-4 border-t space-y-2 ${isDark ? 'border-white/[0.08] bg-[#0b0d11]' : 'border-stone-200 bg-[#fafaf8]'}`}>
+                  <div className="flex items-center justify-between text-[11px] cl-mono">
+                    <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
+                    <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
+                      step <b>{String(stepIdx).padStart(2, '0')}</b>/19
+                    </span>
+                  </div>
+                  <div className="cl-mono text-sm">
+                    {stepIdx >= 18 ? (
+                      <span className="text-emerald-500 font-semibold">12</span>
+                    ) : (
+                      <span className={isDark ? 'text-zinc-600' : 'text-stone-400'}>awaiting execution...</span>
+                    )}
+                  </div>
+                  <p className={`text-xs cl-mono pt-1 ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
+                    {currentStep.say}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right: Drafting-Board SVG Flowchart Canvas */}
+              <div className={`lg:col-span-7 p-4 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
+                <svg className="w-full max-w-[460px] h-auto" viewBox="0 0 490 548" role="group" aria-label="Interactive Flowchart">
+                  <defs>
+                    <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                      <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#475569' : '#94a3b8'} />
+                    </marker>
+                    <marker id="cl-arr-hot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                      <path d="M0 0 L8 4 L0 8 Z" fill="#3b82f6" />
+                    </marker>
+                  </defs>
+
+                  <g>
+                    {[
+                      { d: 'M245 43 L245 70', key: 'start>init' },
+                      { d: 'M245 110 L245 143', key: 'init>loop' },
+                      { d: 'M245 189 L245 226', key: 'loop>test' },
+                      { d: 'M245 322 L245 360', key: 'test>add' },
+                      { d: 'M165 274 L78 274 L78 166 L155 166', key: 'test>loop' },
+                      { d: 'M175 380 L44 380 L44 148 L220 148', key: 'add>loop' },
+                      { d: 'M335 166 L424 166 L424 454 L315 454', key: 'loop>out' },
+                      { d: 'M245 474 L245 503', key: 'out>end' },
+                    ].map((edge) => {
+                      const active = takenEdges.has(edge.key)
+                      return (
+                        <path
+                          key={edge.key}
+                          d={edge.d}
+                          stroke={active ? '#3b82f6' : isDark ? '#334155' : '#cbd5e1'}
+                          strokeWidth={active ? '2.2' : '1.6'}
+                          strokeDasharray={active ? 'none' : '4 4'}
+                          fill="none"
+                          markerEnd={active ? 'url(#cl-arr-hot)' : 'url(#cl-arr-idle)'}
+                        />
+                      )
+                    })}
+                    <text x="255" y="210" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">next n</text>
+                    <text x="255" y="344" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">yes</text>
+                    <text x="120" y="266" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono" textAnchor="middle">no</text>
+                    <text x="432" y="300" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">done</text>
+                  </g>
+
+                  <g>
+                    {Object.values(NODES).map((node) => {
+                      const isNodeActive = currentStep.id === node.id
+                      const ranCount = counts[node.id] || 0
+                      const nodeFill = isNodeActive ? '#2563eb' : isDark ? '#141923' : '#ffffff'
+                      const nodeStroke = isNodeActive ? '#3b82f6' : ranCount > 0 ? '#3b82f6' : isDark ? '#2d3748' : '#cbd5e1'
+                      const nodeText = isNodeActive ? '#ffffff' : isDark ? '#f1f5f9' : '#0f172a'
+
+                      return (
+                        <g key={node.id}>
+                          {node.type === 'term' && (
+                            <rect
+                              x={node.cx - node.w / 2}
+                              y={node.cy - node.h / 2}
+                              width={node.w}
+                              height={node.h}
+                              rx={node.h / 2}
+                              fill={nodeFill}
+                              stroke={nodeStroke}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          {node.type === 'proc' && (
+                            <rect
+                              x={node.cx - node.w / 2}
+                              y={node.cy - node.h / 2}
+                              width={node.w}
+                              height={node.h}
+                              rx="7"
+                              fill={nodeFill}
+                              stroke={nodeStroke}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          {node.type === 'loop' && (
+                            <polygon
+                              points={`${node.cx - node.w / 2 + 16},${node.cy - node.h / 2} ${node.cx + node.w / 2 - 16},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy} ${node.cx + node.w / 2 - 16},${node.cy + node.h / 2} ${node.cx - node.w / 2 + 16},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy}`}
+                              fill={nodeFill}
+                              stroke={nodeStroke}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          {node.type === 'dec' && (
+                            <polygon
+                              points={`${node.cx},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy} ${node.cx},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy}`}
+                              fill={nodeFill}
+                              stroke={nodeStroke}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          {node.type === 'io' && (
+                            <polygon
+                              points={`${node.cx - node.w / 2 + 12},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy - node.h / 2} ${node.cx + node.w / 2 - 12},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy + node.h / 2}`}
+                              fill={nodeFill}
+                              stroke={nodeStroke}
+                              strokeWidth="1.6"
+                            />
+                          )}
+                          <text
+                            x={node.cx}
+                            y={node.cy + 4}
+                            textAnchor="middle"
+                            fill={nodeText}
+                            fontSize="11.5"
+                            fontFamily="JetBrains Mono"
+                          >
+                            {node.label}
+                          </text>
+                          {ranCount > 0 && node.id !== 'start' && node.id !== 'end' && (
+                            <g transform={`translate(${node.cx + node.w / 2 - 8}, ${node.cy - node.h / 2 - 6})`}>
+                              <rect width="22" height="15" rx="3" fill={isDark ? '#1e293b' : '#eff6ff'} stroke="#3b82f6" strokeWidth="1" />
+                              <text x="11" y="11" textAnchor="middle" fontSize="10" fontFamily="JetBrains Mono" fill={isDark ? '#93c5fd' : '#1d4ed8'}>
+                                ×{ranCount}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      )
+                    })}
+                  </g>
+                </svg>
               </div>
             </div>
           </div>
-
-          <ul className="lg-legend">
-            <li>
-              <span className="lg-key">
-                <span className="lg-solid" aria-hidden="true"></span>
-              </span>
-              solid line: a path the program took
-            </li>
-            <li>
-              <span className="lg-key">
-                <span className="lg-dash" aria-hidden="true"></span>
-              </span>
-              dashed line: not taken yet
-            </li>
-            <li>
-              <span className="lg-key">
-                <span className="lg-badge" aria-hidden="true">×7</span>
-              </span>
-              how many times a box ran
-            </li>
-            <li>
-              <span className="lg-key">
-                <kbd>←</kbd>
-                <kbd>→</kbd>
-              </span>
-              step through the run
-            </li>
-          </ul>
         </section>
 
-        {/* Section 02: Features */}
-        <section className="lg-band" id="features" aria-labelledby="feat-title">
-          <div className="lg-sec-head">
-            <div>
-              <span className="lg-sec-num">02 / capabilities</span>
-              <h2 id="feat-title">Built for clarity, zero setup required.</h2>
-            </div>
-            <p>Everything from multi-language execution to AST complexity and flowchart tracing lives in one fast workspace.</p>
-          </div>
-
-          <ol className="lg-tree" id="lg-tree">
-            {/* Node 01 */}
-            <li className="lg-fnode">
-              <div className="lg-card">
-                <div>
-                  <span className="lg-port">engine 01</span>
-                  <h3>Multi-Language Sandbox Runner</h3>
-                  <p>
-                    Compile and run Python 3.12, C (GCC 13), C++ 20, and Java 21 in sub-second runs with custom standard input (STDIN) streams—no local toolchains or setup needed.
-                  </p>
-                </div>
-                <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <rect className="g-box" x="10" y="8" width="112" height="66" rx="6" />
-                  <path className="g-line" d="M2 82 H130" />
-                  <text className="g-t" x="22" y="30">py · java</text>
-                  <text className="g-t" x="22" y="48">c · c++</text>
-                  <circle className="g-dot" cx="100" cy="44" r="6" />
-                  <path className="g-dash" d="M56 90 H118" />
-                  <text className="g-m" x="8" y="94">sandbox</text>
-                </svg>
-              </div>
-            </li>
-
-            {/* Node 02: Time and Space Complexity */}
-            <li className="lg-fnode">
-              <div className="lg-card">
-                <div>
-                  <span className="lg-port">engine 02</span>
-                  <h3>Static Time &amp; Space Complexity</h3>
-                  <p>
-                    Inspects Python AST and Tree-Sitter syntax trees to compute asymptotic Big-O bounds (O(1) through O(2ⁿ)) and highlight nested-loop bottlenecks without noisy timers.
-                  </p>
-                </div>
-                <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <rect className="g-box" x="10" y="8" width="112" height="76" rx="6" />
-                  <path className="g-line" d="M20 70 Q50 68 80 40 T110 20" stroke="var(--action)" strokeWidth="2" fill="none" />
-                  <text className="g-t" x="24" y="32">O(n log n)</text>
-                  <circle className="g-dot" cx="80" cy="40" r="4" fill="var(--action)" />
-                  <text className="g-m" x="20" y="78">AST parser</text>
-                </svg>
-              </div>
-            </li>
-
-            {/* Node 03 */}
-            <li className="lg-fnode">
-              <div className="lg-card">
-                <div>
-                  <span className="lg-port">engine 03</span>
-                  <h3>Interactive Flowchart Maker</h3>
-                  <p>
-                    Every function, loop, and conditional branch renders into standard flowchart geometry beside your code—hexagons for loops, diamonds for decisions, and parallelograms for I/O.
-                  </p>
-                </div>
-                <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <rect className="g-box" x="4" y="10" width="62" height="76" rx="6" />
-                  <path className="g-line" d="M14 28 H52 M22 44 H56 M22 58 H50 M22 72 H54" />
-                  <path className="g-flow" d="M70 48 H92" />
-                  <circle className="g-dot" cx="70" cy="48" r="4" />
-                  <rect className="g-box" x="94" y="34" width="34" height="28" rx="14" />
-                  <path className="g-line" d="M104 48 h14 M106 44 q-4 4 0 8 M116 44 q4 4 0 8" />
-                </svg>
-              </div>
-            </li>
-
-            {/* Node 04 */}
-            <li className="lg-fnode">
-              <div className="lg-card">
-                <div>
-                  <span className="lg-port">engine 04</span>
-                  <h3>Adaptive Dark &amp; Light Studio</h3>
-                  <p>
-                    Switch between crafted obsidian dark and crisp archival light themes with 1-click controls, local workspace persistence, and a responsive layout built for focus.
-                  </p>
-                </div>
-                <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
-                  <rect className="s1" x="4" y="10" width="20" height="20" rx="4" />
-                  <rect className="s2" x="28" y="10" width="20" height="20" rx="4" />
-                  <rect className="s3" x="52" y="10" width="20" height="20" rx="4" />
-                  <rect className="s4" x="4" y="34" width="20" height="20" rx="4" />
-                  <rect className="s5" x="28" y="34" width="20" height="20" rx="4" />
-                  <rect className="s6" x="52" y="34" width="20" height="20" rx="4" />
-                  <text className="g-t g-big" x="4" y="80">PRO</text>
-                  <rect className="g-box" x="88" y="4" width="40" height="88" rx="8" />
-                  <rect className="g-line" x="98" y="20" width="20" height="10" rx="3" />
-                  <path className="g-flow" d="M108 30 V44" />
-                  <path className="g-line" d="M108 44 l9 8 -9 8 -9 -8z" />
-                  <path className="g-dash" d="M108 60 V76" />
-                </svg>
-              </div>
-            </li>
-          </ol>
-        </section>
-
-        {/* Section 03: Separate Feature: Static Time & Space Complexity */}
-        <section className="lg-band" id="complexity" aria-labelledby="complexity-title">
-          <div className="lg-sec-head">
-            <div>
-              <span className="lg-sec-num">03 / algorithmic analysis</span>
-              <h2 id="complexity-title">Static Time & Space Complexity Diagnostics</h2>
-            </div>
-            <p>
-              Understand algorithmic efficiency before you run. CodeLens parses structural AST syntax to calculate worst-case Big-O bounds and highlight bottlenecks line by line.
+        {/* 3. Capabilities 2x2 Bento Grid */}
+        <section id="capabilities" className="py-16 border-t border-inherit">
+          <div className="mb-10 max-w-2xl space-y-2">
+            <span className="text-xs cl-mono uppercase tracking-widest text-blue-500">Capabilities</span>
+            <h2 className="text-3xl font-bold tracking-tight">Built for clarity, zero setup required.</h2>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+              Everything from multi-language execution to AST complexity and live flowchart tracing lives inside one fast browser workspace.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-raised)] p-5 md:p-8 space-y-6 shadow-sm">
-            {/* Algorithm Switcher Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--divider)] pb-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {CAPABILITIES.map((cap) => (
+              <div
+                key={cap.tag}
+                className={`p-6 rounded-xl border transition ${
+                  isDark
+                    ? 'bg-[#11141a] border-white/[0.08] hover:border-white/[0.18]'
+                    : 'bg-white border-stone-200 hover:border-stone-300 shadow-xs'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-[11px] cl-mono text-blue-500 tracking-wider">{cap.tag}</span>
+                  <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#0b0d11] border-white/[0.08] text-blue-400' : 'bg-[#fafaf8] border-stone-200 text-blue-600'}`}>
+                    {cap.icon}
+                  </div>
+                </div>
+                <h3 className="text-lg font-semibold mb-2 tracking-tight">{cap.title}</h3>
+                <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                  {cap.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 4. Static Time & Space Complexity Diagnostics */}
+        <section id="complexity" className="py-16 border-t border-inherit">
+          <div className="mb-8 max-w-2xl space-y-2">
+            <span className="text-xs cl-mono uppercase tracking-widest text-blue-500">Algorithmic Analysis</span>
+            <h2 className="text-3xl font-bold tracking-tight">Static Time &amp; Space Complexity</h2>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+              CodeLens parses structural AST syntax to calculate worst-case Big-O bounds and highlight bottlenecks line by line.
+            </p>
+          </div>
+
+          <div className={`rounded-xl p-5 md:p-7 space-y-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-4 ${isDark ? 'border-white/[0.08]' : 'border-stone-200'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 {COMPLEXITY_EXAMPLES.map((ex, idx) => (
                   <button
                     key={ex.id}
+                    type="button"
                     onClick={() => setActiveComplexityExample(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono border transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs cl-mono border transition cursor-pointer ${
                       activeComplexityExample === idx
-                        ? 'bg-[var(--action)] text-[var(--on-action)] border-[var(--action)] font-bold shadow-sm'
-                        : 'border-[var(--border)] hover:border-[var(--border-strong)] text-[var(--text-secondary)]'
+                        ? 'bg-blue-600 text-white border-blue-500 font-semibold'
+                        : isDark
+                        ? 'border-white/[0.08] bg-[#0b0d11] text-zinc-400 hover:text-zinc-200'
+                        : 'border-stone-200 bg-[#fafaf8] text-stone-600 hover:text-stone-900'
                     }`}
                   >
                     {ex.title} ({ex.lang})
@@ -924,83 +797,63 @@ public static int fib(int n) {
               </div>
 
               <button
+                type="button"
                 onClick={onLaunchStudio}
-                className="about-btn about-btn-ghost text-xs cursor-pointer py-1 px-3"
+                className={`px-3 py-1.5 rounded-lg text-xs cl-mono border cursor-pointer transition ${
+                  isDark ? 'border-white/[0.1] hover:border-white/[0.2] text-zinc-200' : 'border-stone-200 hover:border-stone-300 text-stone-800'
+                }`}
               >
                 Analyze in Studio →
               </button>
             </div>
 
-            {/* Main Complexity Viewer Grid */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              {/* Left Code View (7 cols) */}
-              <div className="lg:col-span-7 rounded-xl border border-[var(--border)] bg-[var(--terminal-bg)] overflow-hidden">
-                <div className="flex items-center justify-between px-3 py-2 border-b border-[var(--divider)] text-xs font-mono text-[var(--text-muted)]">
+              <div className={`lg:col-span-7 rounded-lg border overflow-hidden ${isDark ? 'border-white/[0.08] bg-[#0b0d11]' : 'border-stone-200 bg-[#fafaf8]'}`}>
+                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.08] text-zinc-400' : 'border-stone-200 text-stone-500'}`}>
                   <span>{curEx.file}</span>
-                  <span className="text-[var(--action)]">{curEx.lang}</span>
+                  <span className="text-blue-500 font-semibold">{curEx.lang}</span>
                 </div>
-                <pre className="p-4 font-mono text-xs leading-relaxed text-[var(--terminal-fg)] overflow-x-auto whitespace-pre">
+                <pre className="p-4 cl-mono text-xs leading-relaxed overflow-x-auto whitespace-pre">
                   {curEx.code}
                 </pre>
               </div>
 
-              {/* Right Diagnostic Cards (5 cols) */}
               <div className="lg:col-span-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-1">
-                    <span className="text-[10px] uppercase font-mono tracking-wider text-[var(--text-muted)] block">
-                      Time Complexity
-                    </span>
-                    <span className="text-2xl font-bold font-mono text-emerald-500 block">
-                      {curEx.time}
-                    </span>
-                    <span className="text-[11px] text-[var(--text-secondary)] block">
-                      Worst-case asymptotic
-                    </span>
+                  <div className={`p-4 rounded-lg border space-y-1 ${isDark ? 'bg-[#0b0d11] border-white/[0.08]' : 'bg-[#fafaf8] border-stone-200'}`}>
+                    <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Time Complexity</span>
+                    <span className="text-2xl font-bold cl-mono text-emerald-500 block">{curEx.time}</span>
+                    <span className="text-[11px] text-zinc-500 block">Worst-case asymptotic</span>
                   </div>
 
-                  <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-1">
-                    <span className="text-[10px] uppercase font-mono tracking-wider text-[var(--text-muted)] block">
-                      Space Complexity
-                    </span>
-                    <span className="text-2xl font-bold font-mono text-sky-500 block">
-                      {curEx.space}
-                    </span>
-                    <span className="text-[11px] text-[var(--text-secondary)] block">
-                      Auxiliary allocation
-                    </span>
+                  <div className={`p-4 rounded-lg border space-y-1 ${isDark ? 'bg-[#0b0d11] border-white/[0.08]' : 'bg-[#fafaf8] border-stone-200'}`}>
+                    <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
+                    <span className="text-2xl font-bold cl-mono text-blue-500 block">{curEx.space}</span>
+                    <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
-                <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs text-[var(--text)] space-y-1">
-                  <span className="font-semibold text-[var(--action)] block">AST Structural Insight:</span>
-                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
-                    {curEx.insight}
-                  </p>
+                <div className={`p-3.5 rounded-lg border text-xs space-y-1 ${isDark ? 'bg-[#0b0d11] border-white/[0.08]' : 'bg-[#fafaf8] border-stone-200'}`}>
+                  <span className="font-semibold text-blue-500 block">AST Structural Insight:</span>
+                  <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
-                {/* Big-O Spectrum Bar */}
-                <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] block">
-                    Big-O Spectrum Position
-                  </span>
-                  <div className="grid grid-cols-6 gap-1 text-center font-mono text-[10px]">
+                <div className={`p-3 rounded-lg border space-y-2 ${isDark ? 'bg-[#0b0d11] border-white/[0.08]' : 'bg-[#fafaf8] border-stone-200'}`}>
+                  <span className="text-[10px] cl-mono uppercase tracking-wider text-zinc-500 block">Big-O Spectrum Position</span>
+                  <div className="grid grid-cols-6 gap-1 text-center cl-mono text-[10px]">
                     {SPECTRUM_ITEMS.map((item, idx) => {
                       const isActive = curEx.spectrumIdx === idx
                       return (
                         <div
                           key={item.label}
-                          className={`p-1.5 rounded border transition-all ${
-                            isActive
-                              ? 'border-[var(--action)] font-bold scale-105 shadow-sm'
-                              : 'border-transparent opacity-60'
-                          }`}
+                          className={`p-1.5 rounded border transition-all ${isActive ? 'font-bold scale-105' : 'border-transparent opacity-55'}`}
                           style={{
+                            borderColor: isActive ? item.color : 'transparent',
                             backgroundColor: isActive ? `${item.color}22` : 'transparent',
                             color: isActive ? item.color : 'inherit',
                           }}
                         >
-                          <div>{item.label}</div>
+                          {item.label}
                         </div>
                       )
                     })}
@@ -1011,217 +864,109 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* Section 04: Studio Themes */}
-        <section className="lg-band about-themes" aria-labelledby="themes-title">
-          <div className="lg-sec-head">
-            <div>
-              <span className="lg-sec-num">04 / studio themes</span>
-              <h2 id="themes-title">Crafted for long coding sessions.</h2>
-            </div>
-            <p>Preview high-contrast studio palettes below, or switch Dark &amp; Light mode inside the Studio anytime with ⌘P / Ctrl+P.</p>
-          </div>
+        {/* 5. Studio Themes & Closer */}
+        <section id="themes" className="py-16 border-t border-inherit">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-4">
+              <span className="text-xs cl-mono uppercase tracking-widest text-blue-500">Studio Themes</span>
+              <h2 className="text-3xl font-bold tracking-tight">Crafted for long coding sessions.</h2>
+              <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                Preview high-contrast studio palettes below, or switch Dark &amp; Light mode inside the Studio anytime with <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">⌘P</kbd> / <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">Ctrl+P</kbd>.
+              </p>
 
-          <div className="tp">
-            <figure
-              className="tp-window"
-              data-palette={previewPalette}
-              style={{
-                ...PALETTES[previewPalette]?.vars,
-                transition: 'all 0.3s ease',
-              }}
-            >
-              <div className="tp-frame" aria-hidden="true">
-                <div className="tp-top">
-                  <span className="tp-file">grades.py</span>
-                  <span className="tp-run">Run</span>
+              <div className="flex flex-wrap gap-2 pt-2">
+                {Object.values(PALETTES).map((p) => {
+                  const active = previewPalette === p.id
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPreviewPalette(p.id)}
+                      className={`px-3 py-1.5 rounded-lg text-xs cl-mono border cursor-pointer transition flex items-center gap-2 ${
+                        active
+                          ? 'text-white font-semibold'
+                          : isDark
+                          ? 'border-white/[0.08] bg-[#11141a] text-zinc-400 hover:text-zinc-200'
+                          : 'border-stone-200 bg-white text-stone-600 hover:text-stone-900'
+                      }`}
+                      style={{
+                        borderColor: active ? p.accent : undefined,
+                        backgroundColor: active ? `${p.accent}20` : undefined,
+                        color: active ? (isDark ? '#ffffff' : p.accent) : undefined,
+                      }}
+                    >
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.accent }} />
+                      <span>{p.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div
+                className="rounded-xl overflow-hidden transition-all duration-300 shadow-xl"
+                style={{
+                  backgroundColor: activePal.surface,
+                  border: `1px solid ${activePal.border}`,
+                  color: activePal.text,
+                }}
+              >
+                <div className="px-4 py-2.5 flex items-center justify-between text-xs cl-mono" style={{ borderBottom: `1px solid ${activePal.border}` }}>
+                  <span style={{ color: activePal.muted }}>grades.py</span>
+                  <span className="px-2.5 py-0.5 rounded font-semibold text-white" style={{ backgroundColor: activePal.accent }}>
+                    Run
+                  </span>
                 </div>
-                <div className="tp-body">
-                  <pre className="tp-code">
-                    <span className="l"><span className="k">def</span> <span className="f">average</span>(scores):</span>
-                    <span className="l">    <span className="c"># skip a mark left blank</span></span>
-                    <span className="l">    marks = [s <span className="k">for</span> s <span class="k">in</span> scores <span className="k">if</span> s &gt;= <span className="n">0</span>]</span>
-                    <span className="l">    <span className="k">return</span> <span className="f">sum</span>(marks) / <span className="f">len</span>(marks)</span>
-                    <span className="l here"><span className="f">print</span>(<span className="s">"Average:"</span>, <span className="f">average</span>([<span className="n">72</span>, <span className="n">-1</span>, <span className="n">88</span>]))</span>
-                  </pre>
-                  <svg className="tp-chart" viewBox="0 0 120 150">
-                    <path className="tp-edge" d="M60 26v14M60 62v14M60 104v14" />
-                    <rect className="tp-term" x="28" y="6" width="64" height="20" rx="10" />
-                    <rect className="tp-io" x="18" y="40" width="84" height="22" rx="3" />
-                    <polygon className="tp-dec" points="60,76 96,90 60,104 24,90" />
-                    <rect className="tp-term" x="28" y="118" width="64" height="20" rx="10" />
-                  </svg>
-                </div>
-                <div className="tp-out">
-                  <span className="tp-ok">Finished, exit code 0</span>
+                <pre className="p-5 cl-mono text-xs leading-6 overflow-x-auto" style={{ backgroundColor: activePal.bg }}>
+                  <div><span style={{ color: activePal.keyword }}>def</span> average(scores):</div>
+                  <div style={{ color: activePal.muted }}>    # skip blank marks</div>
+                  <div>    marks = [s <span style={{ color: activePal.keyword }}>for</span> s <span style={{ color: activePal.keyword }}>in</span> scores <span style={{ color: activePal.keyword }}>if</span> s &gt;= 0]</div>
+                  <div>    <span style={{ color: activePal.keyword }}>return</span> sum(marks) / len(marks)</div>
+                  <div className="px-2 -mx-2 rounded" style={{ backgroundColor: activePal.activeLine }}>print("Average:", average([72, -1, 88]))</div>
+                </pre>
+                <div className="px-4 py-2.5 flex items-center justify-between text-xs cl-mono" style={{ borderTop: `1px solid ${activePal.border}` }}>
+                  <span style={{ color: activePal.accent }}>{activePal.name}</span>
                   <span>Average: 80.0</span>
                 </div>
               </div>
-              <figcaption className="tp-caption">
-                The editor in <strong style={{ color: PALETTES[previewPalette]?.accent }}>{PALETTES[previewPalette]?.name}</strong> — {PALETTES[previewPalette]?.desc}
-              </figcaption>
-            </figure>
-
-            <div className="flex flex-wrap items-center gap-2 pt-4">
-              {Object.values(PALETTES).map((p) => {
-                const isActive = previewPalette === p.id
-                return (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setPreviewPalette(p.id)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-mono border cursor-pointer transition flex items-center gap-2 ${
-                      isActive
-                        ? 'border-[var(--action)] bg-[var(--action)]/15 text-white font-bold shadow-xs'
-                        : 'border-zinc-800 hover:border-zinc-600 text-zinc-400 bg-zinc-900/40'
-                    }`}
-                    style={{
-                      borderColor: isActive ? p.accent : undefined,
-                      color: isActive ? '#ffffff' : undefined,
-                    }}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full inline-block shrink-0"
-                      style={{ backgroundColor: p.accent }}
-                    ></span>
-                    <span>{p.name}</span>
-                  </button>
-                )
-              })}
             </div>
           </div>
         </section>
 
-        {/* Section 05: The Editor */}
-        <section className="lg-band" id="editor" aria-labelledby="ed-title">
-          <div className="lg-sec-head">
-            <div>
-              <span className="lg-sec-num">05 / live workspace</span>
-              <h2 id="ed-title">Editor, flowchart, and console in one view.</h2>
-            </div>
-            <p>Run your code and watch the flowchart trace each executed block, hit counter, and output side by side.</p>
-          </div>
-
-          <div className="lg-mock" role="img">
-            <div className="lg-mock-bar" aria-hidden="true">
-              <span className="lg-mock-mark">
-                <img src="/icons/mark-v2.svg" width="16" height="16" alt="" />
-                CodeLens
-              </span>
-              <span className="lg-mock-tab">sum_evens.py</span>
-              <span className="lg-mock-tab off">notes.txt</span>
-              <span className="lg-spacer"></span>
-              <span className="lg-mock-chip">Share</span>
-              <span className="lg-mock-run">
-                <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
-                  <path d="M4 2.5v11l9-5.5z" />
-                </svg>
-                Run
-              </span>
-            </div>
-
-            <div className="lg-mock-body" aria-hidden="true">
-              <div className="lg-mock-pane">
-                <div className="lg-col-cap"><span className="lg-file">sum_evens.py</span></div>
-                <ol className="lg-code">
-                  <li><span className="ln">1</span><span className="src">total = 0</span></li>
-                  <li><span className="ln">2</span><span className="src">for n in range(1, 7):</span></li>
-                  <li><span className="ln">3</span><span className="src">    if n % 2 == 0:</span></li>
-                  <li><span className="ln">4</span><span className="src">        total += n</span></li>
-                  <li><span className="ln">5</span><span className="src">print(total)</span></li>
-                </ol>
-              </div>
-
-              <div className="lg-mock-pane lg-gr-col">
-                <svg className="lg-graph static" viewBox="0 0 490 548">
-                  <rect x="197" y="10" width="96" height="34" rx="17" className="shape" fill="var(--surface)" stroke="var(--border)" />
-                  <text x="245" y="32" textAnchor="middle" fontSize="12" fill="var(--text)">Start</text>
-                  <path d="M245 44 L245 80" stroke="var(--border)" strokeWidth="1.8" />
-                  <rect x="175" y="80" width="140" height="40" rx="7" className="shape" fill="var(--surface)" stroke="var(--border)" />
-                  <text x="245" y="104" textAnchor="middle" fontSize="12" fill="var(--text)">total = 0</text>
-                  <path d="M245 120 L245 156" stroke="var(--border)" strokeWidth="1.8" />
-                  <polygon points="171,156 319,156 335,179 319,202 171,202 155,179" className="shape" fill="var(--surface)" stroke="var(--border)" />
-                  <text x="245" y="184" textAnchor="middle" fontSize="12" fill="var(--text)">for n in range(1, 7):</text>
-                  <path d="M245 202 L245 238" stroke="var(--border)" strokeWidth="1.8" />
-                  <polygon points="245,238 325,286 245,334 165,286" className="shape" fill="var(--surface)" stroke="var(--border)" />
-                  <text x="245" y="290" textAnchor="middle" fontSize="12" fill="var(--text)">if n % 2 == 0:</text>
-                  <path d="M245 334 L245 370" stroke="var(--border)" strokeWidth="1.8" />
-                  <rect x="175" y="370" width="140" height="40" rx="7" className="shape" fill="var(--surface)" stroke="var(--border)" />
-                  <text x="245" y="394" textAnchor="middle" fontSize="12" fill="var(--text)">total += n</text>
-                </svg>
-              </div>
-
-              <div className="lg-mock-pane">
-                <div className="lg-col-cap">output</div>
-                <pre className="lg-mock-out">12</pre>
-                <p className="lg-mock-note">finished, ran on this device</p>
-                <ul className="lg-mock-passes">
-                  <li><span>for n in range(1, 7)</span><b>×7</b></li>
-                  <li><span>n % 2 == 0</span><b>×6</b></li>
-                  <li><span>total += n</span><b>×3</b></li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="lg-mock-status" aria-hidden="true">
-              <span className="ok">Python · ready</span>
-              <span>step 19/19</span>
-              <span>total = 12</span>
-              <span>7 nodes · 8 edges</span>
-            </div>
-          </div>
-
-          <div className="about-flow" id="flowcharts">
-            <div className="about-flow-text">
-              <h3>Trace every branch before you debug.</h3>
-              <p>
-                Write or paste any program and the Flowchart Maker maps your control flow on a drafting board right beside the Monaco editor. Loops become hexagons, decisions become diamonds, and I/O calls stand out cleanly.
+        {/* 6. Closer CTA */}
+        <section className="py-16 border-t border-inherit">
+          <div className={`rounded-xl p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+            <div className="space-y-1.5">
+              <h2 className="text-2xl font-bold tracking-tight">Ready to see how your code actually flows?</h2>
+              <p className={`text-sm ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                Zero setup. Free for students and problem-solvers.
               </p>
-              <p>
-                Whether you are practicing DSA for placements or understanding unfamiliar logic, visual execution paths make nested conditions and loop bounds effortless to reason about.
-              </p>
-              <p>
-                Toggle the Flowchart panel anytime, zoom in on complex branches, or switch between editor and console without losing focus.
-              </p>
-            </div>
-            <figure className="about-shot">
-              <img
-                src={theme === 'dark' ? '/media/about-flowchart-dark.webp' : '/media/about-flowchart-light.webp'}
-                alt="CodeLens Studio interface showing code and flowchart"
-                width="1200"
-                height="900"
-                loading="lazy"
-              />
-            </figure>
-          </div>
-        </section>
-
-        {/* Closer Banner */}
-        <section className="lg-band" aria-labelledby="close-title">
-          <div className="lg-closer">
-            <div>
-              <h2 id="close-title">Ready to see how your code actually flows?</h2>
-              <p>Zero setup. Free for students and problem-solvers.</p>
             </div>
             <button
+              type="button"
               onClick={onLaunchStudio}
-              className="about-btn about-btn-primary cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold cursor-pointer transition shrink-0 shadow-sm"
             >
-              Launch Studio
+              Launch Studio →
             </button>
           </div>
         </section>
       </main>
 
       {/* Footer */}
-      <footer className="about-foot">
-        <p className="about-foot-note">Engineered by Parikshit Thakur · Built for students &amp; DSA practice.</p>
-        <nav aria-label="More">
-          <a href="/privacy" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Privacy</a>
-          <a href="/terms" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Terms</a>
-          <a href="https://github.com/parikshit-thakur25/CodeLens" target="_blank" rel="noreferrer">
-            Source code
-          </a>
-        </nav>
+      <footer className={`border-t py-8 ${isDark ? 'border-white/[0.08] text-zinc-500' : 'border-stone-200 text-stone-500'}`}>
+        <div className="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+          <span>Engineered by Parikshit Thakur · Built for students &amp; DSA practice.</span>
+          <div className="flex items-center gap-5 cl-mono">
+            <a href="https://github.com/parikshit-thakur25/CodeLens" target="_blank" rel="noreferrer" className="hover:underline">
+              GitHub
+            </a>
+            <button type="button" onClick={onLaunchStudio} className="hover:underline cursor-pointer">
+              Launch Studio
+            </button>
+          </div>
+        </div>
       </footer>
     </div>
   )

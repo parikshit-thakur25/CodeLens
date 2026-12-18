@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CodeLens Studio — Human-Crafted Editorial & Instrument Theme
+   CodeLens Studio — Original Human-Crafted Design System
    ========================================================================== */
 
 :root {
@@ -7,210 +7,39 @@
   --font-code: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
 }
 
-body.about {
-  font-family: var(--font-sans) !important;
+.cl-landing {
+  font-family: var(--font-sans);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Warm Archival Paper (Light) & Warm Obsidian Charcoal (Dark) */
-:root[data-palette=electric-blue],
-:root[data-palette=electric-blue]:not([data-theme=dark]) {
-  --bg: #fafaf8;
-  --surface: #f2f2ee;
-  --surface-raised: #ffffff;
-  --terminal-bg: #f6f6f3;
-  --terminal-fg: #18181b;
-  --divider: #e4e4df;
-  --border: #dcdcd6;
-  --border-strong: #a1a1aa;
-  --text: #141417;
-  --text-secondary: #4b5563;
-  --text-muted: #71717a;
-  --action: #2563eb;
-  --action-hover: #1d4ed8;
-  --on-action: #ffffff;
-  --selection: rgba(37, 99, 235, 0.12);
-  --active-line: rgba(37, 99, 235, 0.06);
-  --lg-hair: rgba(20, 20, 23, 0.09);
-  --lg-hair-strong: rgba(20, 20, 23, 0.18);
-  --lg-shade: rgba(15, 23, 42, 0.12);
-}
-
-:root[data-palette=electric-blue][data-theme=dark] {
-  --bg: #0b0d11;
-  --surface: #11141a;
-  --surface-raised: #161a22;
-  --terminal-bg: #0e1117;
-  --terminal-fg: #f1f5f9;
-  --divider: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.22);
-  --text: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --action: #3b82f6;
-  --action-hover: #2563eb;
-  --on-action: #ffffff;
-  --selection: rgba(59, 130, 246, 0.16);
-  --active-line: rgba(59, 130, 246, 0.08);
-  --lg-hair: rgba(255, 255, 255, 0.08);
-  --lg-hair-strong: rgba(255, 255, 255, 0.16);
-  --lg-shade: rgba(0, 0, 0, 0.55);
-}
-
-/* Sticky Frosted Header */
-.about-top {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  border-bottom: 1px solid var(--lg-hair);
-}
-
-.about-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.about-home .wordmark {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.about-nav a {
+.cl-mono {
   font-family: var(--font-code);
-  font-size: 13px;
-  color: var(--text-secondary);
-  transition: color 0.15s ease;
 }
 
-.about-nav a:hover {
-  color: var(--text);
-}
-
-/* Editorial Typography */
-.about h1 {
-  font-family: var(--font-sans);
-  font-weight: 750;
-  letter-spacing: -0.04em;
-  line-height: 1.06;
-}
-
-.about h2 {
-  font-family: var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-}
-
-.about .about-lede {
-  font-size: 17px;
-  line-height: 1.65;
-  color: var(--text-secondary);
-}
-
-.lg-sec-num,
-.lg-port {
-  font-family: var(--font-code);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--action);
-}
-
-/* Tactile Buttons */
-.about-btn {
-  font-family: var(--font-sans);
-  font-weight: 600;
-  border-radius: 8px;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-.about-btn-primary {
-  background: var(--action);
-  color: var(--on-action);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(0, 0, 0, 0.18);
-}
-
-.about-btn-primary:hover {
-  background: var(--action-hover);
-  transform: translateY(-1px);
-}
-
-.about-btn-ghost {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--text);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-
-.about-btn-ghost:hover {
-  border-color: var(--border-strong);
-  background: var(--surface);
-}
-
-/* Instrument-Grade Living Stage (Code + Flowchart Maker) */
-.lg-stage {
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -20px var(--lg-shade);
-  overflow: hidden;
-}
-
-.lg-switcher {
-  background: var(--surface);
-  border-bottom: 1px solid var(--lg-hair);
-}
-
-/* Drafting-Paper Dot Grid for Flowchart Canvas */
-.lg-gr-col {
-  background-color: var(--bg);
-  background-image: radial-gradient(var(--lg-hair-strong) 1px, transparent 1px);
+/* Drafting-Paper Engineering Dot Grid */
+.cl-drafting-dark {
+  background-color: #0b0d11;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
-.lg-ctl {
-  background: var(--surface);
-  border-top: 1px solid var(--lg-hair);
+.cl-drafting-light {
+  background-color: #fafaf8;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+  background-size: 18px 18px;
 }
 
-.lg-btn-run {
-  border-radius: 7px;
-  font-weight: 600;
+/* Subtle Top Highlight on Instrument Panels */
+.cl-panel-dark {
+  background: #11141a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -20px rgba(0, 0, 0, 0.6);
 }
 
-/* Crafted Feature Cards */
-.lg-card {
-  background: var(--surface-raised);
-  border: 1px solid var(--lg-hair);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 6px 20px -10px var(--lg-shade);
-  transition: border-color 0.2s ease, transform 0.2s ease;
-}
-
-.lg-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-2px);
-}
-
-/* Mockup & Closer Banner */
-.lg-mock {
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface-raised);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 20px 44px -18px var(--lg-shade);
-}
-
-.lg-closer {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+.cl-panel-light {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 20px 44px -18px rgba(15, 23, 42, 0.1);
 }
