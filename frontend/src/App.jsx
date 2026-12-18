@@ -427,9 +427,9 @@ export default function App() {
   }
 
   return (
-    <div className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-slate-50 text-slate-800' : 'bg-[#090a0d] text-[#e1e4e8]'}`}>
-      {/* 1. Top Navbar (VS Code / CodeLens Style) */}
-      <header className={`h-10 border-b px-3 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-slate-200' : 'bg-[#0c0d10] border-[#1f232b]'}`}>
+    <div className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-[#fafaf8] text-stone-800' : 'bg-[#0b0d11] text-zinc-200'}`}>
+      {/* 1. Top Navbar (Human-Crafted Precision Studio Bar) */}
+      <header className={`h-11 border-b px-3.5 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
         {/* Left: Brand & Breadcrumb */}
         <div className="flex items-center gap-3">
           <div
@@ -437,55 +437,58 @@ export default function App() {
               if (typeof window !== 'undefined') window.location.hash = ''
               setCurrentView('landing')
             }}
-            className="flex items-center gap-2 font-bold text-sm text-white cursor-pointer hover:opacity-85 transition group"
-            title="Return to Home & Video Tutorial"
+            className="flex items-center gap-2 font-bold text-sm cursor-pointer hover:opacity-85 transition group"
+            title="Return to Home"
           >
             <img src="/icons/mark-v2.svg" alt="CodeLens logo" className="w-5 h-5 rounded shadow-xs group-hover:scale-105 transition-transform" />
-            <span className={`font-semibold tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>CodeLens</span>
+            <span className={`font-semibold tracking-tight ${isLight ? 'text-stone-900' : 'text-zinc-100'}`}>CodeLens</span>
           </div>
 
-          <div className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-zinc-500 pl-2 border-l border-zinc-700/60">
+          <div className={`hidden sm:flex items-center gap-1.5 text-xs font-mono pl-3 border-l ${isLight ? 'text-stone-400 border-stone-200' : 'text-zinc-500 border-white/[0.08]'}`}>
             <span>Workspace</span>
             <span>/</span>
-            <span className={`font-medium ${isLight ? 'text-slate-800' : 'text-zinc-200'}`}>{currentFileName}</span>
+            <span className={`font-medium ${isLight ? 'text-stone-800' : 'text-zinc-200'}`}>{currentFileName}</span>
           </div>
         </div>
 
         {/* Center: Command Palette Search Bar */}
         <div
           onClick={() => setShowCommandPalette(true)}
-          className={`hidden md:flex items-center justify-between px-3 py-1 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${
-            isLight ? 'bg-slate-100 hover:bg-slate-200 border-slate-300 text-slate-600' : 'bg-[#14161c] hover:bg-[#1a1d24] border-zinc-700/70 text-zinc-400'
+          className={`hidden md:flex items-center justify-between px-3 py-1.5 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${
+            isLight ? 'bg-[#f6f6f2] hover:bg-[#efefe9] border-stone-200 text-stone-500' : 'bg-[#0b0d11] hover:bg-[#161a22] border-white/[0.08] text-zinc-400'
           }`}
         >
           <div className="flex items-center gap-2">
-            <span>🔍</span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-70">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
             <span className="truncate text-[11px]">Search or run a command</span>
           </div>
-          <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-slate-300 text-slate-700' : 'bg-zinc-800 border-zinc-700 text-zinc-300'}`}>
+          <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-stone-300 text-stone-700' : 'bg-[#161a22] border-white/[0.1] text-zinc-300'}`}>
             {isMac ? '⌘ P' : 'Ctrl+P'}
           </kbd>
         </div>
 
         {/* Right: Actions & Theme Toggle */}
-        <div className="flex items-center gap-2.5 text-xs">
-          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono border ${
-            isLight ? 'bg-slate-100 border-slate-200 text-slate-700' : 'bg-zinc-900 border-zinc-800 text-zinc-400'
+        <div className="flex items-center gap-2 text-xs">
+          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono border ${
+            isLight ? 'bg-[#f6f6f2] border-stone-200 text-stone-600' : 'bg-[#0b0d11] border-white/[0.08] text-zinc-400'
           }`}>
-            <span>☁</span>
-            <span>Connected</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>Ready</span>
           </span>
 
           <button
             onClick={() => setShowShortcutsModal(true)}
-            className="text-zinc-400 hover:text-white transition px-1.5 py-1 text-xs cursor-pointer hidden sm:inline"
+            className={`transition px-2 py-1 rounded text-xs cursor-pointer hidden sm:inline ${isLight ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'}`}
           >
             Shortcuts
           </button>
 
           <button
             onClick={() => setShowAboutModal(true)}
-            className="text-zinc-400 hover:text-white transition px-1.5 py-1 text-xs cursor-pointer hidden sm:inline"
+            className={`transition px-2 py-1 rounded text-xs cursor-pointer hidden sm:inline ${isLight ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'}`}
           >
             About
           </button>
@@ -493,12 +496,28 @@ export default function App() {
           {/* 1-Click Theme Toggle Button */}
           <button
             onClick={() => setIsLight(!isLight)}
-            className={`p-1.5 px-2 rounded border transition cursor-pointer text-xs flex items-center justify-center ${
-              isLight ? 'border-slate-300 bg-white hover:bg-slate-100 text-slate-800' : 'border-zinc-700 bg-zinc-800 hover:bg-zinc-700 text-zinc-200'
+            className={`p-1.5 rounded-md border transition cursor-pointer flex items-center justify-center ${
+              isLight ? 'border-stone-200 bg-[#f6f6f2] hover:bg-stone-200/70 text-stone-700' : 'border-white/[0.1] bg-[#161a22] hover:bg-white/[0.08] text-zinc-300'
             }`}
             title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
           >
-            <span className="text-xs leading-none">{isLight ? '🌙' : '☀️'}</span>
+            {isLight ? (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+            )}
           </button>
         </div>
       </header>
@@ -667,13 +686,13 @@ export default function App() {
         {/* C. Center Editor & Bottom Panel */}
         <div className="flex-1 flex flex-col overflow-hidden min-w-0 bg-[#08090c]">
           {/* Editor Header Tab Bar */}
-          <div className={`h-8 border-b flex items-center justify-between px-2 shrink-0 text-xs ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#0c0d12] border-[#1f232b]'}`}>
+          <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
             {/* Active Tab */}
             <div className="flex items-center">
-              <div className={`flex items-center gap-2 px-3 py-1 border-t-2 border-blue-500 font-mono text-xs cursor-pointer ${
-                isLight ? 'bg-white text-slate-900 font-bold' : 'bg-[#08090c] text-white'
+              <div className={`flex items-center gap-2 px-3 py-1.5 border-t-2 border-blue-500 font-mono text-xs cursor-pointer ${
+                isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
               }`}>
-                <span className="text-[10px] uppercase font-bold text-blue-400">{activeFile.ext}</span>
+                <span className="text-[10px] uppercase font-bold text-blue-500">{activeFile.ext}</span>
                 <span>{activeFile.name}</span>
                 <span
                   onClick={(e) => handleCloseFile(activeFile.id, e)}
@@ -685,26 +704,36 @@ export default function App() {
             </div>
 
             {/* Right Tools: Flowchart, Share, Capture, Focus */}
-            <div className="flex items-center gap-2.5 text-xs text-zinc-400 font-sans">
+            <div className={`flex items-center gap-2 text-xs font-sans ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
               <button
                 onClick={() => setShowFlowchartPanel((prev) => !prev)}
-                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-0.5 rounded font-medium ${
+                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium border ${
                   showFlowchartPanel
-                    ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                    : 'text-zinc-400 hover:text-white border border-transparent'
+                    ? isLight
+                      ? 'bg-blue-50 text-blue-700 border-blue-200'
+                      : 'bg-blue-500/10 text-blue-400 border-blue-500/25'
+                    : 'border-transparent hover:border-white/[0.08]'
                 }`}
-                title="Toggle Live Code Flowchart on Left Hand Side"
+                title="Toggle Live Code Flowchart"
               >
-                <span>❖</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <rect x="3" y="3" width="7" height="5" rx="1.5" />
+                  <rect x="14" y="16" width="7" height="5" rx="1.5" />
+                  <path d="M6.5 8v4a2 2 0 0 0 2 2h7a2 2 0 0 1 2 2" />
+                </svg>
                 <span>Flowchart {showFlowchartPanel ? 'ON' : 'OFF'}</span>
               </button>
 
               <button
                 onClick={handleAnalyze}
-                className="hover:text-white transition cursor-pointer text-xs flex items-center gap-1"
+                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2 py-1 rounded-md ${isLight ? 'hover:bg-stone-200/70 hover:text-stone-900' : 'hover:bg-white/[0.05] hover:text-white'}`}
                 title="Run AST Complexity Analysis"
               >
-                <span>📊</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
                 <span className="hidden sm:inline">Analyze</span>
               </button>
 
@@ -767,18 +796,20 @@ export default function App() {
           </div>
 
           {/* Runner & Input Control Bar (Right below Code Editor) */}
-          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#0c0d12] border-[#1f232b]'}`}>
+          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
             <div className="flex items-center gap-3">
-              {/* Solid Blue Run Button */}
+              {/* Tactile Cobalt Run Button */}
               <button
                 onClick={handleRun}
                 disabled={running}
-                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold px-4 py-1 rounded text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition disabled:opacity-50"
+                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15"
               >
                 {running ? (
                   <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  <span>▶</span>
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
                 )}
                 <span>Run</span>
               </button>

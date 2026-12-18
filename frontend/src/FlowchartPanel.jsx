@@ -241,46 +241,65 @@ export default function FlowchartPanel({ code, language, isLight }) {
 
   const totalHeight = Math.max(500, (layoutNodes[layoutNodes.length - 1]?.cy || 400) + 70)
 
-  // Styling palette
-  const strokeColor = isLight ? '#0f172a' : '#38bdf8'
-  const fillColor = isLight ? '#ffffff' : '#090d14'
-  const textColor = isLight ? '#0f172a' : '#f8fafc'
+  // Styling palette (matches human-crafted drafting board)
+  const strokeColor = isLight ? '#1e293b' : '#38bdf8'
+  const fillColor = isLight ? '#ffffff' : '#111622'
+  const textColor = isLight ? '#0f172a' : '#f1f5f9'
 
   return (
-    <div className={`h-full flex flex-col select-none overflow-hidden ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#000000] border-zinc-800'}`}>
+    <div
+      className={`h-full flex flex-col select-none overflow-hidden ${isLight ? 'bg-[#fafaf8] border-stone-200' : 'bg-[#0b0d11] border-white/[0.08]'}`}
+      style={{
+        backgroundImage: isLight
+          ? 'radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px)'
+          : 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)',
+        backgroundSize: '18px 18px',
+      }}
+    >
       {/* Top Header */}
-      <div className={`h-8 border-b px-3 flex items-center justify-between text-xs shrink-0 ${isLight ? 'bg-slate-100 border-slate-200' : 'bg-[#050505] border-zinc-800'}`}>
-        <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-blue-400">
-          <span>❖</span>
-          <span>Flowchart</span>
-          <span className="text-[10px] px-1 py-0.2 rounded bg-blue-500/10 border border-blue-500/20 text-blue-300">
-            Real-Time
+      <div className={`h-9 border-b px-3 flex items-center justify-between text-xs shrink-0 backdrop-blur-sm ${isLight ? 'bg-[#f4f4f0]/90 border-stone-200' : 'bg-[#11141a]/90 border-white/[0.08]'}`}>
+        <div className="flex items-center gap-2 font-mono text-[11px] font-semibold">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-blue-500">
+            <rect x="3" y="3" width="7" height="5" rx="1.5" />
+            <rect x="14" y="16" width="7" height="5" rx="1.5" />
+            <path d="M6.5 8v4a2 2 0 0 0 2 2h7a2 2 0 0 1 2 2" />
+          </svg>
+          <span className={isLight ? 'text-stone-800' : 'text-zinc-200'}>Flowchart</span>
+          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium border ${
+            isLight
+              ? 'bg-blue-50 border-blue-200 text-blue-700'
+              : 'bg-blue-500/10 border-blue-500/25 text-blue-400'
+          }`}>
+            Live
           </span>
         </div>
 
         {/* Zoom Controls */}
-        <div className="flex items-center gap-1 text-xs text-zinc-400">
+        <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
           <button
             onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}
-            className="w-5 h-5 rounded hover:bg-zinc-800 flex items-center justify-center cursor-pointer font-bold"
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
             title="Zoom Out"
           >
-            -
+            −
           </button>
-          <span className="text-[10px] font-mono w-7 text-center">{Math.round(zoom * 100)}%</span>
+          <span className="text-[10px] font-mono w-8 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
           <button
             onClick={() => setZoom((z) => Math.min(1.6, z + 0.1))}
-            className="w-5 h-5 rounded hover:bg-zinc-800 flex items-center justify-center cursor-pointer font-bold"
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
             title="Zoom In"
           >
             +
           </button>
           <button
             onClick={() => setZoom(1)}
-            className="text-[10px] px-1 rounded hover:bg-zinc-800 cursor-pointer ml-1"
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ml-0.5 transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
             title="Reset Zoom"
           >
-            ↺
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
           </button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import './codelens-about.css'
+import './codelens-crafted.css'
 
 export default function LandingPage({ onLaunchStudio }) {
   const [theme, setTheme] = useState(() => {
