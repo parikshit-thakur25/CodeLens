@@ -208,7 +208,7 @@ export default function LandingPage({ onLaunchStudio }) {
     test: { id: 'test', cx: 245, cy: 248, w: 164, h: 86, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
     update: { id: 'update', cx: 245, cy: 342, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
     out: { id: 'out', cx: 245, cy: 460, w: 148, h: 38, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
-    end: { id: 'end', cx: 245, cy: 524, w: 96, h: 32, type: 'term', label: 'End' },
+    end: { id: 'end', cx: 245, cy: 524, w: 96, h: 32, type: 'term', label: 'Stop' },
   }
 
   const COMPLEXITY_EXAMPLES = [

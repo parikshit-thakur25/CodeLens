@@ -14,7 +14,7 @@ function parseCodeToFlowchart(code, language) {
     return [
       { id: 'start', type: 'term', label: 'Start' },
       { id: 'empty', type: 'proc', label: '// Type code in editor' },
-      { id: 'end', type: 'term', label: 'End' },
+      { id: 'end', type: 'term', label: 'Stop' },
     ]
   }
 
@@ -176,14 +176,14 @@ function parseCodeToFlowchart(code, language) {
 
   // Ensure End terminal node
   if (blocks[blocks.length - 1].type !== 'term') {
-    blocks.push({ id: 'end', type: 'term', label: 'End' })
+    blocks.push({ id: 'end', type: 'term', label: 'Stop' })
   }
 
   // Cap nodes to 18 to keep canvas clean and responsive
   if (blocks.length > 18) {
     const firstFew = blocks.slice(0, 16)
     firstFew.push({ id: 'more', type: 'proc', label: '... and more steps' })
-    firstFew.push({ id: 'end', type: 'term', label: 'End' })
+    firstFew.push({ id: 'end', type: 'term', label: 'Stop' })
     return firstFew
   }
 
