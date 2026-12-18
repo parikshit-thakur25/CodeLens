@@ -109,62 +109,66 @@ export default function LandingPage({ onLaunchStudio }) {
   const LANGS = {
     py: {
       id: 'py',
-      file: 'grade_check.py',
+      file: 'peak_finder.py',
       name: 'Python',
       lines: [
-        { num: 1, code: 'score = 84', node: 'init' },
-        { num: 2, code: 'if score >= 50:', node: 'test' },
-        { num: 3, code: '    result = "Pass"', node: 'yes_branch' },
-        { num: 4, code: 'else:', node: null },
-        { num: 5, code: '    result = "Retry"', node: 'no_branch' },
-        { num: 6, code: 'print(result)', node: 'out' },
+        { num: 1, code: 'best = 0', node: 'init' },
+        { num: 2, code: 'for x in [42, 87, 65]:', node: 'loop' },
+        { num: 3, code: '    if x > best:', node: 'test' },
+        { num: 4, code: '        best = x', node: 'update' },
+        { num: 5, code: 'print(best)', node: 'out' },
       ],
     },
     c: {
       id: 'c',
-      file: 'grade_check.c',
+      file: 'peak_finder.c',
       name: 'C',
       lines: [
         { num: 1, code: '#include <stdio.h>', node: null },
         { num: 2, code: 'int main(void) {', node: null },
-        { num: 3, code: '    int score = 84;', node: 'init' },
-        { num: 4, code: '    const char *result;', node: null },
-        { num: 5, code: '    if (score >= 50)', node: 'test' },
-        { num: 6, code: '        result = "Pass";', node: 'yes_branch' },
-        { num: 7, code: '    else', node: null },
-        { num: 8, code: '        result = "Retry";', node: 'no_branch' },
-        { num: 9, code: '    printf("%s\\n", result);', node: 'out' },
-        { num: 10, code: '    return 0;', node: null },
-        { num: 11, code: '}', node: null },
+        { num: 3, code: '    int arr[] = {42, 87, 65};', node: null },
+        { num: 4, code: '    int best = 0;', node: 'init' },
+        { num: 5, code: '    for (int i = 0; i < 3; i++) {', node: 'loop' },
+        { num: 6, code: '        if (arr[i] > best)', node: 'test' },
+        { num: 7, code: '            best = arr[i];', node: 'update' },
+        { num: 8, code: '    printf("%d\\n", best);', node: 'out' },
+        { num: 9, code: '    return 0;', node: null },
+        { num: 10, code: '}', node: null },
       ],
     },
     cpp: {
       id: 'cpp',
-      file: 'grade_check.cpp',
+      file: 'peak_finder.cpp',
       name: 'C++',
       lines: [
         { num: 1, code: '#include <iostream>', node: null },
         { num: 2, code: 'int main() {', node: null },
-        { num: 3, code: '    int score = 84;', node: 'init' },
-        { num: 4, code: '    const char *result;', node: null },
-        { num: 5, code: '    if (score >= 50)', node: 'test' },
-        { num: 6, code: '        result = "Pass";', node: 'yes_branch' },
-        { num: 7, code: '    else', node: null },
-        { num: 8, code: '        result = "Retry";', node: 'no_branch' },
-        { num: 9, code: "    std::cout << result << '\\n';", node: 'out' },
-        { num: 10, code: '    return 0;', node: null },
-        { num: 11, code: '}', node: null },
+        { num: 3, code: '    int arr[] = {42, 87, 65};', node: null },
+        { num: 4, code: '    int best = 0;', node: 'init' },
+        { num: 5, code: '    for (int x : arr) {', node: 'loop' },
+        { num: 6, code: '        if (x > best)', node: 'test' },
+        { num: 7, code: '            best = x;', node: 'update' },
+        { num: 8, code: "    std::cout << best << '\\n';", node: 'out' },
+        { num: 9, code: '    return 0;', node: null },
+        { num: 10, code: '}', node: null },
       ],
     },
   }
 
   const STEPS = [
-    { id: 'start', say: 'Start. Program initialized.' },
-    { id: 'init', say: 'score = 84' },
-    { id: 'test', say: '84 >= 50 is true -> take Yes branch' },
-    { id: 'yes_branch', say: 'result = "Pass"' },
-    { id: 'out', say: 'prints "Pass" to stdout' },
-    { id: 'end', say: 'Exited with code 0' },
+    { id: 'start', best: 0, say: 'Start. Program initialized.' },
+    { id: 'init', best: 0, say: 'best = 0' },
+    { id: 'loop', x: 42, best: 0, say: 'loop: x = 42' },
+    { id: 'test', x: 42, best: 0, say: '42 > 0 is true -> update best' },
+    { id: 'update', x: 42, best: 42, say: 'best = 42' },
+    { id: 'loop', x: 87, best: 42, say: 'loop: x = 87' },
+    { id: 'test', x: 87, best: 42, say: '87 > 42 is true -> update best' },
+    { id: 'update', x: 87, best: 87, say: 'best = 87' },
+    { id: 'loop', x: 65, best: 87, say: 'loop: x = 65' },
+    { id: 'test', x: 65, best: 87, say: '65 > 87 is false -> skip' },
+    { id: 'loop', best: 87, done: true, say: 'loop finished -> exit loop' },
+    { id: 'out', best: 87, say: 'prints 87 to stdout' },
+    { id: 'end', best: 87, say: 'Exited with code 0' },
   ]
 
   const currentStep = STEPS[stepIdx] || STEPS[0]
@@ -198,13 +202,13 @@ export default function LandingPage({ onLaunchStudio }) {
   }, [theme])
 
   const NODES = {
-    start: { id: 'start', cx: 245, cy: 28, w: 96, h: 34, type: 'term', label: 'Start' },
-    init: { id: 'init', cx: 245, cy: 96, w: 148, h: 40, type: 'proc', label: selectedLang === 'py' ? 'score = 84' : 'int score = 84;' },
-    test: { id: 'test', cx: 245, cy: 196, w: 176, h: 96, type: 'dec', label: selectedLang === 'py' ? 'if score >= 50:' : 'if (score >= 50)' },
-    yes_branch: { id: 'yes_branch', cx: 130, cy: 320, w: 146, h: 42, type: 'proc', label: selectedLang === 'py' ? 'result = "Pass"' : 'result = "Pass";' },
-    no_branch: { id: 'no_branch', cx: 360, cy: 320, w: 146, h: 42, type: 'proc', label: selectedLang === 'py' ? 'result = "Retry"' : 'result = "Retry";' },
-    out: { id: 'out', cx: 245, cy: 428, w: 156, h: 40, type: 'io', label: selectedLang === 'py' ? 'print(result)' : 'printf("%s", result);' },
-    end: { id: 'end', cx: 245, cy: 506, w: 96, h: 34, type: 'term', label: 'End' },
+    start: { id: 'start', cx: 245, cy: 26, w: 96, h: 34, type: 'term', label: 'Start' },
+    init: { id: 'init', cx: 245, cy: 90, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'best = 0' : 'int best = 0;' },
+    loop: { id: 'loop', cx: 245, cy: 166, w: 196, h: 46, type: 'loop', label: selectedLang === 'py' ? 'for x in [42, 87, 65]:' : selectedLang === 'c' ? 'for (int i=0; i<3; i++)' : 'for (int x : arr)' },
+    test: { id: 'test', cx: 245, cy: 274, w: 164, h: 96, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
+    update: { id: 'update', cx: 245, cy: 380, w: 148, h: 40, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
+    out: { id: 'out', cx: 245, cy: 454, w: 148, h: 40, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
+    end: { id: 'end', cx: 245, cy: 520, w: 96, h: 34, type: 'term', label: 'End' },
   }
 
   const COMPLEXITY_EXAMPLES = [
@@ -580,7 +584,7 @@ public static int fib(int n) {
                   </div>
                   <div className="cl-mono text-sm">
                     {stepIdx >= STEPS.length - 2 ? (
-                      <span className="text-emerald-500 font-semibold">Pass</span>
+                      <span className="text-emerald-500 font-semibold">87</span>
                     ) : (
                       <span className={isDark ? 'text-zinc-600' : 'text-stone-400'}>awaiting execution...</span>
                     )}
@@ -595,23 +599,24 @@ public static int fib(int n) {
               <div className={`md:col-span-7 p-3 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
                 <svg className="w-full max-w-[380px] max-h-[385px] h-auto" viewBox="0 0 490 548" role="group" aria-label="Interactive Flowchart">
                   <defs>
-                    <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                    <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                       <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#475569' : '#94a3b8'} />
                     </marker>
-                    <marker id="cl-arr-hot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+                    <marker id="cl-arr-hot" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                       <path d="M0 0 L8 4 L0 8 Z" fill="#3b82f6" />
                     </marker>
                   </defs>
 
                   <g>
                     {[
-                      { d: 'M245 45 L245 76', key: 'start>init' },
-                      { d: 'M245 116 L245 148', key: 'init>test' },
-                      { d: 'M157 196 L130 196 L130 299', key: 'test>yes_branch' },
-                      { d: 'M333 196 L360 196 L360 299', key: 'test>no_branch' },
-                      { d: 'M130 341 L130 428 L173 428', key: 'yes_branch>out' },
-                      { d: 'M360 341 L360 428 L317 428', key: 'no_branch>out' },
-                      { d: 'M245 448 L245 489', key: 'out>end' },
+                      { d: 'M245 43 L245 70', key: 'start>init' },
+                      { d: 'M245 110 L245 143', key: 'init>loop' },
+                      { d: 'M245 189 L245 226', key: 'loop>test' },
+                      { d: 'M245 322 L245 360', key: 'test>update' },
+                      { d: 'M163 274 L84 274 L84 166 L147 166', key: 'test>loop' },
+                      { d: 'M171 380 L48 380 L48 166 L147 166', key: 'update>loop' },
+                      { d: 'M343 166 L418 166 L418 454 L313 454', key: 'loop>out' },
+                      { d: 'M245 474 L245 503', key: 'out>end' },
                     ].map((edge) => {
                       const active = takenEdges.has(edge.key)
                       return (
@@ -626,8 +631,10 @@ public static int fib(int n) {
                         />
                       )
                     })}
-                    <text x="115" y="188" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">yes</text>
-                    <text x="366" y="188" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">no</text>
+                    <text x="255" y="210" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">next x</text>
+                    <text x="255" y="344" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">yes</text>
+                    <text x="120" y="266" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono" textAnchor="middle">no</text>
+                    <text x="426" y="300" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">done</text>
                   </g>
 
                   <g>
