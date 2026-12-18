@@ -763,8 +763,8 @@ export default function App() {
 
           {/* Main Middle Row: Monaco Editor on Left + Flowchart on Right */}
           <div className="flex-1 flex overflow-hidden min-h-0">
-            {/* Monaco Editor Viewport - 100% Pure Black (#000000) or Pure White (#ffffff) */}
-            <div className={`flex-1 min-h-0 h-full ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
+            {/* Monaco Editor Viewport - Left */}
+            <div className={`flex-1 min-w-0 min-h-0 h-full ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
               <Editor
                 height="100%"
                 language={currentLangConfig.monaco}
@@ -789,7 +789,7 @@ export default function App() {
 
             {/* Live Flowchart on the Right Side */}
             {showFlowchartPanel && (
-              <div className={`w-[320px] sm:w-[360px] md:w-[420px] shrink-0 h-full border-l ${isLight ? 'border-slate-200' : 'border-[#1f232b]'}`}>
+              <div className={`w-[42%] min-w-[260px] max-w-[460px] shrink-0 h-full border-l ${isLight ? 'border-stone-200' : 'border-white/[0.08]'}`}>
                 <FlowchartPanel code={code} language={language} isLight={isLight} />
               </div>
             )}

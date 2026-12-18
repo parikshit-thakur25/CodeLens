@@ -109,46 +109,46 @@ export default function LandingPage({ onLaunchStudio }) {
   const LANGS = {
     py: {
       id: 'py',
-      file: 'sum_evens.py',
+      file: 'peak_finder.py',
       name: 'Python',
       lines: [
-        { num: 1, code: 'total = 0', node: 'init' },
-        { num: 2, code: 'for n in range(1, 7):', node: 'loop' },
-        { num: 3, code: '    if n % 2 == 0:', node: 'test' },
-        { num: 4, code: '        total += n', node: 'add' },
-        { num: 5, code: 'print(total)', node: 'out' },
+        { num: 1, code: 'best = 0', node: 'init' },
+        { num: 2, code: 'for x in [42, 87, 65]:', node: 'loop' },
+        { num: 3, code: '    if x > best:', node: 'test' },
+        { num: 4, code: '        best = x', node: 'update' },
+        { num: 5, code: 'print(best)', node: 'out' },
       ],
     },
     c: {
       id: 'c',
-      file: 'sum_evens.c',
+      file: 'peak_finder.c',
       name: 'C',
       lines: [
         { num: 1, code: '#include <stdio.h>', node: null },
-        { num: 2, code: '', node: null },
-        { num: 3, code: 'int main(void) {', node: null },
-        { num: 4, code: '    int total = 0;', node: 'init' },
-        { num: 5, code: '    for (int n = 1; n < 7; n++) {', node: 'loop' },
-        { num: 6, code: '        if (n % 2 == 0)', node: 'test' },
-        { num: 7, code: '            total += n;', node: 'add' },
-        { num: 8, code: '    printf("%d\\n", total);', node: 'out' },
+        { num: 2, code: 'int main(void) {', node: null },
+        { num: 3, code: '    int arr[] = {42, 87, 65};', node: null },
+        { num: 4, code: '    int best = 0;', node: 'init' },
+        { num: 5, code: '    for (int i = 0; i < 3; i++) {', node: 'loop' },
+        { num: 6, code: '        if (arr[i] > best)', node: 'test' },
+        { num: 7, code: '            best = arr[i];', node: 'update' },
+        { num: 8, code: '    printf("%d\\n", best);', node: 'out' },
         { num: 9, code: '    return 0;', node: null },
         { num: 10, code: '}', node: null },
       ],
     },
     cpp: {
       id: 'cpp',
-      file: 'sum_evens.cpp',
+      file: 'peak_finder.cpp',
       name: 'C++',
       lines: [
         { num: 1, code: '#include <iostream>', node: null },
-        { num: 2, code: '', node: null },
-        { num: 3, code: 'int main() {', node: null },
-        { num: 4, code: '    int total = 0;', node: 'init' },
-        { num: 5, code: '    for (int n = 1; n < 7; n++) {', node: 'loop' },
-        { num: 6, code: '        if (n % 2 == 0)', node: 'test' },
-        { num: 7, code: '            total += n;', node: 'add' },
-        { num: 8, code: "    std::cout << total << '\\n';", node: 'out' },
+        { num: 2, code: 'int main() {', node: null },
+        { num: 3, code: '    int arr[] = {42, 87, 65};', node: null },
+        { num: 4, code: '    int best = 0;', node: 'init' },
+        { num: 5, code: '    for (int x : arr) {', node: 'loop' },
+        { num: 6, code: '        if (x > best)', node: 'test' },
+        { num: 7, code: '            best = x;', node: 'update' },
+        { num: 8, code: "    std::cout << best << '\\n';", node: 'out' },
         { num: 9, code: '    return 0;', node: null },
         { num: 10, code: '}', node: null },
       ],
@@ -156,26 +156,19 @@ export default function LandingPage({ onLaunchStudio }) {
   }
 
   const STEPS = [
-    { id: 'start', total: 0, say: 'Start. The program begins.' },
-    { id: 'init', total: 0, say: 'total is initialized to 0' },
-    { id: 'loop', n: 1, total: 0, say: 'loop: n = 1 (next iteration)' },
-    { id: 'test', n: 1, total: 0, say: '1 % 2 == 0 is false -> skip' },
-    { id: 'loop', n: 2, total: 0, say: 'loop: n = 2 (next iteration)' },
-    { id: 'test', n: 2, total: 0, say: '2 % 2 == 0 is true -> branch yes' },
-    { id: 'add', n: 2, total: 2, say: 'total += 2 -> total is 2' },
-    { id: 'loop', n: 3, total: 2, say: 'loop: n = 3 (next iteration)' },
-    { id: 'test', n: 3, total: 2, say: '3 % 2 == 0 is false -> skip' },
-    { id: 'loop', n: 4, total: 2, say: 'loop: n = 4 (next iteration)' },
-    { id: 'test', n: 4, total: 2, say: '4 % 2 == 0 is true -> branch yes' },
-    { id: 'add', n: 4, total: 6, say: 'total += 4 -> total is 6' },
-    { id: 'loop', n: 5, total: 6, say: 'loop: n = 5 (next iteration)' },
-    { id: 'test', n: 5, total: 6, say: '5 % 2 == 0 is false -> skip' },
-    { id: 'loop', n: 6, total: 6, say: 'loop: n = 6 (next iteration)' },
-    { id: 'test', n: 6, total: 6, say: '6 % 2 == 0 is true -> branch yes' },
-    { id: 'add', n: 6, total: 12, say: 'total += 6 -> total is 12' },
-    { id: 'loop', total: 12, done: true, say: 'loop finished -> exit loop' },
-    { id: 'out', total: 12, say: 'prints 12 to stdout' },
-    { id: 'end', total: 12, say: 'Program exited with code 0' },
+    { id: 'start', best: 0, say: 'Start. Program initialized.' },
+    { id: 'init', best: 0, say: 'best = 0' },
+    { id: 'loop', x: 42, best: 0, say: 'loop: x = 42' },
+    { id: 'test', x: 42, best: 0, say: '42 > 0 is true -> update best' },
+    { id: 'update', x: 42, best: 42, say: 'best = 42' },
+    { id: 'loop', x: 87, best: 42, say: 'loop: x = 87' },
+    { id: 'test', x: 87, best: 42, say: '87 > 42 is true -> update best' },
+    { id: 'update', x: 87, best: 87, say: 'best = 87' },
+    { id: 'loop', x: 65, best: 87, say: 'loop: x = 65' },
+    { id: 'test', x: 65, best: 87, say: '65 > 87 is false -> skip' },
+    { id: 'loop', best: 87, done: true, say: 'loop finished -> exit loop' },
+    { id: 'out', best: 87, say: 'prints 87 to stdout' },
+    { id: 'end', best: 87, say: 'Exited with code 0' },
   ]
 
   const currentStep = STEPS[stepIdx] || STEPS[0]
@@ -210,11 +203,11 @@ export default function LandingPage({ onLaunchStudio }) {
 
   const NODES = {
     start: { id: 'start', cx: 245, cy: 26, w: 96, h: 34, type: 'term', label: 'Start' },
-    init: { id: 'init', cx: 245, cy: 90, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'total = 0' : 'total = 0;' },
-    loop: { id: 'loop', cx: 245, cy: 166, w: 180, h: 46, type: 'loop', label: selectedLang === 'py' ? 'for n in range(1, 7):' : 'for (int n = 1; n < 7; n++)' },
-    test: { id: 'test', cx: 245, cy: 274, w: 160, h: 96, type: 'dec', label: selectedLang === 'py' ? 'if n % 2 == 0:' : 'if (n % 2 == 0)' },
-    add: { id: 'add', cx: 245, cy: 380, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'total += n' : 'total += n;' },
-    out: { id: 'out', cx: 245, cy: 454, w: 140, h: 40, type: 'io', label: selectedLang === 'py' ? 'print(total)' : 'printf("%d\\n", total);' },
+    init: { id: 'init', cx: 245, cy: 90, w: 140, h: 40, type: 'proc', label: selectedLang === 'py' ? 'best = 0' : 'int best = 0;' },
+    loop: { id: 'loop', cx: 245, cy: 166, w: 196, h: 46, type: 'loop', label: selectedLang === 'py' ? 'for x in [42, 87, 65]:' : selectedLang === 'c' ? 'for (int i=0; i<3; i++)' : 'for (int x : arr)' },
+    test: { id: 'test', cx: 245, cy: 274, w: 164, h: 96, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
+    update: { id: 'update', cx: 245, cy: 380, w: 148, h: 40, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
+    out: { id: 'out', cx: 245, cy: 454, w: 148, h: 40, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
     end: { id: 'end', cx: 245, cy: 520, w: 96, h: 34, type: 'term', label: 'End' },
   }
 
@@ -543,9 +536,9 @@ public static int fib(int n) {
             </div>
 
             {/* 2-Column Interactive Split: Code & Output (Left) + Flowchart Maker (Right) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12">
+            <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left: Code + Console Output */}
-              <div className={`lg:col-span-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r ${isDark ? 'border-white/[0.08] bg-[#0e1117]' : 'border-stone-200 bg-white'}`}>
+              <div className={`md:col-span-5 flex flex-col justify-between border-b md:border-b-0 md:border-r ${isDark ? 'border-white/[0.08] bg-[#0e1117]' : 'border-stone-200 bg-white'}`}>
                 <div className="p-4 space-y-1 cl-mono text-[13px] leading-6 overflow-x-auto">
                   {LANGS[selectedLang].lines.map((ln) => {
                     const isLineActive = ln.node === currentStep.id
@@ -586,12 +579,12 @@ public static int fib(int n) {
                   <div className="flex items-center justify-between text-[11px] cl-mono">
                     <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
                     <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
-                      step <b>{String(stepIdx).padStart(2, '0')}</b>/19
+                      step <b>{String(stepIdx).padStart(2, '0')}</b>/{STEPS.length - 1}
                     </span>
                   </div>
                   <div className="cl-mono text-sm">
-                    {stepIdx >= 18 ? (
-                      <span className="text-emerald-500 font-semibold">12</span>
+                    {stepIdx >= STEPS.length - 2 ? (
+                      <span className="text-emerald-500 font-semibold">87</span>
                     ) : (
                       <span className={isDark ? 'text-zinc-600' : 'text-stone-400'}>awaiting execution...</span>
                     )}
@@ -603,7 +596,7 @@ public static int fib(int n) {
               </div>
 
               {/* Right: Drafting-Board SVG Flowchart Canvas */}
-              <div className={`lg:col-span-7 p-4 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
+              <div className={`md:col-span-7 p-4 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
                 <svg className="w-full max-w-[460px] h-auto" viewBox="0 0 490 548" role="group" aria-label="Interactive Flowchart">
                   <defs>
                     <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
@@ -619,10 +612,10 @@ public static int fib(int n) {
                       { d: 'M245 43 L245 70', key: 'start>init' },
                       { d: 'M245 110 L245 143', key: 'init>loop' },
                       { d: 'M245 189 L245 226', key: 'loop>test' },
-                      { d: 'M245 322 L245 360', key: 'test>add' },
-                      { d: 'M165 274 L78 274 L78 166 L155 166', key: 'test>loop' },
-                      { d: 'M175 380 L44 380 L44 148 L220 148', key: 'add>loop' },
-                      { d: 'M335 166 L424 166 L424 454 L315 454', key: 'loop>out' },
+                      { d: 'M245 322 L245 360', key: 'test>update' },
+                      { d: 'M163 274 L78 274 L78 166 L147 166', key: 'test>loop' },
+                      { d: 'M171 380 L44 380 L44 148 L220 148', key: 'update>loop' },
+                      { d: 'M343 166 L424 166 L424 454 L319 454', key: 'loop>out' },
                       { d: 'M245 474 L245 503', key: 'out>end' },
                     ].map((edge) => {
                       const active = takenEdges.has(edge.key)
@@ -638,7 +631,7 @@ public static int fib(int n) {
                         />
                       )
                     })}
-                    <text x="255" y="210" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">next n</text>
+                    <text x="255" y="210" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">next x</text>
                     <text x="255" y="344" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">yes</text>
                     <text x="120" y="266" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono" textAnchor="middle">no</text>
                     <text x="432" y="300" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="11" fontFamily="JetBrains Mono">done</text>
@@ -913,21 +906,21 @@ public static int fib(int n) {
                 }}
               >
                 <div className="px-4 py-2.5 flex items-center justify-between text-xs cl-mono" style={{ borderBottom: `1px solid ${activePal.border}` }}>
-                  <span style={{ color: activePal.muted }}>grades.py</span>
+                  <span style={{ color: activePal.muted }}>two_sum.py</span>
                   <span className="px-2.5 py-0.5 rounded font-semibold text-white" style={{ backgroundColor: activePal.accent }}>
                     Run
                   </span>
                 </div>
                 <pre className="p-5 cl-mono text-xs leading-6 overflow-x-auto" style={{ backgroundColor: activePal.bg }}>
-                  <div><span style={{ color: activePal.keyword }}>def</span> average(scores):</div>
-                  <div style={{ color: activePal.muted }}>    # skip blank marks</div>
-                  <div>    marks = [s <span style={{ color: activePal.keyword }}>for</span> s <span style={{ color: activePal.keyword }}>in</span> scores <span style={{ color: activePal.keyword }}>if</span> s &gt;= 0]</div>
-                  <div>    <span style={{ color: activePal.keyword }}>return</span> sum(marks) / len(marks)</div>
-                  <div className="px-2 -mx-2 rounded" style={{ backgroundColor: activePal.activeLine }}>print("Average:", average([72, -1, 88]))</div>
+                  <div><span style={{ color: activePal.keyword }}>def</span> two_sum(nums, target):</div>
+                  <div style={{ color: activePal.muted }}>    # O(n) hash map lookup</div>
+                  <div>    seen = &#123;&#125;</div>
+                  <div>    <span style={{ color: activePal.keyword }}>for</span> i, x <span style={{ color: activePal.keyword }}>in</span> enumerate(nums):</div>
+                  <div className="px-2 -mx-2 rounded" style={{ backgroundColor: activePal.activeLine }}>        <span style={{ color: activePal.keyword }}>if</span> target - x <span style={{ color: activePal.keyword }}>in</span> seen: <span style={{ color: activePal.keyword }}>return</span> [seen[target - x], i]</div>
                 </pre>
                 <div className="px-4 py-2.5 flex items-center justify-between text-xs cl-mono" style={{ borderTop: `1px solid ${activePal.border}` }}>
                   <span style={{ color: activePal.accent }}>{activePal.name}</span>
-                  <span>Average: 80.0</span>
+                  <span>[0, 1] · O(n)</span>
                 </div>
               </div>
             </div>
