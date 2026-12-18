@@ -404,7 +404,7 @@ public static int fib(int n) {
 
       <main className="max-w-6xl mx-auto px-5">
         {/* 1. Centered Editorial Hero */}
-        <section className="pt-16 pb-12 text-center max-w-3xl mx-auto space-y-6">
+        <section className="pt-7 pb-6 text-center max-w-3xl mx-auto space-y-3.5">
           <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] cl-mono border ${
             isDark ? 'bg-[#11141a] border-white/[0.1] text-blue-400' : 'bg-white border-stone-200 text-blue-700'
           }`}>
@@ -412,16 +412,16 @@ public static int fib(int n) {
             <span>PYTHON · C · C++ · JAVA // LIVE AST FLOWCHART</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-[54px] font-bold tracking-[-0.035em] leading-[1.08]">
+          <h1 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-[-0.035em] leading-[1.08]">
             Write code. Watch its logic{' '}
             <span className="text-blue-500">unfold</span> in real time.
           </h1>
 
-          <p className={`text-base sm:text-lg leading-relaxed max-w-2xl mx-auto ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-            CodeLens is an interactive browser IDE for students and problem-solvers. Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch, and inspect Time &amp; Space complexity before you submit.
+          <p className={`text-sm sm:text-[15px] leading-relaxed max-w-2xl mx-auto ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+            Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch, and inspect Time &amp; Space complexity before you submit.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <button
               type="button"
               onClick={onLaunchStudio}
@@ -442,7 +442,7 @@ public static int fib(int n) {
         </section>
 
         {/* 2. Full-Width Interactive Workbench (Code + Live Flowchart Maker + Step Controls) */}
-        <section id="workbench" className="pb-20">
+        <section id="workbench" className="pb-14">
           <div className={`rounded-xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
             {/* Workbench Top Toolbar */}
             <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 ${isDark ? 'bg-[#161a22] border-white/[0.08]' : 'bg-[#f4f4f0] border-stone-200'}`}>
@@ -539,7 +539,7 @@ public static int fib(int n) {
             <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left: Code + Console Output */}
               <div className={`md:col-span-5 flex flex-col justify-between border-b md:border-b-0 md:border-r ${isDark ? 'border-white/[0.08] bg-[#0e1117]' : 'border-stone-200 bg-white'}`}>
-                <div className="p-4 space-y-1 cl-mono text-[13px] leading-6 overflow-x-auto">
+                <div className="p-3.5 space-y-1 cl-mono text-[12.5px] leading-5 overflow-x-auto">
                   {LANGS[selectedLang].lines.map((ln) => {
                     const isLineActive = ln.node === currentStep.id
                     const hitCount = ln.node ? counts[ln.node] || 0 : 0
@@ -575,7 +575,7 @@ public static int fib(int n) {
                 </div>
 
                 {/* Output & Step Readout */}
-                <div className={`p-4 border-t space-y-2 ${isDark ? 'border-white/[0.08] bg-[#0b0d11]' : 'border-stone-200 bg-[#fafaf8]'}`}>
+                <div className={`p-3.5 border-t space-y-1.5 ${isDark ? 'border-white/[0.08] bg-[#0b0d11]' : 'border-stone-200 bg-[#fafaf8]'}`}>
                   <div className="flex items-center justify-between text-[11px] cl-mono">
                     <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
                     <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
@@ -596,8 +596,8 @@ public static int fib(int n) {
               </div>
 
               {/* Right: Drafting-Board SVG Flowchart Canvas */}
-              <div className={`md:col-span-7 p-4 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
-                <svg className="w-full max-w-[460px] h-auto" viewBox="0 0 490 548" role="group" aria-label="Interactive Flowchart">
+              <div className={`md:col-span-7 p-3 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
+                <svg className="w-full max-w-[380px] max-h-[385px] h-auto" viewBox="0 0 490 548" role="group" aria-label="Interactive Flowchart">
                   <defs>
                     <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="7" markerHeight="7" orient="auto">
                       <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#475569' : '#94a3b8'} />
