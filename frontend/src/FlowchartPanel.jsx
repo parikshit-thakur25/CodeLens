@@ -376,6 +376,35 @@ export default function FlowchartPanel({ code, language, isLight }) {
               )
             })}
 
+            {/* Dashed Loop-Back Arrows from Loop End Circles (○) to their For-Hexagon Left Tips */}
+            {(() => {
+              const hexStack = []
+              const pairs = []
+              layoutNodes.forEach((n) => {
+                if (n.type === 'loop_hex') {
+                  hexStack.push(n)
+                } else if (n.type === 'loop_exit_circle' && hexStack.length > 0) {
+                  const hex = hexStack.pop()
+                  pairs.push({ hex, circle: n, depth: hexStack.length })
+                }
+              })
+              return pairs.map(({ hex, circle, depth }, idx) => {
+                const gutterX = Math.max(12, 34 - depth * 12)
+                const hexLeftX = hex.cx - hex.w / 2
+                return (
+                  <path
+                    key={`loopback_${idx}`}
+                    d={`M ${circle.cx - 8} ${circle.cy} L ${gutterX} ${circle.cy} L ${gutterX} ${hex.cy} L ${hexLeftX} ${hex.cy}`}
+                    fill="none"
+                    stroke="#38bdf8"
+                    strokeWidth="1.6"
+                    strokeDasharray="5 4"
+                    markerEnd="url(#fc-arrow)"
+                  />
+                )
+              })
+            })()}
+
             {/* Flowchart Nodes */}
             {layoutNodes.map((node) => {
               const { cx, cy, w, h, type, label } = node
