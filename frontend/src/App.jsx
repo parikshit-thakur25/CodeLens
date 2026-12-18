@@ -445,7 +445,7 @@ export default function App() {
           </div>
 
           <div className={`hidden sm:flex items-center gap-1.5 text-xs font-mono pl-3 border-l ${isLight ? 'text-stone-400 border-stone-200' : 'text-zinc-500 border-white/[0.08]'}`}>
-            <span>Workspace</span>
+            <span>Studio</span>
             <span>/</span>
             <span className={`font-medium ${isLight ? 'text-stone-800' : 'text-zinc-200'}`}>{currentFileName}</span>
           </div>
@@ -463,7 +463,7 @@ export default function App() {
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <span className="truncate text-[11px]">Search or run a command</span>
+            <span className="truncate text-[11px]">Jump to action, language, or theme...</span>
           </div>
           <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-stone-300 text-stone-700' : 'bg-[#161a22] border-white/[0.1] text-zinc-300'}`}>
             {isMac ? '⌘ P' : 'Ctrl+P'}
@@ -1120,7 +1120,7 @@ export default function App() {
               <button onClick={() => setShowAboutModal(false)} className="hover:text-white cursor-pointer">✕</button>
             </div>
             <p className="text-zinc-300 leading-relaxed">
-              CodeLens Studio is a high-performance multi-language compiler and Big-O algorithmic analyzer. Engineered by Parikshit Thakur.
+              CodeLens Studio is a multi-language browser IDE with a live AST Flowchart Maker, sub-second code runner (Python, C, C++, Java), and static Big-O complexity diagnostics. Built by Parikshit Thakur.
             </p>
           </div>
         </div>
@@ -1129,13 +1129,16 @@ export default function App() {
       {/* Command Palette Modal */}
       {showCommandPalette && (
         <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-xs p-4" onClick={() => setShowCommandPalette(false)}>
-          <div className="bg-[#12151c] border border-zinc-700 rounded-lg max-w-lg w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
-            <div className="p-3 border-b border-zinc-800 flex items-center gap-2">
-              <span>🔍</span>
+          <div className="bg-[#11141a] border border-white/[0.12] rounded-lg max-w-lg w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="p-3 border-b border-white/[0.08] flex items-center gap-2.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 shrink-0">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
               <input
                 type="text"
                 autoFocus
-                placeholder="Type a command (e.g. run, cpp, theme, input)..."
+                placeholder="Type an action (run, analyze, theme)..."
                 className="bg-transparent w-full text-xs outline-none text-white font-mono"
                 onKeyDown={(e) => {
                   if (e.key === 'Escape') setShowCommandPalette(false)
@@ -1143,17 +1146,17 @@ export default function App() {
               />
             </div>
             <div className="p-2 text-xs font-mono space-y-1 max-h-64 overflow-y-auto">
-              <div onClick={() => { handleRun(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
-                <span>▶ Run Program</span>
-                <span className="text-zinc-500">⌘↵</span>
+              <div onClick={() => { handleRun(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
+                <span>Run Current File</span>
+                <span className="text-zinc-500">{isMac ? '⌘ ↵' : 'Ctrl+Enter'}</span>
               </div>
-              <div onClick={() => { handleAnalyze(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
-                <span>⚡ Run Diagnostics</span>
-                <span className="text-zinc-500">⇧⌘↵</span>
+              <div onClick={() => { handleAnalyze(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
+                <span>Analyze Big-O Complexity</span>
+                <span className="text-zinc-500">{isMac ? '⇧ ⌘ ↵' : 'Ctrl+Shift+Enter'}</span>
               </div>
-              <div onClick={() => { setIsLight(!isLight); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-zinc-800 rounded cursor-pointer flex justify-between">
-                <span>☀️ Toggle Light / Dark Mode</span>
-                <span className="text-zinc-500">1-Click</span>
+              <div onClick={() => { setIsLight(!isLight); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
+                <span>Switch Light / Dark Theme</span>
+                <span className="text-zinc-500">Toggle</span>
               </div>
             </div>
           </div>

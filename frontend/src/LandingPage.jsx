@@ -406,7 +406,7 @@ public static int fib(int n) {
             onClick={onLaunchStudio}
             className="about-btn about-btn-ghost about-open cursor-pointer"
           >
-            Open the editor
+            Launch Studio
           </button>
 
           <button
@@ -438,26 +438,26 @@ public static int fib(int n) {
         <section className="about-hero" aria-labelledby="hero-title">
           <div className="lg-hero-copy">
             <h1 id="hero-title" tabIndex={-1}>
-              Your Python, C or C++ becomes a flowchart. Then it <span className="lg-run-word">runs</span>.
+              Write code. Watch its logic <span className="lg-run-word">unfold</span> in real time.
             </h1>
             <p className="about-lede">
-              CodeLens is a free code editor for students that runs in your browser. Every program gets a flowchart drawn from its code, and your algorithmic Time & Space complexity is explained in real time. Press Run and the chart shows which boxes ran, how many times, and which branch was taken.
+              CodeLens is an interactive browser IDE built for students and problem-solvers. Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch and loop count, and inspect Time &amp; Space complexity before you submit.
             </p>
             <p className="lg-spec">
-              <span>Runs on your own device ·</span> <span>nothing to install ·</span> <span>works offline</span>
+              <span>Python 3.12 · C &amp; C++ 20 · Java 21 ·</span> <span>Live AST Flowchart ·</span> <span>Instant Big-O</span>
             </p>
             <div className="about-ctas">
               <button
                 onClick={onLaunchStudio}
                 className="about-btn about-btn-primary cursor-pointer flex items-center gap-2"
               >
-                <span>Open the editor</span>
+                <span>Launch Studio</span>
                 <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true" width="16" height="16">
                   <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" />
                 </svg>
               </button>
               <a className="about-btn about-btn-ghost" href="#complexity">
-                Complexity Engine
+                Explore Complexity
               </a>
             </div>
           </div>
@@ -793,10 +793,10 @@ public static int fib(int n) {
         <section className="lg-band" id="features" aria-labelledby="feat-title">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">02 / features</span>
-              <h2 id="feat-title">Everything around the graph works without setup.</h2>
+              <span className="lg-sec-num">02 / capabilities</span>
+              <h2 id="feat-title">Built for clarity, zero setup required.</h2>
             </div>
-            <p>No installer, no account, no waiting for a server. These are the parts that make CodeLens easy to keep using.</p>
+            <p>Everything from multi-language execution to AST complexity and flowchart tracing lives in one fast workspace.</p>
           </div>
 
           <ol className="lg-tree" id="lg-tree">
@@ -804,20 +804,20 @@ public static int fib(int n) {
             <li className="lg-fnode">
               <div className="lg-card">
                 <div>
-                  <span className="lg-port">node 01</span>
-                  <h3>Runs on your own device</h3>
+                  <span className="lg-port">engine 01</span>
+                  <h3>Multi-Language Sandbox Runner</h3>
                   <p>
-                    Python runs through Pyodide as soon as you open a file; programs that ask for input wait for you to type it, and numpy and pandas download the first time you import them. C and C++ compile in the browser with clang built for WebAssembly, after a one-time download, with errors marked on their lines and explained in plain words. Nothing to install, and it keeps working offline.
+                    Compile and run Python 3.12, C (GCC 13), C++ 20, and Java 21 in sub-second runs with custom standard input (STDIN) streams—no local toolchains or setup needed.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
                   <rect className="g-box" x="10" y="8" width="112" height="66" rx="6" />
                   <path className="g-line" d="M2 82 H130" />
-                  <text className="g-t" x="22" y="30">python</text>
-                  <text className="g-t" x="22" y="48">c  c++</text>
+                  <text className="g-t" x="22" y="30">py · java</text>
+                  <text className="g-t" x="22" y="48">c · c++</text>
                   <circle className="g-dot" cx="100" cy="44" r="6" />
                   <path className="g-dash" d="M56 90 H118" />
-                  <text className="g-m" x="8" y="94">offline</text>
+                  <text className="g-m" x="8" y="94">sandbox</text>
                 </svg>
               </div>
             </li>
@@ -826,10 +826,10 @@ public static int fib(int n) {
             <li className="lg-fnode">
               <div className="lg-card">
                 <div>
-                  <span className="lg-port">node 02</span>
-                  <h3>Static Time & Space Complexity Diagnostics</h3>
+                  <span className="lg-port">engine 02</span>
+                  <h3>Static Time &amp; Space Complexity</h3>
                   <p>
-                    CodeLens inspects syntax trees (Python AST & Tree-Sitter) to detect Big-O bounds ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights loops causing performance bottlenecks—without relying on fluctuating execution timers.
+                    Inspects Python AST and Tree-Sitter syntax trees to compute asymptotic Big-O bounds (O(1) through O(2ⁿ)) and highlight nested-loop bottlenecks without noisy timers.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
@@ -846,10 +846,10 @@ public static int fib(int n) {
             <li className="lg-fnode">
               <div className="lg-card">
                 <div>
-                  <span className="lg-port">node 03</span>
-                  <h3>Share code as a link</h3>
+                  <span className="lg-port">engine 03</span>
+                  <h3>Interactive Flowchart Maker</h3>
                   <p>
-                    Send one file or a whole folder as a short link. The code can travel inside the link, so anyone can open it in CodeLens with no account. Or link the file in your repository, or make a secret gist anyone with the link can open.
+                    Every function, loop, and conditional branch renders into standard flowchart geometry beside your code—hexagons for loops, diamonds for decisions, and parallelograms for I/O.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
@@ -867,10 +867,10 @@ public static int fib(int n) {
             <li className="lg-fnode">
               <div className="lg-card">
                 <div>
-                  <span className="lg-port">node 04</span>
-                  <h3>Pro Light &amp; Dark Themes. Works on phones.</h3>
+                  <span className="lg-port">engine 04</span>
+                  <h3>Adaptive Dark &amp; Light Studio</h3>
                   <p>
-                    High-contrast syntax themes designed for extended focus. The same editor, flowchart included, works smoothly on phone screens with Run in reach of your thumb.
+                    Switch between crafted obsidian dark and crisp archival light themes with 1-click controls, local workspace persistence, and a responsive layout built for focus.
                   </p>
                 </div>
                 <svg className="lg-glyph" viewBox="0 0 132 96" aria-hidden="true">
@@ -1011,14 +1011,14 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* Section 04: Your Colours */}
+        {/* Section 04: Studio Themes */}
         <section className="lg-band about-themes" aria-labelledby="themes-title">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">04 / your colours</span>
-              <h2 id="themes-title">Your colours</h2>
+              <span className="lg-sec-num">04 / studio themes</span>
+              <h2 id="themes-title">Crafted for long coding sessions.</h2>
             </div>
-            <p>Designed for readable contrast and syntax hierarchy. Pick a pro palette below to preview CodeLens in it, or switch Light / Dark mode in Studio with ⌘P / Ctrl+P.</p>
+            <p>Preview high-contrast studio palettes below, or switch Dark &amp; Light mode inside the Studio anytime with ⌘P / Ctrl+P.</p>
           </div>
 
           <div className="tp">
@@ -1095,10 +1095,10 @@ public static int fib(int n) {
         <section className="lg-band" id="editor" aria-labelledby="ed-title">
           <div className="lg-sec-head">
             <div>
-              <span className="lg-sec-num">05 / the editor</span>
-              <h2 id="ed-title">Code, graph and output, side by side.</h2>
+              <span className="lg-sec-num">05 / live workspace</span>
+              <h2 id="ed-title">Editor, flowchart, and console in one view.</h2>
             </div>
-            <p>Press Run and the chart marks the path the program took, with a count on every box that ran and the output beside it.</p>
+            <p>Run your code and watch the flowchart trace each executed block, hit counter, and output side by side.</p>
           </div>
 
           <div className="lg-mock" role="img">
@@ -1172,22 +1172,21 @@ public static int fib(int n) {
 
           <div className="about-flow" id="flowcharts">
             <div className="about-flow-text">
-              <h3>See how your code runs</h3>
+              <h3>Trace every branch before you debug.</h3>
               <p>
-                Open a file and its flowchart is drawn on a board beside the code. Every decision, loop and early return
-                becomes a box, in the standard flowchart shapes. Click a box to jump to its lines, or read the same steps as a list.
+                Write or paste any program and the Flowchart Maker maps your control flow on a drafting board right beside the Monaco editor. Loops become hexagons, decisions become diamonds, and I/O calls stand out cleanly.
               </p>
               <p>
-                It helps with code you wrote and code you were given to read. Export the chart as a PNG or SVG for a report or an assignment. Capture makes a picture of the lines you select, ready to share.
+                Whether you are practicing DSA for placements or understanding unfamiliar logic, visual execution paths make nested conditions and loop bounds effortless to reason about.
               </p>
               <p>
-                On a phone, a Code and Flowchart switch sits under the top bar, and Run waits in the dock at the bottom, in reach of your thumb.
+                Toggle the Flowchart panel anytime, zoom in on complex branches, or switch between editor and console without losing focus.
               </p>
             </div>
             <figure className="about-shot">
               <img
                 src={theme === 'dark' ? '/media/about-flowchart-dark.webp' : '/media/about-flowchart-light.webp'}
-                alt="CodeLens editor interface showing code and flowchart"
+                alt="CodeLens Studio interface showing code and flowchart"
                 width="1200"
                 height="900"
                 loading="lazy"
@@ -1200,14 +1199,14 @@ public static int fib(int n) {
         <section className="lg-band" aria-labelledby="close-title">
           <div className="lg-closer">
             <div>
-              <h2 id="close-title">Your next program already has a graph.</h2>
-              <p>Free, in the browser, on your own device.</p>
+              <h2 id="close-title">Ready to see how your code actually flows?</h2>
+              <p>Zero setup. Free for students and problem-solvers.</p>
             </div>
             <button
               onClick={onLaunchStudio}
               className="about-btn about-btn-primary cursor-pointer"
             >
-              Open the editor
+              Launch Studio
             </button>
           </div>
         </section>
@@ -1215,7 +1214,7 @@ public static int fib(int n) {
 
       {/* Footer */}
       <footer className="about-foot">
-        <p className="about-foot-note">CodeLens is free for students.</p>
+        <p className="about-foot-note">Engineered by Parikshit Thakur · Built for students &amp; DSA practice.</p>
         <nav aria-label="More">
           <a href="/privacy" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Privacy</a>
           <a href="/terms" onClick={(e) => { e.preventDefault(); onLaunchStudio(); }}>Terms</a>
