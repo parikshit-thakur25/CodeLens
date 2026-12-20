@@ -503,21 +503,20 @@ public static int fib(int n) {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <button
-              type="button"
-              onClick={onLaunchStudio}
-              className="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer transition shadow-sm border border-purple-400/25 flex items-center gap-2"
-            >
-              <span>Launch Studio</span>
-              <span>→</span>
-            </button>
             <a
               href="#workbench"
+              className="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition shadow-sm border border-purple-400/25 flex items-center gap-2"
+            >
+              <span>Try Interactive Flowchart</span>
+              <span>↓</span>
+            </a>
+            <a
+              href="#complexity"
               className={`px-5 py-2.5 rounded-lg text-sm font-medium border transition ${
                 isDark ? 'bg-[#0a0910] border-purple-500/25 hover:border-purple-400/50 text-zinc-200' : 'bg-white border-stone-200 hover:border-stone-300 text-stone-800'
               }`}
             >
-              Try Interactive Flowchart
+              Explore Complexity
             </a>
           </div>
         </section>
@@ -1051,9 +1050,9 @@ public static int fib(int n) {
             <a href="https://github.com/parikshit-thakur25/CodeLens" target="_blank" rel="noreferrer" className="hover:underline">
               GitHub
             </a>
-            <button type="button" onClick={onLaunchStudio} className="hover:underline cursor-pointer">
-              Launch Studio
-            </button>
+            <a href="https://parikshit07.tech" target="_blank" rel="noreferrer" className="hover:underline">
+              Portfolio
+            </a>
           </div>
         </div>
       </footer>
