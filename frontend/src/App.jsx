@@ -117,6 +117,11 @@ export default function App() {
   const [isTerminalRunning, setIsTerminalRunning] = useState(false)
   const [awaitingInput, setAwaitingInput] = useState(false)
   const [wsStatusText, setWsStatusText] = useState('')
+  const [wasStopped, setWasStopped] = useState(false)
+  const [showPreInput, setShowPreInput] = useState(false)
+  const [preInputText, setPreInputText] = useState('')
+  const [showArgsInput, setShowArgsInput] = useState(false)
+  const [cliArgs, setCliArgs] = useState('')
   const [running, setRunning] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
   const [runResult, setRunResult] = useState(null)
@@ -237,6 +242,7 @@ export default function App() {
     setRunning(true)
     setIsTerminalRunning(true)
     setAwaitingInput(false)
+    setWasStopped(false)
     setWsStatusText('Connecting to runner...')
     setTerminalInputVal('')
     setTerminalLogs('')
@@ -279,7 +285,7 @@ export default function App() {
       clearTimeout(fallbackTimer)
       setAwaitingInput(codeDemandsInput(code))
       setWsStatusText('Compiling & running...')
-      ws.send(JSON.stringify({ type: 'start', code, language, stdin: '' }))
+      ws.send(JSON.stringify({ type: 'start', code, language, stdin: preInputText, args: cliArgs }))
     }
 
     ws.onmessage = (event) => {
@@ -338,7 +344,7 @@ export default function App() {
       const response = await fetch(`${API_URL}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language, stdin: '' }),
+        body: JSON.stringify({ code, language, stdin: preInputText }),
         signal: controller.signal,
       })
       const data = await response.json()
@@ -377,12 +383,20 @@ export default function App() {
     }
   }, [terminalLogs, isTerminalRunning, awaitingInput])
 
+  const handleTerminalEof = () => {
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ type: 'eof' }))
+    }
+    setAwaitingInput(false)
+  }
+
   const handleTerminalKill = () => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'kill' }))
     }
-    setTerminalLogs((prev) => prev + '^C\n[Process terminated by user]\n')
+    setWasStopped(true)
     setIsTerminalRunning(false)
+    setAwaitingInput(false)
     setRunning(false)
   }
 
@@ -888,59 +902,124 @@ export default function App() {
           </div>
 
           {/* Runner & Input Control Bar (Right below Code Editor) */}
-          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
+          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#0c0e13] border-white/[0.08]'}`}>
             <div className="flex items-center gap-3">
-              {/* Tactile Accent Run Button */}
-              <button
-                onClick={handleRun}
-                disabled={running}
-                className="text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15 hover:opacity-90"
-                style={{ backgroundColor: activePalette.primary }}
-              >
-                {running ? (
-                  <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
-                    <polygon points="5 3 19 12 5 21 5 3" />
-                  </svg>
-                )}
-                <span>Run</span>
-              </button>
-
-              {isTerminalRunning && (
+              {isTerminalRunning ? (
                 <button
                   onClick={handleTerminalKill}
-                  className="text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition"
+                  className="text-white bg-transparent hover:bg-white/[0.06] border border-zinc-600 px-3.5 py-1 rounded-md text-xs font-semibold flex items-center gap-2 cursor-pointer transition"
                 >
-                  Stop
+                  <span className="w-2.5 h-2.5 rounded-[2px] bg-rose-500 inline-block" />
+                  <span>Stop</span>
+                </button>
+              ) : (
+                <button
+                  onClick={handleRun}
+                  disabled={running}
+                  className="text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15 hover:opacity-90"
+                  style={{ backgroundColor: activePalette.primary }}
+                >
+                  {running ? (
+                    <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
+                      <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                  )}
+                  <span>Run</span>
                 </button>
               )}
 
               <button
+                onClick={() => {
+                  setShowPreInput((v) => !v)
+                  setShowArgsInput(false)
+                }}
+                className={`px-2 py-1 text-xs cursor-pointer transition flex items-center gap-1 font-medium ${
+                  showPreInput
+                    ? 'text-white'
+                    : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                <span>{showPreInput ? '⌄' : '›'}</span>
+                <span>Input</span>
+                {preInputText.trim() && <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: activePalette.accent }} />}
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowArgsInput((v) => !v)
+                  setShowPreInput(false)
+                }}
+                className={`px-2 py-1 text-xs cursor-pointer transition font-medium ${
+                  showArgsInput
+                    ? 'text-white'
+                    : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
+                }`}
+              >
+                Arguments{cliArgs.trim() ? ' •' : ''}
+              </button>
+
+              <button
                 onClick={handleAnalyze}
                 disabled={analyzing}
-                className="text-zinc-400 hover:text-white transition px-2 py-1 text-xs cursor-pointer"
+                className={`px-2 py-1 text-xs cursor-pointer transition ${isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-400 hover:text-white'}`}
               >
                 {analyzing ? 'Analyzing...' : 'Diagnostics'}
               </button>
             </div>
 
             <div className="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
-              {runResult && (
-                <span className={runResult.success ? 'text-emerald-400' : 'text-rose-400'}>
-                  Exit {runResult.exit_code} ({runResult.execution_time_ms}ms)
-                </span>
-              )}
+              {isTerminalRunning && wsStatusText && <span>{wsStatusText}</span>}
             </div>
           </div>
 
-          {/* Bottom Panel (Output / Input / Diagnostics) */}
+          {/* Optional Pre-Run Input or CLI Arguments Drawer */}
+          {(showPreInput || showArgsInput) && (
+            <div className={`px-3 py-2 border-b text-xs font-mono ${isLight ? 'bg-stone-100 border-stone-200 text-stone-900' : 'bg-[#0a0c10] border-zinc-800 text-white'}`}>
+              {showPreInput && (
+                <div className="space-y-1">
+                  <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                    <span>Pre-filled Standard Input (optional — or type interactively below while running)</span>
+                    {preInputText && (
+                      <button onClick={() => setPreInputText('')} className="hover:text-white cursor-pointer">Clear</button>
+                    )}
+                  </div>
+                  <textarea
+                    value={preInputText}
+                    onChange={(e) => setPreInputText(e.target.value)}
+                    rows={2}
+                    placeholder="Optional lines sent immediately on Run..."
+                    className={`w-full rounded border px-2 py-1 text-xs font-mono focus:outline-none ${
+                      isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
+                    }`}
+                  />
+                </div>
+              )}
+              {showArgsInput && (
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-zinc-400 shrink-0">Args:</span>
+                  <input
+                    type="text"
+                    value={cliArgs}
+                    onChange={(e) => setCliArgs(e.target.value)}
+                    placeholder="e.g. arg1 arg2 --flag"
+                    className={`flex-1 rounded border px-2 py-1 text-xs font-mono focus:outline-none ${
+                      isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
+                    }`}
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Bottom Panel (Output / Diagnostics) */}
           <div className={`border-t flex flex-col shrink-0 transition-all duration-200 ${
             isBottomCollapsed
               ? 'h-8'
               : isBottomMaximized
               ? 'h-[80vh]'
-              : 'h-52 lg:h-64'
+              : 'h-56 lg:h-64'
           } ${isLight ? 'bg-slate-950 text-white border-slate-200' : 'bg-[#08090c] text-white border-[#1f232b]'}`}>
             {/* Panel Tabs Header */}
             <div className="h-8 px-3 border-b border-zinc-800 flex items-center justify-between text-xs shrink-0 select-none">
@@ -956,7 +1035,7 @@ export default function App() {
                       : 'text-zinc-500 hover:text-zinc-300'
                   }`}
                 >
-                  <span>Terminal</span>
+                  <span>Output</span>
                   {bottomTab === 'output' && !isBottomCollapsed && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
                   )}
@@ -982,15 +1061,30 @@ export default function App() {
 
               {/* Right Panel Control Icons */}
               <div className="flex items-center gap-3 text-zinc-400 text-xs font-mono">
+                {!isTerminalRunning && wasStopped ? (
+                  <span className="text-amber-400 flex items-center gap-1 text-[11px]">
+                    <span>⚠</span>
+                    <span>Stopped</span>
+                  </span>
+                ) : !isTerminalRunning && runResult ? (
+                  <span className={`text-[11px] ${runResult.success ? 'text-zinc-300' : 'text-rose-400'}`}>
+                    {runResult.success ? `ran in ${runResult.execution_time_ms} ms` : `exit ${runResult.exit_code}`}
+                  </span>
+                ) : null}
+
                 <button
                   onClick={() => {
                     setTerminalLogs('')
                     setRunResult(null)
+                    setWasStopped(false)
                   }}
-                  className="hover:text-white transition cursor-pointer"
+                  className="hover:text-white transition cursor-pointer flex items-center gap-1"
                   title="Clear output"
                 >
-                  Clear
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.4 2.8c.8-.8 2-.8 2.8 0L21 7.6c.8.8.8 2 0 2.8L11 20" />
+                  </svg>
+                  <span>Clear</span>
                 </button>
 
                 <button
@@ -998,7 +1092,7 @@ export default function App() {
                   className="hover:text-white transition cursor-pointer"
                   title="Maximize Panel"
                 >
-                  ⤢
+                  ⛶
                 </button>
 
                 <button
@@ -1010,6 +1104,30 @@ export default function App() {
                 </button>
               </div>
             </div>
+
+            {/* Sub-header strip (Active filename + Waiting for input + End input) */}
+            {!isBottomCollapsed && bottomTab === 'output' && (
+              <div className="h-7 px-3 border-b border-zinc-800/80 flex items-center gap-4 text-[11px] font-mono text-zinc-400 shrink-0 bg-[#0b0d12]">
+                <span className="text-zinc-200">{currentLangConfig.ext}</span>
+                {isTerminalRunning && awaitingInput && (
+                  <>
+                    <span className="flex items-center gap-1.5 text-zinc-300">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2" />
+                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+                      </svg>
+                      <span>Waiting for input</span>
+                    </span>
+                    <button
+                      onClick={handleTerminalEof}
+                      className="underline text-zinc-200 hover:text-white cursor-pointer"
+                    >
+                      End input
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Panel Body Content (Always Crisp White Text) */}
             {!isBottomCollapsed && (
@@ -1023,27 +1141,45 @@ export default function App() {
                     ) : running && wsStatusText ? (
                       <p className="text-zinc-400 italic select-none py-2">{wsStatusText}</p>
                     ) : !isTerminalRunning ? (
-                      <p className="text-zinc-500 italic select-none py-6">
+                      <p className="text-zinc-500 italic select-none py-4">
                         Press Run or {isMac ? '⌘ ↵' : 'Ctrl+Enter'} to run your code.
                       </p>
                     ) : null}
 
-                    {/* Interactive Input Prompt — shown only when code is running and demands input */}
+                    {/* Interactive Input Box — Enter sends, Ctrl+D ends input */}
                     {isTerminalRunning && awaitingInput && (
                       <form
                         onSubmit={handleTerminalInputSubmit}
-                        className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800/80"
+                        className="flex items-center gap-2.5 mt-2"
                       >
-                        <span className="font-bold" style={{ color: activePalette.accent }}>❯</span>
                         <input
                           ref={terminalInputRef}
                           type="text"
                           value={terminalInputVal}
                           onChange={(e) => setTerminalInputVal(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.ctrlKey && e.key.toLowerCase() === 'd') {
+                              e.preventDefault()
+                              handleTerminalEof()
+                            }
+                          }}
                           autoFocus
-                          className="flex-1 bg-transparent text-xs font-mono text-white placeholder-zinc-500 focus:outline-none"
-                          placeholder="Enter input and press Enter..."
+                          className="w-72 max-w-[65%] bg-black border border-zinc-400/70 rounded-xs px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+                          placeholder="Type input..."
                         />
+                        <button
+                          type="submit"
+                          title="Send input (Enter)"
+                          className="text-zinc-300 hover:text-white cursor-pointer p-1"
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                          </svg>
+                        </button>
+                        <span className="text-[11px] text-zinc-400 select-none">
+                          Enter sends. Ctrl+D ends input.
+                        </span>
                       </form>
                     )}
                     <div ref={terminalBottomRef} />

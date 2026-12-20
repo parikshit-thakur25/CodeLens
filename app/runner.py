@@ -467,8 +467,9 @@ def make_unbuffered_c_cpp(code: str) -> str:
     return code
 
 
-async def execute_interactive_ws(websocket, code: str, language: str, stdin: str = ""):
+async def execute_interactive_ws(websocket, code: str, language: str, stdin: str = "", args: str = ""):
     import asyncio
+    import shlex
     import signal
 
     lang = language.lower()
@@ -590,6 +591,12 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             except Exception:
                 pass
 
+            if args and args.strip():
+                try:
+                    cmd.extend(shlex.split(args))
+                except ValueError:
+                    cmd.extend(args.strip().split())
+
             proc = subprocess.Popen(
                 cmd,
                 stdin=slave,
@@ -666,6 +673,8 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                                     if not inp.endswith("\n") and not inp.endswith("\r"):
                                         inp += "\n"
                                     os.write(master, inp.encode("utf-8"))
+                            elif mtype == "eof":
+                                os.write(master, b"\x04")
                             elif mtype == "kill":
                                 if hasattr(os, "killpg") and hasattr(os, "getpgid"):
                                     try: os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
@@ -697,6 +706,12 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
 
         except ImportError:
             # Fallback for systems without PTY
+            if args and args.strip():
+                try:
+                    cmd.extend(shlex.split(args))
+                except ValueError:
+                    cmd.extend(args.strip().split())
+
             proc = subprocess.Popen(
                 cmd,
                 stdin=subprocess.PIPE,
