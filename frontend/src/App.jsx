@@ -114,8 +114,8 @@ export default function App() {
   // Execution & Terminal State
   const [terminalLogs, setTerminalLogs] = useState('')
   const [terminalInputVal, setTerminalInputVal] = useState('')
-  const [customInput, setCustomInput] = useState('')
   const [isTerminalRunning, setIsTerminalRunning] = useState(false)
+  const [awaitingInput, setAwaitingInput] = useState(false)
   const [running, setRunning] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
   const [runResult, setRunResult] = useState(null)
@@ -214,6 +214,11 @@ export default function App() {
     }
   }
 
+  const codeDemandsInput = (src) => {
+    if (!src) return false
+    return /\b(input|scanf|gets|fgets|getline|cin|Scanner|BufferedReader|readLine)\b/.test(src)
+  }
+
   // Run Execution
   const handleRun = () => {
     setError('')
@@ -221,18 +226,14 @@ export default function App() {
     setIsBottomCollapsed(false)
     setRunning(true)
     setIsTerminalRunning(true)
+    setAwaitingInput(codeDemandsInput(code))
     setTerminalInputVal('')
+    setTerminalLogs('')
+    setRunResult(null)
 
     if (wsRef.current) {
       try { wsRef.current.close() } catch (_) {}
     }
-
-    const hasStdin = Boolean(customInput && customInput.trim())
-    const stdinNotice = hasStdin
-      ? `[STDIN: ${customInput.trim().split('\n').length} line(s) loaded]\n`
-      : ''
-    const startBanner = `parikshit@codelens:~$ run ${currentFileName}\n${stdinNotice}`
-    setTerminalLogs(startBanner)
 
     const rawWsUrl = API_URL.replace(/^http/, 'ws')
     let ws = null
@@ -255,7 +256,7 @@ export default function App() {
     ws.onopen = () => {
       isConnected = true
       clearTimeout(fallbackTimer)
-      ws.send(JSON.stringify({ type: 'start', code, language, stdin: customInput }))
+      ws.send(JSON.stringify({ type: 'start', code, language, stdin: '' }))
     }
 
     ws.onmessage = (event) => {
@@ -265,8 +266,8 @@ export default function App() {
           setTerminalLogs((prev) => prev + msg.data)
         } else if (msg.type === 'exit') {
           setIsTerminalRunning(false)
+          setAwaitingInput(false)
           setRunning(false)
-          setTerminalLogs((prev) => prev + `\n[Process completed in ${msg.execution_time_ms}ms with exit code ${msg.code}]\n`)
           setRunResult({
             success: msg.code === 0,
             exit_code: String(msg.code),
@@ -289,6 +290,7 @@ export default function App() {
     ws.onclose = () => {
       clearTimeout(fallbackTimer)
       setIsTerminalRunning(false)
+      setAwaitingInput(false)
       setRunning(false)
     }
   }
@@ -296,23 +298,24 @@ export default function App() {
   const executeHttpFallback = async () => {
     setRunning(true)
     setIsTerminalRunning(false)
+    setAwaitingInput(false)
     try {
       const response = await fetch(`${API_URL}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language, stdin: customInput || '' }),
+        body: JSON.stringify({ code, language, stdin: '' }),
       })
       const data = await response.json()
       if (!response.ok) {
-        setTerminalLogs((prev) => prev + `\n${data.detail || 'Execution failed'}\n`)
+        setTerminalLogs(data.detail || 'Execution failed')
       } else {
         let out = data.stdout || ''
         if (data.stderr) out += (out ? '\n' : '') + data.stderr
-        setTerminalLogs((prev) => prev + out + `\n[Process finished in ${data.execution_time_ms}ms (exit ${data.exit_code})]\n`)
+        setTerminalLogs(out)
         setRunResult(data)
       }
     } catch (_) {
-      setTerminalLogs((prev) => prev + '\n[Could not connect to execution backend]\n')
+      setTerminalLogs('Could not connect to execution backend')
     } finally {
       setRunning(false)
     }
@@ -381,7 +384,7 @@ export default function App() {
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [code, language, customInput])
+  }, [code, language])
 
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor
@@ -845,33 +848,14 @@ export default function App() {
                 <span>Run</span>
               </button>
 
-              {/* Input Toggle Button */}
-              <button
-                onClick={() => {
-                  setBottomTab('input')
-                  setIsBottomCollapsed(false)
-                }}
-                className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition cursor-pointer font-medium ${
-                  bottomTab === 'input' && !isBottomCollapsed
-                    ? 'text-purple-400 bg-purple-500/10 border border-purple-500/30'
-                    : 'text-zinc-400 hover:text-white hover:bg-white/5'
-                }`}
-              >
-                <span>{bottomTab === 'input' && !isBottomCollapsed ? '⌄' : '❯'}</span>
-                <span>Input</span>
-                {customInput.trim() && (
-                  <span className="text-[9px] px-1 py-0.2 rounded bg-purple-600 text-white font-mono font-bold">
-                    {customInput.trim().split('\n').length}L
-                  </span>
-                )}
-              </button>
-
-              <button
-                onClick={() => showToast('CLI arguments ready')}
-                className="text-zinc-400 hover:text-white transition px-2 py-1 text-xs cursor-pointer"
-              >
-                Arguments
-              </button>
+              {isTerminalRunning && (
+                <button
+                  onClick={handleTerminalKill}
+                  className="text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer transition"
+                >
+                  Stop
+                </button>
+              )}
 
               <button
                 onClick={handleAnalyze}
@@ -913,25 +897,8 @@ export default function App() {
                       : 'text-zinc-500 hover:text-zinc-300'
                   }`}
                 >
-                  <span>Output</span>
+                  <span>Terminal</span>
                   {bottomTab === 'output' && !isBottomCollapsed && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
-                  )}
-                </button>
-
-                <button
-                  onClick={() => {
-                    setBottomTab('input')
-                    setIsBottomCollapsed(false)
-                  }}
-                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
-                    bottomTab === 'input' && !isBottomCollapsed
-                      ? 'text-white'
-                      : 'text-zinc-500 hover:text-zinc-300'
-                  }`}
-                >
-                  <span>Input (STDIN)</span>
-                  {bottomTab === 'input' && !isBottomCollapsed && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
                   )}
                 </button>
@@ -991,90 +958,34 @@ export default function App() {
                 {bottomTab === 'output' && (
                   <div className="flex flex-col h-full">
                     {terminalLogs ? (
-                      <pre className="whitespace-pre-wrap font-mono text-white selection:bg-zinc-700 selection:text-white flex-1">
+                      <pre className="whitespace-pre-wrap font-mono text-white selection:bg-zinc-700 selection:text-white">
                         {terminalLogs}
                       </pre>
-                    ) : (
+                    ) : !isTerminalRunning ? (
                       <p className="text-zinc-500 italic select-none py-6">
-                        Press Run or {isMac ? '⌘ ↵' : 'Ctrl+Enter'} to compile and execute code. Output appears here in white.
+                        Press Run or {isMac ? '⌘ ↵' : 'Ctrl+Enter'} to run your code.
                       </p>
-                    )}
+                    ) : null}
 
-                    {/* Docked Interactive Input Prompt if running */}
-                    {isTerminalRunning && (
+                    {/* Interactive Input Prompt — shown only when code is running and demands input */}
+                    {isTerminalRunning && awaitingInput && (
                       <form
                         onSubmit={handleTerminalInputSubmit}
-                        className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800 bg-[#08090c]"
+                        className="flex items-center gap-2 mt-2 pt-2 border-t border-zinc-800/80"
                       >
-                        <span className="text-zinc-400 font-bold">❯</span>
+                        <span className="font-bold" style={{ color: activePalette.accent }}>❯</span>
                         <input
                           ref={terminalInputRef}
                           type="text"
                           value={terminalInputVal}
                           onChange={(e) => setTerminalInputVal(e.target.value)}
                           autoFocus
-                          className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2.5 py-1 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500"
-                          placeholder="Type input and press Enter..."
+                          className="flex-1 bg-transparent text-xs font-mono text-white placeholder-zinc-500 focus:outline-none"
+                          placeholder="Enter input and press Enter..."
                         />
-                        <button
-                          type="submit"
-                          className="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 rounded text-xs font-mono cursor-pointer"
-                        >
-                          Send ↵
-                        </button>
                       </form>
                     )}
                     <div ref={terminalBottomRef} />
-                  </div>
-                )}
-
-                {bottomTab === 'input' && (
-                  <div className="flex flex-col h-full gap-2">
-                    <div className="flex items-center justify-between text-[11px] text-zinc-400 border-b border-zinc-800 pb-1.5">
-                      <span>Standard Input (STDIN) — Passed to input(), scanf(), Scanner</span>
-                      <div className="flex items-center gap-2">
-                        {customInput && (
-                          <button
-                            onClick={() => setCustomInput('')}
-                            className="hover:text-white transition cursor-pointer"
-                          >
-                            Clear
-                          </button>
-                        )}
-                        <button
-                          onClick={() => {
-                            setCustomInput('10\n20\n30')
-                            showToast('✓ Sample STDIN loaded')
-                          }}
-                          className="hover:text-white transition cursor-pointer"
-                        >
-                          Sample
-                        </button>
-                      </div>
-                    </div>
-
-                    <textarea
-                      value={customInput}
-                      onChange={(e) => setCustomInput(e.target.value)}
-                      placeholder="Type custom standard input here before running...\n\nExample:\n10\n20"
-                      className="flex-1 w-full bg-transparent resize-none font-mono text-xs leading-relaxed outline-none text-white placeholder-zinc-600 focus:placeholder-zinc-700 selection:bg-zinc-700 selection:text-white min-h-[90px]"
-                      spellCheck="false"
-                    />
-
-                    <div className="flex items-center justify-between pt-2 border-t border-zinc-800 text-[10px] text-zinc-500">
-                      <span>
-                        {customInput.length > 0 ? `${customInput.split('\n').length} line(s) • ${customInput.length} chars` : 'No input provided'}
-                      </span>
-                      <button
-                        onClick={() => {
-                          setBottomTab('output')
-                          handleRun()
-                        }}
-                        className="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded font-mono text-xs cursor-pointer shadow-xs"
-                      >
-                        Run with STDIN ▶
-                      </button>
-                    </div>
                   </div>
                 )}
 
