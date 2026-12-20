@@ -279,13 +279,13 @@ export default function LandingPage({ onLaunchStudio }) {
   }, [theme])
 
   const NODES = {
-    start: { id: 'start', cx: 245, cy: 24, w: 96, h: 32, type: 'term', label: 'Start' },
-    init: { id: 'init', cx: 245, cy: 84, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = 0' : 'int best = 0;' },
-    loop: { id: 'loop', cx: 245, cy: 154, w: 196, h: 42, type: 'loop', label: selectedLang === 'py' ? 'for x in [42, 87, 65]:' : selectedLang === 'c' ? 'for (int i=0; i<3; i++)' : 'for (int x : arr)' },
-    test: { id: 'test', cx: 245, cy: 248, w: 164, h: 86, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
-    update: { id: 'update', cx: 245, cy: 342, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
-    out: { id: 'out', cx: 245, cy: 460, w: 148, h: 38, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
-    end: { id: 'end', cx: 245, cy: 524, w: 96, h: 32, type: 'term', label: 'Stop' },
+    start: { id: 'start', cx: 245, cy: 26, w: 96, h: 32, type: 'term', label: 'Start' },
+    init: { id: 'init', cx: 245, cy: 88, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = 0' : 'int best = 0;' },
+    loop: { id: 'loop', cx: 245, cy: 158, w: 196, h: 44, type: 'loop', label: selectedLang === 'py' ? 'for x in [42, 87, 65]:' : selectedLang === 'c' ? 'for (int i=0; i<3; i++)' : 'for (int x : arr)' },
+    test: { id: 'test', cx: 245, cy: 258, w: 164, h: 86, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
+    update: { id: 'update', cx: 245, cy: 354, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
+    out: { id: 'out', cx: 245, cy: 436, w: 148, h: 38, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
+    end: { id: 'end', cx: 245, cy: 504, w: 96, h: 32, type: 'term', label: 'Stop' },
   }
 
   const COMPLEXITY_EXAMPLES = [
@@ -667,7 +667,7 @@ public static int fib(int n) {
 
               {/* Right: Drafting-Board SVG Flowchart Canvas */}
               <div className={`md:col-span-7 p-3 flex items-center justify-center ${isDark ? 'cl-drafting-dark' : 'cl-drafting-light'}`}>
-                <svg className="w-full max-w-[380px] max-h-[395px] h-auto" viewBox="0 0 490 554" role="group" aria-label="Interactive Flowchart">
+                <svg className="w-full max-w-[380px] max-h-[395px] h-auto" viewBox="0 0 490 536" role="group" aria-label="Interactive Flowchart">
                   <defs>
                     <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
                       <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#584c73' : '#94a3b8'} />
@@ -678,49 +678,36 @@ public static int fib(int n) {
                   </defs>
 
                   <g>
-                    {/* Top-down flow */}
                     {[
-                      { d: 'M245 40 L245 65', key: 'start>init', dashed: false },
-                      { d: 'M245 103 L245 133', key: 'init>loop', dashed: false },
-                      { d: 'M245 175 L245 205', key: 'loop>test', dashed: false },
-                      { d: 'M245 291 L245 323', key: 'test>update', dashed: false },
-                      { d: 'M245 361 L245 390', key: 'update>loop', dashed: false },
-                      /* False (F) branch from diamond rejoins right above loop-end circle */
-                      { d: 'M327 248 L378 248 L378 376 L245 376', key: 'test>loop', dashed: false },
-                      /* Dashed loop-back from ○ connector left+up into left tip of for hexagon */
-                      { d: 'M237 398 L82 398 L82 154 L147 154', key: 'update>loop', dashed: true },
-                      /* Exit straight down out of ○ connector into print(best) -> End */
-                      { d: 'M245 406 L245 441', key: 'loop>out', dashed: false },
-                      { d: 'M245 479 L245 508', key: 'out>end', dashed: false },
-                    ].map((edge, idx) => {
-                      const active = takenEdges.has(edge.key) || (edge.key === 'test>loop' && takenEdges.has('test>loop'))
+                      { d: 'M245 42 L245 69', key: 'start>init' },
+                      { d: 'M245 107 L245 136', key: 'init>loop' },
+                      { d: 'M245 180 L245 215', key: 'loop>test' },
+                      { d: 'M245 301 L245 335', key: 'test>update' },
+                      /* Inner left return: if-false (no) loops back to for-hexagon left tip */
+                      { d: 'M163 258 L92 258 L92 158 L147 158', key: 'test>loop' },
+                      /* Outer left return: best = x loops back to for-hexagon top-left slant */
+                      { d: 'M175 354 L52 354 L52 145 L157 145', key: 'update>loop' },
+                      /* Right exit: for-loop done exits to print(best) */
+                      { d: 'M343 158 L416 158 L416 436 L313 436', key: 'loop>out' },
+                      { d: 'M245 455 L245 488', key: 'out>end' },
+                    ].map((edge) => {
+                      const active = takenEdges.has(edge.key)
                       return (
                         <path
-                          key={`${edge.key}-${idx}`}
+                          key={edge.key}
                           d={edge.d}
                           stroke={active ? '#a855f7' : isDark ? '#4c4066' : '#94a3b8'}
                           strokeWidth={active ? '2.1' : '1.6'}
-                          strokeDasharray={edge.dashed ? '5 4' : 'none'}
                           fill="none"
-                          markerEnd={edge.d.endsWith('245 376') ? undefined : active ? 'url(#cl-arr-hot)' : 'url(#cl-arr-idle)'}
+                          markerEnd={active ? 'url(#cl-arr-hot)' : 'url(#cl-arr-idle)'}
                         />
                       )
                     })}
 
-                    {/* Loop End Connector Circle (○) */}
-                    <circle
-                      cx="245"
-                      cy="398"
-                      r="7.5"
-                      fill={isDark ? '#0e0b16' : '#ffffff'}
-                      stroke={takenEdges.has('loop>out') || takenEdges.has('update>loop') ? '#a855f7' : isDark ? '#7c6b9e' : '#94a3b8'}
-                      strokeWidth="1.8"
-                    />
-                    <text x="260" y="401" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10" fontFamily="JetBrains Mono">loop ends</text>
-
-                    <text x="255" y="194" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">next x</text>
-                    <text x="255" y="311" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">T</text>
-                    <text x="342" y="241" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">F</text>
+                    <text x="255" y="200" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">next x</text>
+                    <text x="255" y="321" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">yes</text>
+                    <text x="115" y="250" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">no</text>
+                    <text x="424" y="295" fill={isDark ? '#94a3b8' : '#64748b'} fontSize="10.5" fontFamily="JetBrains Mono">done</text>
                   </g>
 
                   <g>
