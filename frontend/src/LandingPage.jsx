@@ -440,13 +440,6 @@ public static int fib(int n) {
             <span className="font-bold text-[15px] tracking-tight">CodeLens</span>
           </button>
 
-          <nav className={`hidden md:flex items-center gap-6 text-xs cl-mono ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-            <a href="#workbench" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>workbench</a>
-            <a href="#capabilities" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>capabilities</a>
-            <a href="#complexity" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>complexity</a>
-            <a href="#themes" className={`transition ${isDark ? 'hover:text-white' : 'hover:text-stone-950'}`}>themes</a>
-          </nav>
-
           <div className="flex items-center gap-2.5">
             <button
               type="button"
