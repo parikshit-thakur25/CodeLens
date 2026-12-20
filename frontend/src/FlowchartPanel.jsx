@@ -260,17 +260,43 @@ function parseCodeToFlowchart(code, language) {
       continue
     }
 
-    // 2. Python `for x in ...:` or C++ range-based `for (x : arr)`
+    // 2. Python `for x in ...:` or C++ range-based `for (x : arr)` — unified Decision Diamond figure
     if (/^for\s+/.test(text)) {
+      const pyRangeMatch = text.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\(([^)]+)\)\s*:?$/)
+      let initStr = null
+      let condStr = `${text.replace(/:$/, '').replace(/^for\s+/, '')} ?`
+      let stepStr = null
+
+      if (pyRangeMatch) {
+        const varName = pyRangeMatch[1]
+        const args = pyRangeMatch[2].split(',').map((s) => s.trim()).filter(Boolean)
+        if (args.length === 1) {
+          initStr = `${varName} = 0`
+          condStr = `${varName} < ${args[0]} ?`
+          stepStr = `${varName} += 1`
+        } else if (args.length >= 2) {
+          initStr = `${varName} = ${args[0]}`
+          condStr = `${varName} < ${args[1]} ?`
+          stepStr = `${varName} += ${args[2] || '1'}`
+        }
+      }
+
+      if (initStr) {
+        const initId = `node_${idCounter++}`
+        nodes.push({ id: initId, type: 'proc', lines: wrapLabel(initStr, 20), lineNum: item.lineNum })
+        linkFromPrev(initId)
+        prevNodes = [{ id: initId, label: null }]
+      }
+
       const condId = `node_${idCounter++}`
-      nodes.push({ id: condId, type: 'loop_hex', lines: wrapLabel(text.replace(/:$/, ''), 20), lineNum: item.lineNum })
+      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(condStr, 18), lineNum: item.lineNum })
       linkFromPrev(condId)
-      prevNodes = [{ id: condId, label: 'next' }]
+      prevNodes = [{ id: condId, label: 'Yes' }]
       if (item.opensBlock) {
         scopeStack.push({
           type: 'for',
           condId,
-          stepText: null,
+          stepText: stepStr,
           blockDepth: item.depth,
           headerDepth: item.depth,
           lineNum: item.lineNum,
