@@ -272,6 +272,7 @@ export default function App() {
 
     let isConnected = false
     let fallbackStarted = false
+    let inputRevealTimer = null
 
     const wakeTimer = setTimeout(() => {
       if (wsRef.current !== ws) return
@@ -294,13 +295,24 @@ export default function App() {
       isConnected = true
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
-      setAwaitingInput(codeDemandsInput(code))
       setWsStatusText('Compiling & running...')
       ws.send(JSON.stringify({ type: 'start', code, language, stdin: preInputText, args: cliArgs }))
+      if (codeDemandsInput(code)) {
+        inputRevealTimer = setTimeout(() => {
+          if (wsRef.current === ws) setAwaitingInput(true)
+        }, 1200)
+      }
     }
 
     ws.onmessage = (event) => {
       if (wsRef.current !== ws) return
+      if (inputRevealTimer) {
+        clearTimeout(inputRevealTimer)
+        inputRevealTimer = null
+      }
+      if (codeDemandsInput(code)) {
+        setAwaitingInput(true)
+      }
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === 'stdout' || msg.type === 'stderr') {
@@ -328,6 +340,7 @@ export default function App() {
       if (wsRef.current !== ws) return
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
+      if (inputRevealTimer) clearTimeout(inputRevealTimer)
       if (!isConnected && !fallbackStarted) {
         fallbackStarted = true
         executeHttpFallback()
@@ -337,6 +350,7 @@ export default function App() {
     ws.onclose = () => {
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
+      if (inputRevealTimer) clearTimeout(inputRevealTimer)
       if (wsRef.current !== ws) return
       if (!fallbackStarted) {
         setWsStatusText('')
