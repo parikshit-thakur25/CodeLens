@@ -116,6 +116,7 @@ export default function App() {
   const [terminalInputVal, setTerminalInputVal] = useState('')
   const [isTerminalRunning, setIsTerminalRunning] = useState(false)
   const [awaitingInput, setAwaitingInput] = useState(false)
+  const [wsStatusText, setWsStatusText] = useState('')
   const [running, setRunning] = useState(false)
   const [analyzing, setAnalyzing] = useState(false)
   const [runResult, setRunResult] = useState(null)
@@ -214,6 +215,13 @@ export default function App() {
     }
   }
 
+  // Pre-warm backend on Studio mount so Render cold starts don't block first Run
+  useEffect(() => {
+    if (currentView === 'compiler') {
+      fetch(`${API_URL}/health`).catch(() => {})
+    }
+  }, [currentView])
+
   const codeDemandsInput = (src) => {
     if (!src) return false
     return /\b(input|scanf|gets|fgets|getline|cin|Scanner|BufferedReader|readLine)\b/.test(src)
@@ -227,6 +235,7 @@ export default function App() {
     setRunning(true)
     setIsTerminalRunning(true)
     setAwaitingInput(codeDemandsInput(code))
+    setWsStatusText('Connecting to runner...')
     setTerminalInputVal('')
     setTerminalLogs('')
     setRunResult(null)
@@ -251,11 +260,12 @@ export default function App() {
         try { ws.close() } catch (_) {}
         executeHttpFallback()
       }
-    }, 4000)
+    }, 25000)
 
     ws.onopen = () => {
       isConnected = true
       clearTimeout(fallbackTimer)
+      setWsStatusText('Compiling & running...')
       ws.send(JSON.stringify({ type: 'start', code, language, stdin: '' }))
     }
 
@@ -263,8 +273,10 @@ export default function App() {
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === 'stdout' || msg.type === 'stderr') {
+          setWsStatusText('')
           setTerminalLogs((prev) => prev + msg.data)
         } else if (msg.type === 'exit') {
+          setWsStatusText('')
           setIsTerminalRunning(false)
           setAwaitingInput(false)
           setRunning(false)
@@ -276,6 +288,7 @@ export default function App() {
           try { ws.close() } catch (_) {}
         }
       } catch (_) {
+        setWsStatusText('')
         setTerminalLogs((prev) => prev + event.data)
       }
     }
@@ -289,6 +302,7 @@ export default function App() {
 
     ws.onclose = () => {
       clearTimeout(fallbackTimer)
+      setWsStatusText('')
       setIsTerminalRunning(false)
       setAwaitingInput(false)
       setRunning(false)
@@ -299,6 +313,7 @@ export default function App() {
     setRunning(true)
     setIsTerminalRunning(false)
     setAwaitingInput(false)
+    setWsStatusText('Running via fallback...')
     try {
       const response = await fetch(`${API_URL}/run`, {
         method: 'POST',
@@ -315,8 +330,9 @@ export default function App() {
         setRunResult(data)
       }
     } catch (_) {
-      setTerminalLogs('Could not connect to execution backend')
+      setTerminalLogs('Could not connect to execution backend. Please try again in a few seconds.')
     } finally {
+      setWsStatusText('')
       setRunning(false)
     }
   }
@@ -367,24 +383,29 @@ export default function App() {
     }
   }
 
-  // Keyboard Shortcuts
+  const actionsRef = useRef({ handleRun: () => {}, handleAnalyze: () => {} })
+  actionsRef.current = { handleRun, handleAnalyze }
+
+  // Keyboard Shortcuts (capture phase so Monaco Editor doesn't swallow Cmd+Enter / Cmd+P)
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
         e.preventDefault()
+        e.stopPropagation()
         if (e.shiftKey) {
-          handleAnalyze()
+          actionsRef.current.handleAnalyze()
         } else {
-          handleRun()
+          actionsRef.current.handleRun()
         }
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
         e.preventDefault()
+        e.stopPropagation()
         setShowCommandPalette((prev) => !prev)
       }
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [code, language])
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
+  }, [])
 
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor
@@ -393,6 +414,15 @@ export default function App() {
     })
 
     if (monaco) {
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
+        actionsRef.current.handleRun()
+      })
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter, () => {
+        actionsRef.current.handleAnalyze()
+      })
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => {
+        setShowCommandPalette((prev) => !prev)
+      })
       // Define 100% Pure Pitch Black Theme (#000000)
       monaco.editor.defineTheme('codelens-black', {
         base: 'vs-dark',
@@ -961,6 +991,8 @@ export default function App() {
                       <pre className="whitespace-pre-wrap font-mono text-white selection:bg-zinc-700 selection:text-white">
                         {terminalLogs}
                       </pre>
+                    ) : running && wsStatusText ? (
+                      <p className="text-zinc-400 italic select-none py-2">{wsStatusText}</p>
                     ) : !isTerminalRunning ? (
                       <p className="text-zinc-500 italic select-none py-6">
                         Press Run or {isMac ? '⌘ ↵' : 'Ctrl+Enter'} to run your code.
@@ -1034,10 +1066,28 @@ export default function App() {
               <span>Keyboard Shortcuts</span>
               <button onClick={() => setShowShortcutsModal(false)} className="hover:text-white cursor-pointer">✕</button>
             </div>
-            <div className="py-3 space-y-2 font-mono">
-              <div className="flex justify-between"><span>Run Code</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ Enter' : 'Ctrl+Enter'}</kbd></div>
-              <div className="flex justify-between"><span>Analyze Complexity</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌘ Enter' : 'Ctrl+Shift+Enter'}</kbd></div>
-              <div className="flex justify-between"><span>Command Palette</span><kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ P' : 'Ctrl+P'}</kbd></div>
+            <div className="py-3 space-y-1 font-mono">
+              <div
+                onClick={() => { setShowShortcutsModal(false); handleRun(); }}
+                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+              >
+                <span>Run Code</span>
+                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ Enter' : 'Ctrl+Enter'}</kbd>
+              </div>
+              <div
+                onClick={() => { setShowShortcutsModal(false); handleAnalyze(); }}
+                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+              >
+                <span>Analyze Complexity</span>
+                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌘ Enter' : 'Ctrl+Shift+Enter'}</kbd>
+              </div>
+              <div
+                onClick={() => { setShowShortcutsModal(false); setShowCommandPalette(true); }}
+                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+              >
+                <span>Command Palette</span>
+                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ P' : 'Ctrl+P'}</kbd>
+              </div>
             </div>
           </div>
         </div>

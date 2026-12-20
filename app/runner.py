@@ -459,6 +459,8 @@ def make_unbuffered_c_cpp(code: str) -> str:
     """Inject unbuffered stdout into main() so printf/cout flushes immediately."""
     if "setbuf" in code or "setvbuf" in code:
         return code
+    if "#include" in code and "cstdio" not in code and "stdio.h" not in code:
+        code = "#include <stdio.h>\n" + code
     pattern = r"(int\s+main\s*\([^)]*\)\s*\{)"
     if re.search(pattern, code):
         code = re.sub(pattern, r"\1 setbuf(stdout, NULL);", code, count=1)
