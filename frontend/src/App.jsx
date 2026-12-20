@@ -249,7 +249,14 @@ export default function App() {
     setRunResult(null)
 
     if (wsRef.current) {
-      try { wsRef.current.close() } catch (_) {}
+      try {
+        wsRef.current.onopen = null
+        wsRef.current.onmessage = null
+        wsRef.current.onerror = null
+        wsRef.current.onclose = null
+        wsRef.current.close()
+      } catch (_) {}
+      wsRef.current = null
     }
 
     const rawWsUrl = API_URL.replace(/^http/, 'ws')
@@ -266,12 +273,14 @@ export default function App() {
     let fallbackStarted = false
 
     const wakeTimer = setTimeout(() => {
+      if (wsRef.current !== ws) return
       if (!isConnected && !fallbackStarted) {
         setWsStatusText('Waking up runner (cold start can take up to 50s)...')
       }
     }, 5000)
 
     const fallbackTimer = setTimeout(() => {
+      if (wsRef.current !== ws) return
       if (!isConnected && !fallbackStarted) {
         fallbackStarted = true
         try { ws.close() } catch (_) {}
@@ -280,6 +289,7 @@ export default function App() {
     }, 30000)
 
     ws.onopen = () => {
+      if (wsRef.current !== ws) return
       isConnected = true
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
@@ -289,6 +299,7 @@ export default function App() {
     }
 
     ws.onmessage = (event) => {
+      if (wsRef.current !== ws) return
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === 'stdout' || msg.type === 'stderr') {
@@ -313,6 +324,7 @@ export default function App() {
     }
 
     ws.onerror = () => {
+      if (wsRef.current !== ws) return
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
       if (!isConnected && !fallbackStarted) {
@@ -324,6 +336,7 @@ export default function App() {
     ws.onclose = () => {
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
+      if (wsRef.current !== ws) return
       if (!fallbackStarted) {
         setWsStatusText('')
         setIsTerminalRunning(false)
