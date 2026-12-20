@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CodeLens Studio — Original Human-Crafted Design System
+   CodeLens Studio — Pure Black & Purple Mesh Design System
    ========================================================================== */
 
 :root {
@@ -18,24 +18,32 @@
   font-family: var(--font-code);
 }
 
+/* Pure Black + Purple Mesh Ambient Backdrop */
+.cl-mesh-glow {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(147, 51, 234, 0.16), transparent 70%),
+    radial-gradient(ellipse 50% 35% at 85% 35%, rgba(168, 85, 247, 0.08), transparent 70%);
+}
+
 /* Drafting-Paper Engineering Dot Grid */
 .cl-drafting-dark {
-  background-color: #0b0d11;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-color: #050508;
+  background-image: radial-gradient(rgba(168, 85, 247, 0.18) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
 .cl-drafting-light {
   background-color: #fafaf8;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(126, 34, 206, 0.14) 1px, transparent 1px);
   background-size: 18px 18px;
 }
 
 /* Subtle Top Highlight on Instrument Panels */
 .cl-panel-dark {
-  background: #11141a;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 48px -20px rgba(0, 0, 0, 0.6);
+  background: rgba(10, 9, 15, 0.9);
+  border: 1px solid rgba(168, 85, 247, 0.18);
+  box-shadow: inset 0 1px 0 rgba(192, 132, 252, 0.08), 0 24px 48px -20px rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(10px);
 }
 
 .cl-panel-light {
