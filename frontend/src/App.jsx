@@ -234,7 +234,7 @@ export default function App() {
     setIsBottomCollapsed(false)
     setRunning(true)
     setIsTerminalRunning(true)
-    setAwaitingInput(codeDemandsInput(code))
+    setAwaitingInput(false)
     setWsStatusText('Connecting to runner...')
     setTerminalInputVal('')
     setTerminalLogs('')
@@ -255,16 +255,27 @@ export default function App() {
     }
 
     let isConnected = false
+    let fallbackStarted = false
+
+    const wakeTimer = setTimeout(() => {
+      if (!isConnected && !fallbackStarted) {
+        setWsStatusText('Waking up runner (cold start can take up to 50s)...')
+      }
+    }, 5000)
+
     const fallbackTimer = setTimeout(() => {
-      if (!isConnected) {
+      if (!isConnected && !fallbackStarted) {
+        fallbackStarted = true
         try { ws.close() } catch (_) {}
         executeHttpFallback()
       }
-    }, 25000)
+    }, 30000)
 
     ws.onopen = () => {
       isConnected = true
+      clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
+      setAwaitingInput(codeDemandsInput(code))
       setWsStatusText('Compiling & running...')
       ws.send(JSON.stringify({ type: 'start', code, language, stdin: '' }))
     }
@@ -294,18 +305,23 @@ export default function App() {
     }
 
     ws.onerror = () => {
+      clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
-      if (!isConnected) {
+      if (!isConnected && !fallbackStarted) {
+        fallbackStarted = true
         executeHttpFallback()
       }
     }
 
     ws.onclose = () => {
+      clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
-      setWsStatusText('')
-      setIsTerminalRunning(false)
-      setAwaitingInput(false)
-      setRunning(false)
+      if (!fallbackStarted) {
+        setWsStatusText('')
+        setIsTerminalRunning(false)
+        setAwaitingInput(false)
+        setRunning(false)
+      }
     }
   }
 
@@ -314,11 +330,14 @@ export default function App() {
     setIsTerminalRunning(false)
     setAwaitingInput(false)
     setWsStatusText('Running via fallback...')
+    const controller = new AbortController()
+    const timeoutId = setTimeout(() => controller.abort(), 30000)
     try {
       const response = await fetch(`${API_URL}/run`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, language, stdin: '' }),
+        signal: controller.signal,
       })
       const data = await response.json()
       if (!response.ok) {
@@ -330,8 +349,9 @@ export default function App() {
         setRunResult(data)
       }
     } catch (_) {
-      setTerminalLogs('Could not connect to execution backend. Please try again in a few seconds.')
+      setTerminalLogs('Could not connect to execution backend. Render may be waking up or redeploying — please try again in a few seconds.')
     } finally {
+      clearTimeout(timeoutId)
       setWsStatusText('')
       setRunning(false)
     }

@@ -22,7 +22,10 @@ from app.models import Analysis, User, UserFile
 from app.auth import hash_password, verify_password, create_token, decode_token
 
 # Automatically create all tables (analyses, users, user_files)
-Base.metadata.create_all(bind=engine)
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as db_init_err:
+    print(f"Warning: database table creation skipped on startup: {db_init_err}")
 
 # Safe column addition for existing PostgreSQL tables
 try:
