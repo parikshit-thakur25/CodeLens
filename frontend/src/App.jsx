@@ -123,12 +123,36 @@ export default function App() {
   const [error, setError] = useState('')
 
   // Theme & Telemetry
+  const STUDIO_PALETTES = {
+    amethyst: { id: 'amethyst', name: 'Amethyst Mesh', primary: '#9333ea', accent: '#a855f7' },
+    indigo: { id: 'indigo', name: 'Indigo Pro', primary: '#4f46e5', accent: '#6366f1' },
+    obsidian: { id: 'obsidian', name: 'Obsidian Jet', primary: '#475569', accent: '#94a3b8' },
+    emerald: { id: 'emerald', name: 'Emerald Matrix', primary: '#059669', accent: '#10b981' },
+    rose: { id: 'rose', name: 'Synthwave Rose', primary: '#e11d48', accent: '#f43f5e' },
+    amber: { id: 'amber', name: 'Amber Glow', primary: '#d97706', accent: '#f59e0b' },
+  }
+  const [studioPaletteId, setStudioPaletteId] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('codelens:studio_palette') || 'amethyst'
+    }
+    return 'amethyst'
+  })
+  const activePalette = STUDIO_PALETTES[studioPaletteId] || STUDIO_PALETTES.amethyst
+  const selectStudioPalette = (id) => {
+    setStudioPaletteId(id)
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('codelens:studio_palette', id)
+    }
+    showToast(`Color theme: ${(STUDIO_PALETTES[id] || STUDIO_PALETTES.amethyst).name}`)
+  }
+
   const [isLight, setIsLight] = useState(false)
   const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 })
   const [toast, setToast] = useState('')
 
   // Modals & Popups
   const [showCommandPalette, setShowCommandPalette] = useState(false)
+  const [paletteQuery, setPaletteQuery] = useState('')
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
   const [showShortcutsModal, setShowShortcutsModal] = useState(false)
   const [showAboutModal, setShowAboutModal] = useState(false)
@@ -689,10 +713,13 @@ export default function App() {
           <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
             {/* Active Tab */}
             <div className="flex items-center">
-              <div className={`flex items-center gap-2 px-3 py-1.5 border-t-2 border-purple-500 font-mono text-xs cursor-pointer ${
-                isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
-              }`}>
-                <span className="text-[10px] uppercase font-bold text-purple-500">{activeFile.ext}</span>
+              <div
+                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${
+                  isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
+                }`}
+                style={{ borderTopColor: activePalette.accent }}
+              >
+                <span className="text-[10px] uppercase font-bold" style={{ color: activePalette.accent }}>{activeFile.ext}</span>
                 <span>{activeFile.name}</span>
                 <span
                   onClick={(e) => handleCloseFile(activeFile.id, e)}
@@ -707,13 +734,16 @@ export default function App() {
             <div className={`flex items-center gap-2 text-xs font-sans ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
               <button
                 onClick={() => setShowFlowchartPanel((prev) => !prev)}
-                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium border ${
+                className="transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium border"
+                style={
                   showFlowchartPanel
-                    ? isLight
-                      ? 'bg-purple-50 text-purple-700 border-purple-200'
-                      : 'bg-purple-500/10 text-purple-400 border-purple-500/25'
-                    : 'border-transparent hover:border-white/[0.08]'
-                }`}
+                    ? {
+                        backgroundColor: `${activePalette.accent}18`,
+                        borderColor: `${activePalette.accent}45`,
+                        color: activePalette.accent,
+                      }
+                    : { borderColor: 'transparent' }
+                }
                 title="Toggle Live Code Flowchart"
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -790,7 +820,7 @@ export default function App() {
             {/* Live Flowchart on the Right Side */}
             {showFlowchartPanel && (
               <div className={`w-[42%] min-w-[260px] max-w-[460px] shrink-0 h-full border-l ${isLight ? 'border-stone-200' : 'border-white/[0.08]'}`}>
-                <FlowchartPanel code={code} language={language} isLight={isLight} />
+                <FlowchartPanel code={code} language={language} isLight={isLight} accentColor={activePalette.accent} />
               </div>
             )}
           </div>
@@ -798,11 +828,12 @@ export default function App() {
           {/* Runner & Input Control Bar (Right below Code Editor) */}
           <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
             <div className="flex items-center gap-3">
-              {/* Tactile Cobalt Run Button */}
+              {/* Tactile Accent Run Button */}
               <button
                 onClick={handleRun}
                 disabled={running}
-                className="bg-[#9333ea] hover:bg-[#7e22ce] text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15"
+                className="text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15 hover:opacity-90"
+                style={{ backgroundColor: activePalette.primary }}
               >
                 {running ? (
                   <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -1077,20 +1108,10 @@ export default function App() {
         isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
       }`}>
         <div className="flex items-center gap-3">
-          <span className="font-semibold text-purple-400">{currentLangConfig.label}</span>
+          <span className="font-semibold" style={{ color: activePalette.accent }}>{currentLangConfig.label}</span>
           <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
           <span>Spaces: 4</span>
           <span>UTF-8</span>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span>✓ Ready</span>
-          <span
-            onClick={() => setIsLight(!isLight)}
-            className="cursor-pointer hover:text-white transition"
-          >
-            Theme: {isLight ? 'Light' : 'Electric Dark'}
-          </span>
         </div>
       </footer>
 
@@ -1128,7 +1149,13 @@ export default function App() {
 
       {/* Command Palette Modal */}
       {showCommandPalette && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-xs p-4" onClick={() => setShowCommandPalette(false)}>
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/60 backdrop-blur-xs p-4"
+          onClick={() => {
+            setShowCommandPalette(false)
+            setPaletteQuery('')
+          }}
+        >
           <div className="bg-[#11141a] border border-white/[0.12] rounded-lg max-w-lg w-full overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="p-3 border-b border-white/[0.08] flex items-center gap-2.5">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-zinc-400 shrink-0">
@@ -1138,26 +1165,82 @@ export default function App() {
               <input
                 type="text"
                 autoFocus
-                placeholder="Type an action (run, analyze, theme)..."
+                value={paletteQuery}
+                onChange={(e) => setPaletteQuery(e.target.value)}
+                placeholder="Type an action or color theme (run, analyze, amethyst, emerald, rose)..."
                 className="bg-transparent w-full text-xs outline-none text-white font-mono"
                 onKeyDown={(e) => {
-                  if (e.key === 'Escape') setShowCommandPalette(false)
+                  if (e.key === 'Escape') {
+                    setShowCommandPalette(false)
+                    setPaletteQuery('')
+                  }
                 }}
               />
             </div>
-            <div className="p-2 text-xs font-mono space-y-1 max-h-64 overflow-y-auto">
-              <div onClick={() => { handleRun(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
-                <span>Run Current File</span>
-                <span className="text-zinc-500">{isMac ? '⌘ ↵' : 'Ctrl+Enter'}</span>
+            <div className="p-2 text-xs font-mono space-y-1 max-h-80 overflow-y-auto">
+              {[
+                {
+                  key: 'run',
+                  label: 'Run Current File',
+                  hint: isMac ? '⌘ ↵' : 'Ctrl+Enter',
+                  action: () => handleRun(),
+                },
+                {
+                  key: 'analyze complexity big-o',
+                  label: 'Analyze Big-O Complexity',
+                  hint: isMac ? '⇧ ⌘ ↵' : 'Ctrl+Shift+Enter',
+                  action: () => handleAnalyze(),
+                },
+                {
+                  key: 'light dark mode theme',
+                  label: isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode',
+                  hint: 'Toggle',
+                  action: () => setIsLight(!isLight),
+                },
+              ]
+                .filter((item) => !paletteQuery.trim() || `${item.label} ${item.key}`.toLowerCase().includes(paletteQuery.toLowerCase()))
+                .map((item) => (
+                  <div
+                    key={item.label}
+                    onClick={() => {
+                      item.action()
+                      setShowCommandPalette(false)
+                      setPaletteQuery('')
+                    }}
+                    className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200"
+                  >
+                    <span>{item.label}</span>
+                    <span className="text-zinc-500">{item.hint}</span>
+                  </div>
+                ))}
+
+              <div className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-zinc-500 border-t border-white/[0.06] mt-1">
+                Change Studio Color
               </div>
-              <div onClick={() => { handleAnalyze(); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
-                <span>Analyze Big-O Complexity</span>
-                <span className="text-zinc-500">{isMac ? '⇧ ⌘ ↵' : 'Ctrl+Shift+Enter'}</span>
-              </div>
-              <div onClick={() => { setIsLight(!isLight); setShowCommandPalette(false); }} className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200">
-                <span>Switch Light / Dark Theme</span>
-                <span className="text-zinc-500">Toggle</span>
-              </div>
+              {Object.values(STUDIO_PALETTES)
+                .filter((p) => !paletteQuery.trim() || `${p.name} color theme`.toLowerCase().includes(paletteQuery.toLowerCase()))
+                .map((p) => {
+                  const isCurrent = studioPaletteId === p.id
+                  return (
+                    <div
+                      key={p.id}
+                      onClick={() => {
+                        selectStudioPalette(p.id)
+                        setShowCommandPalette(false)
+                        setPaletteQuery('')
+                      }}
+                      className="px-3 py-2 hover:bg-white/[0.06] rounded cursor-pointer flex justify-between items-center text-zinc-200"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: p.accent }} />
+                        <span>Color: {p.name}</span>
+                      </div>
+                      <span className="text-[10px]" style={{ color: isCurrent ? p.accent : '#71717a' }}>
+                        {isCurrent ? 'Active' : 'Apply'}
+                      </span>
+                    </div>
+                  )
+                })}
             </div>
           </div>
         </div>

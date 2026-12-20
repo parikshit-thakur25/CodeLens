@@ -190,7 +190,7 @@ function parseCodeToFlowchart(code, language) {
   return blocks
 }
 
-export default function FlowchartPanel({ code, language, isLight }) {
+export default function FlowchartPanel({ code, language, isLight, accentColor = '{accentColor}' }) {
   const [zoom, setZoom] = useState(1)
   const blocks = useMemo(() => parseCodeToFlowchart(code, language), [code, language])
 
@@ -242,7 +242,7 @@ export default function FlowchartPanel({ code, language, isLight }) {
   const totalHeight = Math.max(500, (layoutNodes[layoutNodes.length - 1]?.cy || 400) + 70)
 
   // Styling palette (matches human-crafted drafting board)
-  const strokeColor = isLight ? '#1e293b' : '#a855f7'
+  const strokeColor = isLight ? '#1e293b' : accentColor
   const fillColor = isLight ? '#ffffff' : '#110f1a'
   const textColor = isLight ? '#0f172a' : '#f1f5f9'
 
@@ -252,24 +252,27 @@ export default function FlowchartPanel({ code, language, isLight }) {
       style={{
         backgroundImage: isLight
           ? 'radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px)'
-          : 'radial-gradient(rgba(168, 85, 247, 0.12) 1px, transparent 1px)',
+          : `radial-gradient(${accentColor}26 1px, transparent 1px)`,
         backgroundSize: '18px 18px',
       }}
     >
       {/* Top Header */}
       <div className={`h-9 border-b px-3 flex items-center justify-between text-xs shrink-0 backdrop-blur-sm ${isLight ? 'bg-[#f4f4f0]/90 border-stone-200' : 'bg-[#11141a]/90 border-white/[0.08]'}`}>
         <div className="flex items-center gap-2 font-mono text-[11px] font-semibold">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-purple-500">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: accentColor }}>
             <rect x="3" y="3" width="7" height="5" rx="1.5" />
             <rect x="14" y="16" width="7" height="5" rx="1.5" />
             <path d="M6.5 8v4a2 2 0 0 0 2 2h7a2 2 0 0 1 2 2" />
           </svg>
           <span className={isLight ? 'text-stone-800' : 'text-zinc-200'}>Flowchart</span>
-          <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium border ${
-            isLight
-              ? 'bg-purple-50 border-purple-200 text-purple-700'
-              : 'bg-purple-500/10 border-purple-500/25 text-purple-400'
-          }`}>
+          <span
+            className="text-[10px] px-1.5 py-0.5 rounded font-medium border"
+            style={{
+              backgroundColor: `${accentColor}18`,
+              borderColor: `${accentColor}40`,
+              color: accentColor,
+            }}
+          >
             Live
           </span>
         </div>
@@ -367,7 +370,7 @@ export default function FlowchartPanel({ code, language, isLight }) {
                       y={(startY + endY) / 2 + 3}
                       fontSize="9"
                       fontFamily="'JetBrains Mono', Consolas, monospace"
-                      fill="#a855f7"
+                      fill="{accentColor}"
                     >
                       Loop body
                     </text>
@@ -396,7 +399,7 @@ export default function FlowchartPanel({ code, language, isLight }) {
                     key={`loopback_${idx}`}
                     d={`M ${circle.cx - 8} ${circle.cy} L ${gutterX} ${circle.cy} L ${gutterX} ${hex.cy} L ${hexLeftX} ${hex.cy}`}
                     fill="none"
-                    stroke="#a855f7"
+                    stroke="{accentColor}"
                     strokeWidth="1.6"
                     strokeDasharray="5 4"
                     markerEnd="url(#fc-arrow)"
@@ -438,7 +441,7 @@ export default function FlowchartPanel({ code, language, isLight }) {
                         ${cx - w / 2 + 16},${cy + h / 2}
                       `}
                       fill={fillColor}
-                      stroke="#a855f7"
+                      stroke="{accentColor}"
                       strokeWidth="2"
                       className="group-hover:stroke-purple-400 transition"
                     />
@@ -452,7 +455,7 @@ export default function FlowchartPanel({ code, language, isLight }) {
                         cy={cy}
                         r="8"
                         fill={fillColor}
-                        stroke="#a855f7"
+                        stroke="{accentColor}"
                         strokeWidth="2"
                         className="group-hover:fill-purple-500/20 transition"
                       />
