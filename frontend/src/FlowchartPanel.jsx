@@ -136,7 +136,7 @@ function parseCodeToFlowchart(code, language) {
     prevNodes = []
   }
 
-  const closeTopScope = () => {
+  const closeTopScope = (nextStmt = null) => {
     const scope = scopeStack.pop()
     if (!scope) return
     if (scope.type === 'for' || scope.type === 'while') {
@@ -154,7 +154,24 @@ function parseCodeToFlowchart(code, language) {
       // Next statement continues from the "No" branch of the condition diamond
       prevNodes = [{ id: scope.condId, label: 'No', kind: 'no_bypass' }]
     } else if (scope.type === 'if') {
-      prevNodes = [...prevNodes, { id: scope.condId, label: 'No', kind: 'no_bypass' }]
+      const nextIsElse =
+        nextStmt &&
+        nextStmt.kind === 'stmt' &&
+        (/^else\b/.test(nextStmt.text) || /^elif\b/.test(nextStmt.text))
+
+      if (!scope.inElse && nextIsElse) {
+        // Defer closing this `if`: save the end of the `if` branch and route `No` into `else`
+        scope.inElse = true
+        scope.ifEndNodes = prevNodes.map((p) => ({ ...p, kind: p.kind || 'if_merge' }))
+        scope.blockDepth = nextStmt.depth
+        scope.headerDepth = nextStmt.depth
+        scopeStack.push(scope)
+        prevNodes = [{ id: scope.condId, label: 'No', kind: 'no_bypass' }]
+      } else if (scope.inElse) {
+        prevNodes = [...(scope.ifEndNodes || []), ...prevNodes]
+      } else {
+        prevNodes = [...prevNodes, { id: scope.condId, label: 'No', kind: 'no_bypass' }]
+      }
     }
   }
 
@@ -163,8 +180,18 @@ function parseCodeToFlowchart(code, language) {
     if (nodes.length >= 24) break
 
     if (item.kind === 'close') {
+      const nextStmt = i + 1 < stmts.length ? stmts[i + 1] : null
       while (scopeStack.length > 0 && scopeStack[scopeStack.length - 1].blockDepth >= item.depth) {
-        closeTopScope()
+        const top = scopeStack[scopeStack.length - 1]
+        const isElseTransition =
+          top.type === 'if' &&
+          !top.inElse &&
+          top.blockDepth === item.depth &&
+          nextStmt &&
+          nextStmt.kind === 'stmt' &&
+          (/^else\b/.test(nextStmt.text) || /^elif\b/.test(nextStmt.text))
+        closeTopScope(isElseTransition ? nextStmt : null)
+        if (isElseTransition) break
       }
       continue
     }
@@ -172,7 +199,14 @@ function parseCodeToFlowchart(code, language) {
     // For Python, close scopes whose indent >= current indent
     if (isPython) {
       while (scopeStack.length > 0 && item.depth <= scopeStack[scopeStack.length - 1].headerDepth) {
-        closeTopScope()
+        const top = scopeStack[scopeStack.length - 1]
+        const isElseTransition =
+          top.type === 'if' &&
+          !top.inElse &&
+          item.depth === top.headerDepth &&
+          (/^else\b/.test(item.text) || /^elif\b/.test(item.text))
+        closeTopScope(isElseTransition ? item : null)
+        if (isElseTransition) break
       }
     }
 
@@ -288,7 +322,8 @@ function parseCodeToFlowchart(code, language) {
     const stmtId = `node_${idCounter++}`
     nodes.push({ id: stmtId, type: stmtType, lines: wrapLabel(text, 24), lineNum: item.lineNum })
     linkFromPrev(stmtId)
-    prevNodes = [{ id: stmtId, label: null }]
+    // Terminal statements (`return`, `exit`) end their branch and do not fall through
+    prevNodes = stmtType === 'term' ? [] : [{ id: stmtId, label: null }]
   }
 
   // Close any remaining open scopes (e.g. Python EOF)
@@ -533,6 +568,23 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       {edge.label || 'No'}
                     </text>
                   </g>
+                )
+              }
+
+              // 2b. End-of-`if` branch merging past `else` block into join node
+              if (edge.kind === 'if_merge') {
+                const mergeX = Math.max(58, from.cx - from.w / 2 - 22)
+                const startX = from.cx - from.w / 2
+                const endX = to.cx - to.w / 2
+                return (
+                  <path
+                    key={`edge_${idx}`}
+                    d={`M ${startX} ${from.cy} L ${mergeX} ${from.cy} L ${mergeX} ${to.cy} L ${endX} ${to.cy}`}
+                    fill="none"
+                    stroke={strokeColor}
+                    strokeWidth="1.5"
+                    markerEnd="url(#fc-arrow)"
+                  />
                 )
               }
 
