@@ -600,7 +600,10 @@ export default function App() {
           </button>
 
           <button
-            onClick={() => setShowAboutModal(true)}
+            onClick={() => {
+              setCurrentView('landing')
+              window.location.hash = ''
+            }}
             className={`transition px-2 py-1 rounded text-xs cursor-pointer hidden sm:inline ${isLight ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'}`}
           >
             About
