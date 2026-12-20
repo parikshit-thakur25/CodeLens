@@ -512,17 +512,22 @@ def analyze_code(submission: CodeSubmission, db: Session = Depends(get_db)):
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported language: {language}")
 
-    record = Analysis(
-        code=submission.code,
-        time_complexity=time_complexity,
-        space_complexity=space_complexity,
-    )
-    db.add(record)
-    db.commit()
-    db.refresh(record)
+    record_id = None
+    try:
+        record = Analysis(
+            code=submission.code,
+            time_complexity=time_complexity,
+            space_complexity=space_complexity,
+        )
+        db.add(record)
+        db.commit()
+        db.refresh(record)
+        record_id = record.id
+    except Exception:
+        db.rollback()
 
     return {
-        "id": record.id,
+        "id": record_id,
         "received_code": submission.code,
         "length": len(submission.code),
         "estimated_time_complexity": time_complexity,

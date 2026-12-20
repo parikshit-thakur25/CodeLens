@@ -1206,18 +1206,30 @@ export default function App() {
                   <div className="space-y-3">
                     {analyzing ? (
                       <p className="text-zinc-400">Analyzing code complexity...</p>
+                    ) : error ? (
+                      <p className="text-rose-400 text-xs">{error}</p>
                     ) : analysisResult ? (
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-4 text-xs font-mono">
-                          <div>Time: <span className="text-emerald-400 font-bold text-sm">{analysisResult.estimated_time_complexity}</span></div>
-                          <div>Space: <span className="text-indigo-400 font-bold text-sm">{analysisResult.estimated_space_complexity}</span></div>
+                      <div className="space-y-2.5">
+                        <div className="flex items-center gap-6 text-xs font-mono">
+                          <div>Time Complexity: <span className="text-emerald-400 font-bold text-sm">{analysisResult.estimated_time_complexity}</span></div>
+                          <div>Space Complexity: <span className="text-indigo-400 font-bold text-sm">{analysisResult.estimated_space_complexity}</span></div>
                         </div>
                         {analysisResult.explanation && (
                           <p className="text-zinc-300 text-xs leading-relaxed">{analysisResult.explanation}</p>
                         )}
+                        {analysisResult.bottlenecks && analysisResult.bottlenecks.length > 0 && (
+                          <div className="space-y-1 pt-1">
+                            <div className="text-[11px] uppercase tracking-wider text-zinc-400">Bottlenecks</div>
+                            {analysisResult.bottlenecks.map((b, idx) => (
+                              <div key={idx} className="text-xs text-amber-300 font-mono">
+                                Line {b.line}: {b.reason || b.construct || JSON.stringify(b)}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     ) : (
-                      <p className="text-zinc-500 italic">Click Diagnostics to analyze time & space complexity.</p>
+                      <p className="text-zinc-500 italic">Click Analyze or Diagnostics to inspect time & space complexity.</p>
                     )}
                   </div>
                 )}
