@@ -1,31 +1,77 @@
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 /**
- * Parses user code into structured flowchart blocks:
- * - Start / End: Terminal Oval
- * - For loop: Elongated Hexagon (preparation/loop) + Small Circle junction (loop exit)
- * - While / Do-While / all non-for loops: Decision Diamond
- * - If conditions: Decision Diamond
- * - Input / Output: Parallelogram
- * - Process / Assignment: Rectangle
+ * Wraps code text into up to 2 clean lines for flowchart boxes.
+ */
+function wrapLabel(raw, maxLineLen = 22) {
+  const clean = raw.replace(/[\{;]$/, '').trim()
+  if (clean.length <= maxLineLen) return [clean]
+
+  // Try to split near middle on a space or operator
+  const mid = Math.min(maxLineLen, Math.floor(clean.length / 2) + 4)
+  let splitIdx = clean.lastIndexOf(' ', mid)
+  if (splitIdx < 8) splitIdx = clean.indexOf(' ', maxLineLen - 6)
+  if (splitIdx === -1 || splitIdx > maxLineLen + 2) splitIdx = maxLineLen
+
+  const line1 = clean.slice(0, splitIdx).trim()
+  let line2 = clean.slice(splitIdx).trim()
+  if (line2.length > maxLineLen) {
+    line2 = line2.slice(0, maxLineLen - 2) + '..'
+  }
+  return line2 ? [line1, line2] : [line1]
+}
+
+function classifyStatement(text) {
+  if (/^return\b/.test(text) || /^exit\(/.test(text)) return 'term'
+  if (
+    text.includes('cin >>') ||
+    text.includes('scanf(') ||
+    text.includes('input(') ||
+    text.includes('.readLine(') ||
+    text.includes('.nextInt(') ||
+    text.includes('cout <<') ||
+    text.includes('printf(') ||
+    text.includes('print(') ||
+    text.includes('System.out.print')
+  ) {
+    return 'io'
+  }
+  return 'proc'
+}
+
+/**
+ * Scope-aware flowchart builder:
+ * - Tracks { ... } in C/C++/Java and indentation in Python
+ * - Expands `for (init; cond; step)` into: init -> cond? (Yes -> body -> step -> back to cond, No -> after loop)
+ * - Expands `while (cond)` into: cond? (Yes -> body -> back to cond, No -> after loop)
+ * - Expands `if (cond)` into: cond? (Yes -> body -> after if, No -> after if)
  */
 function parseCodeToFlowchart(code, language) {
   if (!code || !code.trim()) {
-    return [
-      { id: 'start', type: 'term', label: 'Start' },
-      { id: 'empty', type: 'proc', label: '// Type code in editor' },
-      { id: 'end', type: 'term', label: 'Stop' },
-    ]
+    return {
+      nodes: [
+        { id: 'start', type: 'term', lines: ['Start'] },
+        { id: 'empty', type: 'proc', lines: ['// Type code in editor'] },
+        { id: 'end', type: 'term', lines: ['Stop'] },
+      ],
+      edges: [
+        { from: 'start', to: 'empty' },
+        { from: 'empty', to: 'end' },
+      ],
+    }
   }
 
   const rawLines = code.split('\n')
-  const blocks = [{ id: 'start', type: 'term', label: 'Start' }]
-  let idCounter = 1
+  const isPython = language === 'python'
 
-  // Filter out comments, includes, package, using namespace, structural braces
-  const cleanLines = []
+  // Preprocess lines with brace/indent info
+  const stmts = []
+  let braceDepth = 0
+  let inMain = false
+
   for (let i = 0; i < rawLines.length; i++) {
-    const trimmed = rawLines[i].trim()
+    const raw = rawLines[i]
+    const trimmed = raw.trim()
     if (!trimmed) continue
     if (
       trimmed.startsWith('//') ||
@@ -38,213 +84,310 @@ function parseCodeToFlowchart(code, language) {
     ) {
       continue
     }
-    if (trimmed === '{' || trimmed === '}' || trimmed === '};') continue
+
     if (
-      trimmed === 'int main()' ||
-      trimmed === 'int main(void)' ||
-      trimmed === 'int main(void) {' ||
-      trimmed === 'public static void main(String[] args) {'
+      /^(int|void)\s+main\s*\(/.test(trimmed) ||
+      /^public\s+static\s+void\s+main\s*\(/.test(trimmed)
     ) {
+      inMain = true
+      if (trimmed.includes('{')) braceDepth++
       continue
     }
-    cleanLines.push({ text: trimmed, lineNum: i + 1 })
+
+    if (!isPython) {
+      if (trimmed === '{') {
+        braceDepth++
+        continue
+      }
+      if (trimmed === '}' || trimmed === '};') {
+        braceDepth = Math.max(0, braceDepth - 1)
+        stmts.push({ kind: 'close', depth: braceDepth, lineNum: i + 1 })
+        continue
+      }
+      const openCount = (trimmed.match(/\{/g) || []).length
+      const closeCount = (trimmed.match(/\}/g) || []).length
+      const cleanText = trimmed.replace(/^\}\s*/, '').replace(/\{$/, '').trim()
+      if (trimmed.startsWith('}')) {
+        braceDepth = Math.max(0, braceDepth - 1)
+        stmts.push({ kind: 'close', depth: braceDepth, lineNum: i + 1 })
+      }
+      if (cleanText) {
+        stmts.push({ kind: 'stmt', text: cleanText, depth: braceDepth, opensBlock: openCount > closeCount, lineNum: i + 1 })
+      }
+      braceDepth = Math.max(0, braceDepth + openCount - (trimmed.startsWith('}') ? closeCount - 1 : closeCount))
+    } else {
+      const indent = raw.search(/\S/)
+      stmts.push({ kind: 'stmt', text: trimmed, depth: indent, opensBlock: trimmed.endsWith(':'), lineNum: i + 1 })
+    }
   }
 
-  // Helper to trim and prevent text from overflowing its box
-  const formatLabel = (str, maxLen) => {
-    let clean = str.replace(/[\{;]$/, '').trim()
-    if (clean.length > maxLen) {
-      return clean.slice(0, maxLen - 2) + '..'
+  const nodes = [{ id: 'start', type: 'term', lines: ['Start'] }]
+  const edges = []
+  let idCounter = 1
+
+  // Stack of open control structures
+  const scopeStack = []
+  let prevNodes = [{ id: 'start', label: null }]
+
+  const linkFromPrev = (targetId) => {
+    for (const p of prevNodes) {
+      edges.push({ from: p.id, to: targetId, label: p.label, kind: p.kind || 'normal' })
     }
-    return clean
+    prevNodes = []
   }
 
-  for (let i = 0; i < cleanLines.length; i++) {
-    const { text, lineNum } = cleanLines[i]
-    const id = `node_${idCounter++}`
-
-    // 1. For Loop: Elongated Hexagon + Small Circle Exit
-    if (/^for\s*\(/.test(text) || /^for\s+\w+\s+in\s+/.test(text)) {
-      blocks.push({
-        id,
-        type: 'loop_hex',
-        label: formatLabel(text, 18),
-        raw: text,
-        lineNum,
-      })
-
-      // Small circle connector representing where the for loop completes / exits
-      blocks.push({
-        id: `loop_end_${id}`,
-        type: 'loop_exit_circle',
-        label: 'Loop Exit',
-        refLoopId: id,
-      })
-      continue
+  const closeTopScope = () => {
+    const scope = scopeStack.pop()
+    if (!scope) return
+    if (scope.type === 'for' || scope.type === 'while') {
+      // Optional increment step before looping back
+      if (scope.stepText) {
+        const stepId = `node_${idCounter++}`
+        nodes.push({ id: stepId, type: 'proc', lines: wrapLabel(scope.stepText, 20), lineNum: scope.lineNum })
+        linkFromPrev(stepId)
+        edges.push({ from: stepId, to: scope.condId, kind: 'loopback', depth: scopeStack.length })
+      } else {
+        for (const p of prevNodes) {
+          edges.push({ from: p.id, to: scope.condId, label: p.label, kind: 'loopback', depth: scopeStack.length })
+        }
+      }
+      // Next statement continues from the "No" branch of the condition diamond
+      prevNodes = [{ id: scope.condId, label: 'No', kind: 'no_bypass' }]
+    } else if (scope.type === 'if') {
+      prevNodes = [...prevNodes, { id: scope.condId, label: 'No', kind: 'no_bypass' }]
     }
-
-    // 2. Do-While Loop: Decision Diamond
-    if (/^do\s*\{/.test(text) || /^do\b/.test(text)) {
-      blocks.push({
-        id,
-        type: 'dec',
-        label: 'do-while loop',
-        raw: text,
-        lineNum,
-      })
-      continue
-    }
-
-    // 3. While Loop & All other loops: Decision Diamond (as requested)
-    if (/^while\s*\(/.test(text) || /^while\s+/.test(text) || /^\}\s*while\s*\(/.test(text)) {
-      blocks.push({
-        id,
-        type: 'dec',
-        label: formatLabel(text, 16),
-        raw: text,
-        lineNum,
-      })
-      continue
-    }
-
-    // 4. If / Elif / Else If Conditions: Decision Diamond
-    if (/^if\s*\(/.test(text) || /^if\s+/.test(text) || /^elif\s+/.test(text) || /^else\s*if\s*\(/.test(text)) {
-      blocks.push({
-        id,
-        type: 'dec',
-        label: formatLabel(text, 16),
-        raw: text,
-        lineNum,
-      })
-      continue
-    }
-
-    // 5. Input Statement: Parallelogram
-    if (
-      text.includes('cin >>') ||
-      text.includes('scanf(') ||
-      text.includes('input(') ||
-      text.includes('.readLine(') ||
-      text.includes('.nextInt(')
-    ) {
-      blocks.push({
-        id,
-        type: 'io',
-        label: formatLabel(`Input: ${text}`, 20),
-        raw: text,
-        lineNum,
-      })
-      continue
-    }
-
-    // 6. Output Statement: Parallelogram
-    if (
-      text.includes('cout <<') ||
-      text.includes('printf(') ||
-      text.includes('print(') ||
-      text.includes('System.out.print')
-    ) {
-      blocks.push({
-        id,
-        type: 'io',
-        label: formatLabel(`Output: ${text}`, 20),
-        raw: text,
-        lineNum,
-      })
-      continue
-    }
-
-    // 7. Return / Exit: Terminal Oval
-    if (/^return\b/.test(text) || /^exit\(/.test(text)) {
-      blocks.push({
-        id,
-        type: 'term',
-        label: formatLabel(text, 14),
-        lineNum,
-      })
-      continue
-    }
-
-    // 8. General Process / Computation: Rectangle
-    blocks.push({
-      id,
-      type: 'proc',
-      label: formatLabel(text, 22),
-      lineNum,
-    })
   }
 
-  // Ensure End terminal node
-  if (blocks[blocks.length - 1].type !== 'term') {
-    blocks.push({ id: 'end', type: 'term', label: 'Stop' })
+  for (let i = 0; i < stmts.length; i++) {
+    const item = stmts[i]
+    if (nodes.length >= 24) break
+
+    if (item.kind === 'close') {
+      while (scopeStack.length > 0 && scopeStack[scopeStack.length - 1].blockDepth >= item.depth) {
+        closeTopScope()
+      }
+      continue
+    }
+
+    // For Python, close scopes whose indent >= current indent
+    if (isPython) {
+      while (scopeStack.length > 0 && item.depth <= scopeStack[scopeStack.length - 1].headerDepth) {
+        closeTopScope()
+      }
+    }
+
+    const text = item.text
+
+    // 1. C/C++/Java `for (init; cond; step)`
+    const cForMatch = text.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)/)
+    if (cForMatch) {
+      const initStr = cForMatch[1].trim()
+      const condStr = cForMatch[2].trim() || 'true'
+      const stepStr = cForMatch[3].trim()
+
+      if (initStr) {
+        const initId = `node_${idCounter++}`
+        nodes.push({ id: initId, type: 'proc', lines: wrapLabel(initStr, 20), lineNum: item.lineNum })
+        linkFromPrev(initId)
+        prevNodes = [{ id: initId, label: null }]
+      }
+
+      const condId = `node_${idCounter++}`
+      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(`${condStr} ?`, 18), lineNum: item.lineNum })
+      linkFromPrev(condId)
+      prevNodes = [{ id: condId, label: 'Yes' }]
+
+      if (item.opensBlock) {
+        scopeStack.push({
+          type: 'for',
+          condId,
+          stepText: stepStr,
+          blockDepth: item.depth,
+          headerDepth: item.depth,
+          lineNum: item.lineNum,
+        })
+      } else if (i + 1 < stmts.length && stmts[i + 1].kind === 'stmt') {
+        // Single-line for body without braces
+        const bodyItem = stmts[++i]
+        const bodyId = `node_${idCounter++}`
+        nodes.push({ id: bodyId, type: classifyStatement(bodyItem.text), lines: wrapLabel(bodyItem.text, 22), lineNum: bodyItem.lineNum })
+        linkFromPrev(bodyId)
+        prevNodes = [{ id: bodyId, label: null }]
+        if (stepStr) {
+          const stepId = `node_${idCounter++}`
+          nodes.push({ id: stepId, type: 'proc', lines: wrapLabel(stepStr, 20), lineNum: item.lineNum })
+          linkFromPrev(stepId)
+          edges.push({ from: stepId, to: condId, kind: 'loopback', depth: scopeStack.length })
+        } else {
+          edges.push({ from: bodyId, to: condId, kind: 'loopback', depth: scopeStack.length })
+        }
+        prevNodes = [{ id: condId, label: 'No', kind: 'no_bypass' }]
+      }
+      continue
+    }
+
+    // 2. Python `for x in ...:` or C++ range-based `for (x : arr)`
+    if (/^for\s+/.test(text)) {
+      const condId = `node_${idCounter++}`
+      nodes.push({ id: condId, type: 'loop_hex', lines: wrapLabel(text.replace(/:$/, ''), 20), lineNum: item.lineNum })
+      linkFromPrev(condId)
+      prevNodes = [{ id: condId, label: 'next' }]
+      if (item.opensBlock) {
+        scopeStack.push({
+          type: 'for',
+          condId,
+          stepText: null,
+          blockDepth: item.depth,
+          headerDepth: item.depth,
+          lineNum: item.lineNum,
+        })
+      }
+      continue
+    }
+
+    // 3. `while (cond)`
+    const whileMatch = text.match(/^while\s*\((.+)\)/) || text.match(/^while\s+(.+):$/)
+    if (whileMatch) {
+      const condId = `node_${idCounter++}`
+      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(`${whileMatch[1].trim()} ?`, 18), lineNum: item.lineNum })
+      linkFromPrev(condId)
+      prevNodes = [{ id: condId, label: 'Yes' }]
+      if (item.opensBlock) {
+        scopeStack.push({ type: 'while', condId, stepText: null, blockDepth: item.depth, headerDepth: item.depth })
+      }
+      continue
+    }
+
+    // 4. `if (cond)`
+    const ifMatch = text.match(/^(?:else\s+)?if\s*\((.+)\)/) || text.match(/^(?:elif|if)\s+(.+):$/)
+    if (ifMatch) {
+      const condId = `node_${idCounter++}`
+      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(`${ifMatch[1].trim()} ?`, 18), lineNum: item.lineNum })
+      linkFromPrev(condId)
+      prevNodes = [{ id: condId, label: 'Yes' }]
+      if (item.opensBlock) {
+        scopeStack.push({ type: 'if', condId, blockDepth: item.depth, headerDepth: item.depth })
+      } else if (i + 1 < stmts.length && stmts[i + 1].kind === 'stmt') {
+        const bodyItem = stmts[++i]
+        const bodyId = `node_${idCounter++}`
+        nodes.push({ id: bodyId, type: classifyStatement(bodyItem.text), lines: wrapLabel(bodyItem.text, 22), lineNum: bodyItem.lineNum })
+        linkFromPrev(bodyId)
+        prevNodes = [
+          { id: bodyId, label: null },
+          { id: condId, label: 'No', kind: 'no_bypass' },
+        ]
+      }
+      continue
+    }
+
+    // Skip standalone `else` keyword line cleanly
+    if (/^else\b/.test(text)) continue
+
+    // 5. Regular statement (IO / Process / Return)
+    const stmtType = classifyStatement(text)
+    const stmtId = `node_${idCounter++}`
+    nodes.push({ id: stmtId, type: stmtType, lines: wrapLabel(text, 24), lineNum: item.lineNum })
+    linkFromPrev(stmtId)
+    prevNodes = [{ id: stmtId, label: null }]
   }
 
-  // Cap nodes to 18 to keep canvas clean and responsive
-  if (blocks.length > 18) {
-    const firstFew = blocks.slice(0, 16)
-    firstFew.push({ id: 'more', type: 'proc', label: '... and more steps' })
-    firstFew.push({ id: 'end', type: 'term', label: 'Stop' })
-    return firstFew
+  // Close any remaining open scopes (e.g. Python EOF)
+  while (scopeStack.length > 0) {
+    closeTopScope()
   }
 
-  return blocks
+  // End terminal node if last node isn't already return/Stop
+  if (nodes[nodes.length - 1].type !== 'term') {
+    const endId = 'end'
+    nodes.push({ id: endId, type: 'term', lines: ['Stop'] })
+    linkFromPrev(endId)
+  }
+
+  return { nodes, edges }
 }
 
-export default function FlowchartPanel({ code, language, isLight, accentColor = '{accentColor}' }) {
+export default function FlowchartPanel({ code, language, isLight, accentColor = '#a855f7' }) {
   const [zoom, setZoom] = useState(1)
-  const blocks = useMemo(() => parseCodeToFlowchart(code, language), [code, language])
+  const containerRef = useRef(null)
+  const { nodes, edges } = useMemo(() => parseCodeToFlowchart(code, language), [code, language])
 
-  // Canvas layout dimensions
-  const CANVAS_WIDTH = 380
-  const NODE_WIDTH = 210
-  const NODE_HEIGHT = 40
-  const SPACING_Y = 52
-  const TOP_PADDING = 36
+  const CANVAS_WIDTH = 360
+  const CENTER_X = CANVAS_WIDTH / 2
+  const SPACING_Y = 26
 
-  // Calculate coordinates with generous dimensions so no text ever spills out
   const layoutNodes = useMemo(() => {
-    let currentY = TOP_PADDING
-    return blocks.map((b) => {
-      let w = NODE_WIDTH
-      let h = NODE_HEIGHT
+    let currentY = 34
+    return nodes.map((b) => {
+      const twoLines = b.lines.length > 1
+      let w = 154
+      let h = twoLines ? 44 : 34
 
       if (b.type === 'term') {
-        w = 120
-        h = 34
+        w = 104
+        h = 30
       } else if (b.type === 'loop_hex') {
-        w = 230
-        h = 44
-      } else if (b.type === 'loop_exit_circle') {
-        w = 16
-        h = 16
+        w = 192
+        h = twoLines ? 46 : 38
       } else if (b.type === 'dec') {
-        // Wide and tall diamond box so text stays strictly inside the angled boundaries
-        w = 240
-        h = 56
+        w = 148
+        h = twoLines ? 66 : 56
       } else if (b.type === 'io') {
-        w = 220
-        h = 40
+        w = 178
+        h = twoLines ? 44 : 36
+      } else {
+        w = 166
+        h = twoLines ? 44 : 34
       }
 
-      const node = {
-        ...b,
-        cx: CANVAS_WIDTH / 2,
-        cy: currentY + h / 2,
-        w,
-        h,
-      }
-
-      currentY += h + (b.type === 'loop_exit_circle' ? 36 : SPACING_Y)
+      const node = { ...b, cx: CENTER_X, cy: currentY + h / 2, w, h }
+      currentY += h + SPACING_Y
       return node
     })
-  }, [blocks])
+  }, [nodes])
 
-  const totalHeight = Math.max(500, (layoutNodes[layoutNodes.length - 1]?.cy || 400) + 70)
+  const nodeMap = useMemo(() => {
+    const map = {}
+    layoutNodes.forEach((n) => {
+      map[n.id] = n
+    })
+    return map
+  }, [layoutNodes])
 
-  // Styling palette (matches human-crafted drafting board)
-  const strokeColor = isLight ? '#1e293b' : accentColor
+  const totalHeight = Math.max(420, (layoutNodes[layoutNodes.length - 1]?.cy || 360) + 54)
+
+  // Trackpad pinch-to-zoom (ctrlKey/metaKey + wheel)
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    const handleWheel = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault()
+        setZoom((z) => {
+          const next = z - e.deltaY * 0.006
+          return Math.min(2.2, Math.max(0.4, +next.toFixed(2)))
+        })
+      }
+    }
+    el.addEventListener('wheel', handleWheel, { passive: false })
+    return () => el.removeEventListener('wheel', handleWheel)
+  }, [])
+
+  const handleFit = () => {
+    const el = containerRef.current
+    if (!el) {
+      setZoom(1)
+      return
+    }
+    const availH = el.clientHeight - 24
+    const availW = el.clientWidth - 24
+    const fitZoom = Math.min(availH / totalHeight, availW / CANVAS_WIDTH, 1.15)
+    setZoom(Math.max(0.4, +fitZoom.toFixed(2)))
+  }
+
+  const strokeColor = isLight ? '#334155' : '#94a3b8'
   const fillColor = isLight ? '#ffffff' : '#110f1a'
   const textColor = isLight ? '#0f172a' : '#f1f5f9'
+  const labelColor = isLight ? '#64748b' : '#94a3b8'
 
   return (
     <div
@@ -277,27 +420,34 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
           </span>
         </div>
 
-        {/* Zoom Controls */}
+        {/* Zoom & Fit Controls */}
         <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
           <button
-            onClick={() => setZoom((z) => Math.max(0.6, z - 0.1))}
+            onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.1).toFixed(2)))}
             className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
             title="Zoom Out"
           >
             −
           </button>
-          <span className="text-[10px] font-mono w-8 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
+          <span className="text-[10px] font-mono w-9 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
           <button
-            onClick={() => setZoom((z) => Math.min(1.6, z + 0.1))}
+            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.1).toFixed(2)))}
             className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
             title="Zoom In"
           >
             +
           </button>
           <button
+            onClick={handleFit}
+            className={`px-1.5 h-6 rounded text-[10px] font-mono flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
+            title="Fit Flowchart to View"
+          >
+            Fit
+          </button>
+          <button
             onClick={() => setZoom(1)}
-            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer ml-0.5 transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
-            title="Reset Zoom"
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
+            title="Reset Zoom (100%)"
           >
             <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
@@ -307,114 +457,119 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
         </div>
       </div>
 
-      {/* SVG Canvas Container */}
-      <div className="flex-1 overflow-auto p-2 flex justify-center items-start">
-        <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: 'transform 0.15s ease' }}>
+      {/* SVG Canvas Container (Supports Trackpad Pinch-to-Zoom) */}
+      <div ref={containerRef} className="flex-1 overflow-auto p-2 flex justify-center items-start">
+        <div
+          style={{
+            width: CANVAS_WIDTH * zoom,
+            height: totalHeight * zoom,
+            transition: 'width 0.12s ease, height 0.12s ease',
+          }}
+        >
           <svg
             width={CANVAS_WIDTH}
             height={totalHeight}
             viewBox={`0 0 ${CANVAS_WIDTH} ${totalHeight}`}
+            style={{
+              transform: `scale(${zoom})`,
+              transformOrigin: 'top left',
+              transition: 'transform 0.12s ease',
+            }}
             className="overflow-visible"
           >
             <defs>
-              {/* Arrow Marker with exact tip alignment (refX=10 so point touches border exactly and never pokes into box) */}
-              <marker
-                id="fc-arrow"
-                viewBox="0 0 10 10"
-                refX="10"
-                refY="5"
-                markerWidth="6"
-                markerHeight="6"
-                orient="auto-start-reverse"
-              >
+              <marker id="fc-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill={strokeColor} />
+              </marker>
+              <marker id="fc-arrow-accent" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill={accentColor} />
               </marker>
             </defs>
 
-            {/* Connecting Flow Lines & Arrows */}
-            {layoutNodes.map((node, i) => {
-              if (i === layoutNodes.length - 1) return null
-              const next = layoutNodes[i + 1]
+            {/* Connecting Flow Edges */}
+            {edges.map((edge, idx) => {
+              const from = nodeMap[edge.from]
+              const to = nodeMap[edge.to]
+              if (!from || !to) return null
 
-              // Calculate exact perimeter exit and entry points
-              const startY = node.type === 'loop_exit_circle' ? node.cy + 8 : node.cy + node.h / 2
-              const endY = next.type === 'loop_exit_circle' ? next.cy - 8 - 1 : next.cy - next.h / 2 - 1
+              // 1. Loop-back arrow (left side)
+              if (edge.kind === 'loopback') {
+                const gutterX = Math.max(18, 44 - (edge.depth || 0) * 14)
+                const startX = from.cx - from.w / 2
+                const endX = to.cx - to.w / 2
+                return (
+                  <path
+                    key={`edge_${idx}`}
+                    d={`M ${startX} ${from.cy} L ${gutterX} ${from.cy} L ${gutterX} ${to.cy} L ${endX} ${to.cy}`}
+                    fill="none"
+                    stroke={accentColor}
+                    strokeWidth="1.6"
+                    markerEnd="url(#fc-arrow-accent)"
+                  />
+                )
+              }
 
+              // 2. "No" / False bypass arrow (right side around loop/if body)
+              if (edge.kind === 'no_bypass') {
+                const rightX = Math.min(CANVAS_WIDTH - 22, from.cx + from.w / 2 + 44)
+                const startX = from.cx + from.w / 2
+                const endX = to.cx + to.w / 2
+                return (
+                  <g key={`edge_${idx}`}>
+                    <path
+                      d={`M ${startX} ${from.cy} L ${rightX} ${from.cy} L ${rightX} ${to.cy} L ${endX} ${to.cy}`}
+                      fill="none"
+                      stroke={strokeColor}
+                      strokeWidth="1.5"
+                      markerEnd="url(#fc-arrow)"
+                    />
+                    <text
+                      x={startX + 12}
+                      y={from.cy - 6}
+                      fontSize="9.5"
+                      fontFamily="'JetBrains Mono', Consolas, monospace"
+                      fill={labelColor}
+                    >
+                      {edge.label || 'No'}
+                    </text>
+                  </g>
+                )
+              }
+
+              // 3. Direct top-to-bottom edge
+              const startY = from.cy + from.h / 2
+              const endY = to.cy - to.h / 2
               return (
-                <g key={`edge_${i}`}>
+                <g key={`edge_${idx}`}>
                   <line
-                    x1={node.cx}
+                    x1={from.cx}
                     y1={startY}
-                    x2={next.cx}
+                    x2={to.cx}
                     y2={endY}
                     stroke={strokeColor}
-                    strokeWidth="1.8"
+                    strokeWidth="1.6"
                     markerEnd="url(#fc-arrow)"
                   />
-
-                  {/* Branch label for decision diamond or loop */}
-                  {node.type === 'dec' && (
+                  {edge.label && (
                     <text
-                      x={node.cx + 8}
+                      x={from.cx + 8}
                       y={(startY + endY) / 2 + 3}
-                      fontSize="9"
+                      fontSize="9.5"
                       fontFamily="'JetBrains Mono', Consolas, monospace"
-                      fill={isLight ? '#64748b' : '#94a3b8'}
+                      fill={labelColor}
                     >
-                      True
-                    </text>
-                  )}
-                  {node.type === 'loop_hex' && (
-                    <text
-                      x={node.cx + 8}
-                      y={(startY + endY) / 2 + 3}
-                      fontSize="9"
-                      fontFamily="'JetBrains Mono', Consolas, monospace"
-                      fill="{accentColor}"
-                    >
-                      Loop body
+                      {edge.label}
                     </text>
                   )}
                 </g>
               )
             })}
 
-            {/* Dashed Loop-Back Arrows from Loop End Circles (○) to their For-Hexagon Left Tips */}
-            {(() => {
-              const hexStack = []
-              const pairs = []
-              layoutNodes.forEach((n) => {
-                if (n.type === 'loop_hex') {
-                  hexStack.push(n)
-                } else if (n.type === 'loop_exit_circle' && hexStack.length > 0) {
-                  const hex = hexStack.pop()
-                  pairs.push({ hex, circle: n, depth: hexStack.length })
-                }
-              })
-              return pairs.map(({ hex, circle, depth }, idx) => {
-                const gutterX = Math.max(12, 34 - depth * 12)
-                const hexLeftX = hex.cx - hex.w / 2
-                return (
-                  <path
-                    key={`loopback_${idx}`}
-                    d={`M ${circle.cx - 8} ${circle.cy} L ${gutterX} ${circle.cy} L ${gutterX} ${hex.cy} L ${hexLeftX} ${hex.cy}`}
-                    fill="none"
-                    stroke="{accentColor}"
-                    strokeWidth="1.6"
-                    strokeDasharray="5 4"
-                    markerEnd="url(#fc-arrow)"
-                  />
-                )
-              })
-            })()}
-
             {/* Flowchart Nodes */}
             {layoutNodes.map((node) => {
-              const { cx, cy, w, h, type, label } = node
-
+              const { cx, cy, w, h, type, lines } = node
               return (
                 <g key={node.id} className="cursor-pointer group">
-                  {/* 1. Terminal: Oval / Rounded Pill (Start / End) */}
                   {type === 'term' && (
                     <rect
                       x={cx - w / 2}
@@ -424,114 +579,73 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       rx={h / 2}
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="2"
-                      className="group-hover:stroke-purple-400 transition"
+                      strokeWidth="1.7"
                     />
                   )}
 
-                  {/* 2. For Loop: Elongated Hexagon (Preparation shape) */}
                   {type === 'loop_hex' && (
                     <polygon
-                      points={`
-                        ${cx - w / 2},${cy}
-                        ${cx - w / 2 + 16},${cy - h / 2}
-                        ${cx + w / 2 - 16},${cy - h / 2}
-                        ${cx + w / 2},${cy}
-                        ${cx + w / 2 - 16},${cy + h / 2}
-                        ${cx - w / 2 + 16},${cy + h / 2}
-                      `}
+                      points={`${cx - w / 2},${cy} ${cx - w / 2 + 14},${cy - h / 2} ${cx + w / 2 - 14},${cy - h / 2} ${cx + w / 2},${cy} ${cx + w / 2 - 14},${cy + h / 2} ${cx - w / 2 + 14},${cy + h / 2}`}
                       fill={fillColor}
-                      stroke="{accentColor}"
-                      strokeWidth="2"
-                      className="group-hover:stroke-purple-400 transition"
+                      stroke={accentColor}
+                      strokeWidth="1.8"
                     />
                   )}
 
-                  {/* 3. Small Circle: Loop Exit Junction (Matching user's sketch) */}
-                  {type === 'loop_exit_circle' && (
-                    <g>
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r="8"
-                        fill={fillColor}
-                        stroke="{accentColor}"
-                        strokeWidth="2"
-                        className="group-hover:fill-purple-500/20 transition"
-                      />
-                      <text
-                        x={cx + 14}
-                        y={cy}
-                        dominantBaseline="central"
-                        fontSize="9.5"
-                        fontFamily="'JetBrains Mono', Consolas, monospace"
-                        fill={isLight ? '#64748b' : '#94a3b8'}
-                      >
-                        for loop ends
-                      </text>
-                    </g>
-                  )}
-
-                  {/* 4. Decision Diamond: While / Do-While / All non-for loops / If */}
                   {type === 'dec' && (
                     <polygon
-                      points={`
-                        ${cx},${cy - h / 2}
-                        ${cx + w / 2},${cy}
-                        ${cx},${cy + h / 2}
-                        ${cx - w / 2},${cy}
-                      `}
+                      points={`${cx},${cy - h / 2} ${cx + w / 2},${cy} ${cx},${cy + h / 2} ${cx - w / 2},${cy}`}
                       fill={fillColor}
-                      stroke="#f59e0b"
-                      strokeWidth="2"
-                      className="group-hover:stroke-amber-300 transition"
+                      stroke={strokeColor}
+                      strokeWidth="1.7"
                     />
                   )}
 
-                  {/* 5. Input / Output: Parallelogram */}
                   {type === 'io' && (
                     <polygon
-                      points={`
-                        ${cx - w / 2 + 14},${cy - h / 2}
-                        ${cx + w / 2},${cy - h / 2}
-                        ${cx + w / 2 - 14},${cy + h / 2}
-                        ${cx - w / 2},${cy + h / 2}
-                      `}
+                      points={`${cx - w / 2 + 12},${cy - h / 2} ${cx + w / 2},${cy - h / 2} ${cx + w / 2 - 12},${cy + h / 2} ${cx - w / 2},${cy + h / 2}`}
                       fill={fillColor}
-                      stroke="#10b981"
-                      strokeWidth="2"
-                      className="group-hover:stroke-emerald-300 transition"
+                      stroke={strokeColor}
+                      strokeWidth="1.7"
                     />
                   )}
 
-                  {/* 6. Process / Computation: Rectangle */}
                   {type === 'proc' && (
                     <rect
                       x={cx - w / 2}
                       y={cy - h / 2}
                       width={w}
                       height={h}
-                      rx="6"
+                      rx="5"
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="1.8"
-                      className="group-hover:stroke-purple-400 transition"
+                      strokeWidth="1.7"
                     />
                   )}
 
-                  {/* Text Label: Strictly centered vertically & horizontally with no overflow */}
-                  {type !== 'loop_exit_circle' && (
+                  {lines.length === 1 ? (
                     <text
                       x={cx}
                       y={cy}
                       textAnchor="middle"
                       dominantBaseline="central"
+                      fill={textColor}
                       fontSize="10"
                       fontFamily="'JetBrains Mono', Consolas, monospace"
-                      fill={textColor}
-                      fontWeight={type === 'term' || type === 'loop_hex' ? '600' : '400'}
                     >
-                      {label}
+                      {lines[0]}
+                    </text>
+                  ) : (
+                    <text
+                      x={cx}
+                      y={cy}
+                      textAnchor="middle"
+                      fill={textColor}
+                      fontSize="9.5"
+                      fontFamily="'JetBrains Mono', Consolas, monospace"
+                    >
+                      <tspan x={cx} dy="-0.35em">{lines[0]}</tspan>
+                      <tspan x={cx} dy="1.25em">{lines[1]}</tspan>
                     </text>
                   )}
                 </g>
@@ -541,16 +655,12 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
         </div>
       </div>
 
-      {/* Footer Legend */}
-      <div className={`p-2 border-t text-[10px] font-mono flex items-center justify-between shrink-0 ${isLight ? 'bg-slate-100 border-slate-200 text-slate-500' : 'bg-[#050505] border-zinc-800 text-zinc-500'}`}>
-        <div className="flex items-center gap-2">
-          <span>⬡ for loop</span>
-          <span>•</span>
-          <span>◇ while/if</span>
-          <span>•</span>
-          <span>◯ loop end</span>
-        </div>
-        <span>{blocks.length} nodes</span>
+      {/* Bottom Legend Bar */}
+      <div className={`h-7 border-t px-3 flex items-center justify-between text-[10px] font-mono shrink-0 ${
+        isLight ? 'bg-[#f4f4f0]/90 border-stone-200 text-stone-500' : 'bg-[#11141a]/90 border-white/[0.08] text-zinc-500'
+      }`}>
+        <span>○ Start/Stop • □ Step • ◇ Decision • ▱ I/O</span>
+        <span>{layoutNodes.length} nodes</span>
       </div>
     </div>
   )

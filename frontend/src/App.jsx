@@ -348,6 +348,10 @@ export default function App() {
     setTerminalInputVal('')
   }
 
+  useEffect(() => {
+    terminalBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [terminalLogs])
+
   const handleTerminalKill = () => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'kill' }))
