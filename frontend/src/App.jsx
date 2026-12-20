@@ -377,7 +377,7 @@ export default function App() {
           'editorLineNumber.foreground': '#4b5563',
           'editorLineNumber.activeForeground': '#ffffff',
           'editor.lineHighlightBackground': '#111111',
-          'editorCursor.foreground': '#38bdf8',
+          'editorCursor.foreground': '#a855f7',
           'editorWhitespace.foreground': '#222222',
         },
       })
@@ -393,7 +393,7 @@ export default function App() {
           'editorLineNumber.foreground': '#94a3b8',
           'editorLineNumber.activeForeground': '#0f172a',
           'editor.lineHighlightBackground': '#f8fafc',
-          'editorCursor.foreground': '#2563eb',
+          'editorCursor.foreground': '#9333ea',
         },
       })
     }
@@ -543,7 +543,7 @@ export default function App() {
             title="Explorer (Files)"
           >
             {activeActivityTab === 'files' && showSidebar && (
-              <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-blue-500 rounded-r" />
+              <span className="absolute left-0 top-1 bottom-1 w-0.5 bg-purple-500 rounded-r" />
             )}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -652,11 +652,11 @@ export default function App() {
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-blue-500" />
+                      <span className="absolute left-0 top-0 bottom-0 w-0.5 bg-purple-500" />
                     )}
                     <div className="flex items-center gap-2 truncate">
                       <span className={`text-[10px] uppercase font-bold ${
-                        f.ext === 'py' ? 'text-amber-400' : (f.ext === 'cpp' ? 'text-blue-400' : 'text-emerald-400')
+                        f.ext === 'py' ? 'text-amber-400' : (f.ext === 'cpp' ? 'text-purple-400' : 'text-emerald-400')
                       }`}>
                         {f.ext}
                       </span>
@@ -689,10 +689,10 @@ export default function App() {
           <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
             {/* Active Tab */}
             <div className="flex items-center">
-              <div className={`flex items-center gap-2 px-3 py-1.5 border-t-2 border-blue-500 font-mono text-xs cursor-pointer ${
+              <div className={`flex items-center gap-2 px-3 py-1.5 border-t-2 border-purple-500 font-mono text-xs cursor-pointer ${
                 isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
               }`}>
-                <span className="text-[10px] uppercase font-bold text-blue-500">{activeFile.ext}</span>
+                <span className="text-[10px] uppercase font-bold text-purple-500">{activeFile.ext}</span>
                 <span>{activeFile.name}</span>
                 <span
                   onClick={(e) => handleCloseFile(activeFile.id, e)}
@@ -710,8 +710,8 @@ export default function App() {
                 className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium border ${
                   showFlowchartPanel
                     ? isLight
-                      ? 'bg-blue-50 text-blue-700 border-blue-200'
-                      : 'bg-blue-500/10 text-blue-400 border-blue-500/25'
+                      ? 'bg-purple-50 text-purple-700 border-purple-200'
+                      : 'bg-purple-500/10 text-purple-400 border-purple-500/25'
                     : 'border-transparent hover:border-white/[0.08]'
                 }`}
                 title="Toggle Live Code Flowchart"
@@ -802,7 +802,7 @@ export default function App() {
               <button
                 onClick={handleRun}
                 disabled={running}
-                className="bg-[#2563eb] hover:bg-[#1d4ed8] text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15"
+                className="bg-[#9333ea] hover:bg-[#7e22ce] text-white font-semibold px-3.5 py-1 rounded-md text-xs flex items-center gap-1.5 cursor-pointer shadow-xs transition disabled:opacity-50 border border-white/15"
               >
                 {running ? (
                   <span className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -822,14 +822,14 @@ export default function App() {
                 }}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded text-xs transition cursor-pointer font-medium ${
                   bottomTab === 'input' && !isBottomCollapsed
-                    ? 'text-blue-400 bg-blue-500/10 border border-blue-500/30'
+                    ? 'text-purple-400 bg-purple-500/10 border border-purple-500/30'
                     : 'text-zinc-400 hover:text-white hover:bg-white/5'
                 }`}
               >
                 <span>{bottomTab === 'input' && !isBottomCollapsed ? '⌄' : '❯'}</span>
                 <span>Input</span>
                 {customInput.trim() && (
-                  <span className="text-[9px] px-1 py-0.2 rounded bg-blue-600 text-white font-mono font-bold">
+                  <span className="text-[9px] px-1 py-0.2 rounded bg-purple-600 text-white font-mono font-bold">
                     {customInput.trim().split('\n').length}L
                   </span>
                 )}
@@ -965,7 +965,7 @@ export default function App() {
                       </pre>
                     ) : (
                       <p className="text-zinc-500 italic select-none py-6">
-                        Press Run or ⌘↵ to compile and execute code. Output appears here in white.
+                        Press Run or {isMac ? '⌘ ↵' : 'Ctrl+Enter'} to compile and execute code. Output appears here in white.
                       </p>
                     )}
 
@@ -1039,7 +1039,7 @@ export default function App() {
                           setBottomTab('output')
                           handleRun()
                         }}
-                        className="px-3 py-1 bg-blue-600 hover:bg-blue-500 text-white rounded font-mono text-xs cursor-pointer shadow-xs"
+                        className="px-3 py-1 bg-purple-600 hover:bg-purple-500 text-white rounded font-mono text-xs cursor-pointer shadow-xs"
                       >
                         Run with STDIN ▶
                       </button>
@@ -1077,7 +1077,7 @@ export default function App() {
         isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
       }`}>
         <div className="flex items-center gap-3">
-          <span className="font-semibold text-blue-400">{currentLangConfig.label}</span>
+          <span className="font-semibold text-purple-400">{currentLangConfig.label}</span>
           <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
           <span>Spaces: 4</span>
           <span>UTF-8</span>

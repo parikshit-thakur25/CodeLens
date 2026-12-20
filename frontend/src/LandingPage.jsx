@@ -116,29 +116,29 @@ export default function LandingPage({ onLaunchStudio }) {
     },
     signal: {
       id: 'signal',
-      name: 'Violet Pro',
-      desc: 'High-contrast studio dark with deep violet accents',
-      accent: '#8b5cf6',
+      name: 'Indigo Pro',
+      desc: 'High-contrast studio dark with deep indigo accents',
+      accent: '#6366f1',
       bg: '#0d0b14',
       surface: '#141122',
       border: '#2d2548',
       text: '#eff1f5',
       muted: '#9ca3af',
       keyword: '#f472b6',
-      activeLine: 'rgba(139, 92, 246, 0.18)',
+      activeLine: 'rgba(99, 102, 241, 0.18)',
     },
     obsidian: {
       id: 'obsidian',
       name: 'Obsidian Jet',
-      desc: 'OLED pitch-black with cyan syntax markers',
-      accent: '#06b6d4',
+      desc: 'OLED pitch-black with crisp silver-slate markers',
+      accent: '#94a3b8',
       bg: '#000000',
       surface: '#090a0d',
       border: '#222633',
       text: '#f8fafc',
       muted: '#94a3b8',
-      keyword: '#38bdf8',
-      activeLine: 'rgba(6, 182, 212, 0.16)',
+      keyword: '#cbd5e1',
+      activeLine: 'rgba(148, 163, 184, 0.16)',
     },
     emerald: {
       id: 'emerald',
@@ -970,12 +970,12 @@ public static int fib(int n) {
                       key={p.id}
                       type="button"
                       onClick={() => setPreviewPalette(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs cl-mono border cursor-pointer transition flex items-center gap-2 ${
+                      className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition flex items-center gap-2 ${
                         active
                           ? 'text-white font-semibold'
                           : isDark
-                          ? 'border-purple-500/20 bg-[#0a0910] text-zinc-400 hover:text-zinc-200'
-                          : 'border-stone-200 bg-white text-stone-600 hover:text-stone-900'
+                          ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
+                          : 'border border-stone-200 bg-white text-stone-600 hover:text-stone-900'
                       }`}
                       style={{
                         borderColor: active ? p.accent : undefined,
