@@ -306,7 +306,7 @@ function parseCodeToFlowchart(code, language) {
   return { nodes, edges }
 }
 
-export default function FlowchartPanel({ code, language, isLight, accentColor = '#a855f7' }) {
+export default function FlowchartPanel({ code, language, isLight, accentColor = '#e4e4e7' }) {
   const [zoom, setZoom] = useState(1)
   const containerRef = useRef(null)
   const { nodes, edges } = useMemo(() => parseCodeToFlowchart(code, language), [code, language])

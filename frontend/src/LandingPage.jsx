@@ -477,9 +477,11 @@ public static int fib(int n) {
                       }}
                       className={`px-3 py-1 rounded-md text-xs cl-mono cursor-pointer transition border ${
                         active
-                          ? 'bg-purple-600 text-white border-purple-500 font-semibold'
+                          ? isDark
+                            ? 'bg-zinc-100 text-black border-white font-semibold'
+                            : 'bg-zinc-900 text-white border-zinc-900 font-semibold'
                           : isDark
-                          ? 'bg-[#000000] text-zinc-400 border-purple-500/20 hover:text-zinc-200'
+                          ? 'bg-[#000000] text-zinc-400 border-white/[0.12] hover:text-zinc-200'
                           : 'bg-white text-stone-600 border-stone-200 hover:text-stone-900'
                       }`}
                     >
@@ -501,7 +503,9 @@ public static int fib(int n) {
                       setIsPlaying(!isPlaying)
                     }
                   }}
-                  className="px-3.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer transition flex items-center gap-1.5"
+                  className={`px-3.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition flex items-center gap-1.5 ${
+                    isDark ? 'bg-zinc-100 hover:bg-white text-black' : 'bg-zinc-900 hover:bg-zinc-800 text-white'
+                  }`}
                 >
                   <span>{isPlaying ? 'Pause' : stepIdx >= STEPS.length - 1 ? 'Run Again' : 'Run Trace'}</span>
                 </button>
@@ -514,7 +518,7 @@ public static int fib(int n) {
                     setStepIdx((p) => Math.max(0, p - 1))
                   }}
                   className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer disabled:opacity-40 transition ${
-                    isDark ? 'border-purple-500/25 bg-[#000000] hover:bg-purple-500/15' : 'border-stone-200 bg-white hover:bg-stone-100'
+                    isDark ? 'border-white/[0.12] bg-[#000000] hover:bg-white/[0.08]' : 'border-stone-200 bg-white hover:bg-stone-100'
                   }`}
                   title="Step Back"
                 >
@@ -529,7 +533,7 @@ public static int fib(int n) {
                     setStepIdx((p) => Math.min(STEPS.length - 1, p + 1))
                   }}
                   className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer disabled:opacity-40 transition ${
-                    isDark ? 'border-purple-500/25 bg-[#000000] hover:bg-purple-500/15' : 'border-stone-200 bg-white hover:bg-stone-100'
+                    isDark ? 'border-white/[0.12] bg-[#000000] hover:bg-white/[0.08]' : 'border-stone-200 bg-white hover:bg-stone-100'
                   }`}
                   title="Step Forward"
                 >
@@ -565,8 +569,8 @@ public static int fib(int n) {
                         className={`flex items-center justify-between px-2.5 py-0.5 rounded transition-colors ${
                           isLineActive
                             ? isDark
-                              ? 'bg-purple-500/20 text-white'
-                              : 'bg-purple-50 text-purple-950'
+                              ? 'bg-white/[0.12] text-white'
+                              : 'bg-zinc-200/80 text-zinc-950'
                             : isDark
                             ? 'text-zinc-300'
                             : 'text-stone-700'
@@ -580,7 +584,7 @@ public static int fib(int n) {
                         </div>
                         {hitCount > 0 && (
                           <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
-                            isDark ? 'bg-purple-500/20 text-purple-300' : 'bg-purple-100 text-purple-700'
+                            isDark ? 'bg-white/[0.1] text-zinc-200' : 'bg-zinc-200 text-zinc-800'
                           }`}>
                             ×{hitCount}
                           </span>
@@ -605,7 +609,7 @@ public static int fib(int n) {
                       <span className={isDark ? 'text-zinc-600' : 'text-stone-400'}>awaiting execution...</span>
                     )}
                   </div>
-                  <p className={`text-xs cl-mono pt-1 ${isDark ? 'text-purple-400' : 'text-purple-700'}`}>
+                  <p className={`text-xs cl-mono pt-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
                     {currentStep.say}
                   </p>
                 </div>
@@ -616,10 +620,10 @@ public static int fib(int n) {
                 <svg className="w-full max-w-[380px] max-h-[395px] h-auto" viewBox="0 0 490 536" role="group" aria-label="Interactive Flowchart">
                   <defs>
                     <marker id="cl-arr-idle" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#584c73' : '#94a3b8'} />
+                      <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#52525b' : '#94a3b8'} />
                     </marker>
                     <marker id="cl-arr-hot" viewBox="0 0 8 8" refX="8" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                      <path d="M0 0 L8 4 L0 8 Z" fill="#a855f7" />
+                      <path d="M0 0 L8 4 L0 8 Z" fill={isDark ? '#ffffff' : '#18181b'} />
                     </marker>
                   </defs>
 
@@ -642,7 +646,7 @@ public static int fib(int n) {
                         <path
                           key={edge.key}
                           d={edge.d}
-                          stroke={active ? '#a855f7' : isDark ? '#4c4066' : '#94a3b8'}
+                          stroke={active ? (isDark ? '#ffffff' : '#18181b') : isDark ? '#52525b' : '#94a3b8'}
                           strokeWidth={active ? '2.1' : '1.6'}
                           fill="none"
                           markerEnd={active ? 'url(#cl-arr-hot)' : 'url(#cl-arr-idle)'}
@@ -660,9 +664,9 @@ public static int fib(int n) {
                     {Object.values(NODES).map((node) => {
                       const isNodeActive = currentStep.id === node.id
                       const ranCount = counts[node.id] || 0
-                      const nodeFill = isNodeActive ? '#9333ea' : isDark ? '#0d0b14' : '#ffffff'
-                      const nodeStroke = isNodeActive ? '#c084fc' : ranCount > 0 ? '#a855f7' : isDark ? '#3a2d54' : '#cbd5e1'
-                      const nodeText = isNodeActive ? '#ffffff' : isDark ? '#f1f5f9' : '#0f172a'
+                      const nodeFill = isNodeActive ? (isDark ? '#ffffff' : '#18181b') : isDark ? '#09090b' : '#ffffff'
+                      const nodeStroke = isNodeActive ? (isDark ? '#ffffff' : '#18181b') : ranCount > 0 ? (isDark ? '#a1a1aa' : '#52525b') : isDark ? '#3f3f46' : '#cbd5e1'
+                      const nodeText = isNodeActive ? (isDark ? '#000000' : '#ffffff') : isDark ? '#f4f4f5' : '#0f172a'
 
                       return (
                         <g key={node.id}>
@@ -726,8 +730,8 @@ public static int fib(int n) {
                           </text>
                           {ranCount > 0 && node.id !== 'start' && node.id !== 'end' && (
                             <g transform={`translate(${node.cx + node.w / 2 - 8}, ${node.cy - node.h / 2 - 6})`}>
-                              <rect width="22" height="15" rx="3" fill={isDark ? '#1f1235' : '#f3e8ff'} stroke="#a855f7" strokeWidth="1" />
-                              <text x="11" y="11" textAnchor="middle" fontSize="10" fontFamily="JetBrains Mono" fill={isDark ? '#d8b4fe' : '#7e22ce'}>
+                              <rect width="22" height="15" rx="3" fill={isDark ? '#18181b' : '#f4f4f5'} stroke={isDark ? '#71717a' : '#a1a1aa'} strokeWidth="1" />
+                              <text x="11" y="11" textAnchor="middle" fontSize="10" fontFamily="JetBrains Mono" fill={isDark ? '#e4e4e7' : '#27272a'}>
                                 ×{ranCount}
                               </text>
                             </g>
@@ -747,7 +751,7 @@ public static int fib(int n) {
         {/* 3. Capabilities — Borderless Editorial Grid */}
         <section id="capabilities" className="py-16">
           <div className="mb-12 max-w-2xl space-y-2">
-            <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Capabilities</span>
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Capabilities</span>
             <h2 className="text-3xl font-bold tracking-tight">Built for clarity, zero setup required.</h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
               Everything from multi-language execution to AST complexity and live flowchart tracing lives inside one fast browser workspace.
@@ -758,10 +762,10 @@ public static int fib(int n) {
             {CAPABILITIES.map((cap) => (
               <div key={cap.tag} className="group space-y-2.5">
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg transition ${isDark ? 'bg-purple-500/10 text-purple-400 group-hover:bg-purple-500/20' : 'bg-purple-50 text-purple-600'}`}>
+                  <div className={`p-2 rounded-lg transition ${isDark ? 'bg-white/[0.06] text-zinc-200 group-hover:bg-white/[0.12]' : 'bg-zinc-100 text-zinc-800'}`}>
                     {cap.icon}
                   </div>
-                  <span className="text-[11px] cl-mono text-purple-400/90 tracking-wider">{cap.tag}</span>
+                  <span className={`text-[11px] cl-mono tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{cap.tag}</span>
                 </div>
                 <h3 className="text-lg font-semibold tracking-tight">{cap.title}</h3>
                 <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
@@ -777,7 +781,7 @@ public static int fib(int n) {
         {/* 4. Static Time & Space Complexity Diagnostics (Seamless) */}
         <section id="complexity" className="py-16">
           <div className="mb-8 max-w-2xl space-y-2">
-            <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Algorithmic Analysis</span>
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Algorithmic Analysis</span>
             <h2 className="text-3xl font-bold tracking-tight">Static Time &amp; Space Complexity</h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
               CodeLens parses structural AST syntax to calculate worst-case Big-O bounds and highlight bottlenecks line by line.
@@ -794,7 +798,9 @@ public static int fib(int n) {
                     onClick={() => setActiveComplexityExample(idx)}
                     className={`px-3 py-1.5 rounded-lg text-xs cl-mono transition cursor-pointer ${
                       activeComplexityExample === idx
-                        ? 'bg-purple-600 text-white font-semibold'
+                        ? isDark
+                          ? 'bg-zinc-100 text-black font-semibold'
+                          : 'bg-zinc-900 text-white font-semibold'
                         : isDark
                         ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
                         : 'bg-black/[0.04] text-stone-600 hover:text-stone-900 hover:bg-black/[0.08]'
@@ -809,7 +815,7 @@ public static int fib(int n) {
                 type="button"
                 onClick={onLaunchStudio}
                 className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition ${
-                  isDark ? 'text-purple-300 hover:text-purple-200 hover:bg-purple-500/10' : 'text-purple-700 hover:bg-purple-50'
+                  isDark ? 'text-zinc-200 hover:text-white hover:bg-white/[0.08]' : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
               >
                 Analyze in Studio →
@@ -820,7 +826,7 @@ public static int fib(int n) {
               <div className={`lg:col-span-7 rounded-xl overflow-hidden ${isDark ? 'bg-black/55' : 'bg-white/75'}`}>
                 <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.06] text-zinc-400' : 'border-black/[0.06] text-stone-500'}`}>
                   <span>{curEx.file}</span>
-                  <span className="text-purple-500 font-semibold">{curEx.lang}</span>
+                  <span className={`font-semibold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{curEx.lang}</span>
                 </div>
                 <pre className="p-4 cl-mono text-xs leading-relaxed overflow-x-auto whitespace-pre">
                   {curEx.code}
@@ -837,13 +843,13 @@ public static int fib(int n) {
 
                   <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
-                    <span className="text-2xl font-bold cl-mono text-purple-500 block">{curEx.space}</span>
+                    <span className={`text-2xl font-bold cl-mono block ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>{curEx.space}</span>
                     <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
                 <div className={`p-3.5 rounded-xl text-xs space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
-                  <span className="font-semibold text-purple-500 block">AST Structural Insight:</span>
+                  <span className={`font-semibold block ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>AST Structural Insight:</span>
                   <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
@@ -879,7 +885,7 @@ public static int fib(int n) {
         <section id="themes" className="py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
-              <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Studio Themes</span>
+              <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Studio Themes</span>
               <h2 className="text-3xl font-bold tracking-tight">Crafted for long coding sessions.</h2>
               <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
                 Preview high-contrast studio palettes below, or switch Dark &amp; Light mode inside the Studio anytime with <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">⌘P</kbd> / <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">Ctrl+P</kbd>.
@@ -957,7 +963,11 @@ public static int fib(int n) {
             <button
               type="button"
               onClick={onLaunchStudio}
-              className="px-6 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer transition shadow-sm border border-purple-400/25"
+              className={`px-6 py-2.5 rounded-lg text-sm font-semibold cursor-pointer transition shadow-sm border ${
+                isDark
+                  ? 'bg-zinc-100 hover:bg-white text-black border-white/20'
+                  : 'bg-zinc-900 hover:bg-zinc-800 text-white border-zinc-900'
+              }`}
             >
               Launch Studio →
             </button>
