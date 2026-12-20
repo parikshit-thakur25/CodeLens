@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import './codelens-crafted.css'
 
-function PurpleMeshNetwork() {
+function PurpleMeshNetwork({ isDark }) {
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -42,8 +42,10 @@ function PurpleMeshNetwork() {
           const dy = a.y - b.y
           const dist = Math.hypot(dx, dy)
           if (dist < 155) {
-            const alpha = (1 - dist / 155) * 0.24
-            ctx.strokeStyle = `rgba(168, 85, 247, ${alpha.toFixed(3)})`
+            const alpha = (1 - dist / 155) * (isDark ? 0.24 : 0.14)
+            ctx.strokeStyle = isDark
+              ? `rgba(168, 85, 247, ${alpha.toFixed(3)})`
+              : `rgba(126, 34, 206, ${alpha.toFixed(3)})`
             ctx.lineWidth = 0.85
             ctx.beginPath()
             ctx.moveTo(a.x, a.y)
@@ -52,7 +54,7 @@ function PurpleMeshNetwork() {
           }
         }
 
-        ctx.fillStyle = 'rgba(192, 132, 252, 0.65)'
+        ctx.fillStyle = isDark ? 'rgba(192, 132, 252, 0.65)' : 'rgba(126, 34, 206, 0.38)'
         ctx.beginPath()
         ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2)
         ctx.fill()
@@ -65,7 +67,7 @@ function PurpleMeshNetwork() {
       cancelAnimationFrame(animId)
       window.removeEventListener('resize', handleResize)
     }
-  }, [])
+  }, [isDark])
 
   return (
     <canvas
@@ -424,10 +426,10 @@ public static int fib(int n) {
   const activePal = PALETTES[previewPalette]
 
   return (
-    <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#fafaf8] text-stone-900'}`}>
-      {isDark && <PurpleMeshNetwork />}
+    <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#ffffff] text-stone-900'}`}>
+      <PurpleMeshNetwork isDark={isDark} />
       {/* Top Sticky Navigation */}
-      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/65' : 'bg-[#fafaf8]/85 border-b border-stone-200'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/65' : 'bg-[#ffffff]/70'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -520,7 +522,7 @@ public static int fib(int n) {
         <section id="workbench" className="pb-14">
           <div className={`rounded-2xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
             {/* Workbench Top Toolbar */}
-            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.06]' : 'bg-[#f4f4f0] border-b border-stone-200'}`}>
+            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.06]' : 'border-b border-black/[0.06]'}`}>
               {/* Language Switcher Pills */}
               <div className="flex items-center gap-1.5">
                 {['py', 'c', 'cpp'].map((langKey) => {
@@ -613,7 +615,7 @@ public static int fib(int n) {
             {/* 2-Column Interactive Split: Code & Output (Left) + Flowchart Maker (Right) */}
             <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left: Code + Console Output */}
-              <div className={`md:col-span-5 flex flex-col justify-between ${isDark ? 'bg-black/45 md:border-r md:border-white/[0.06]' : 'bg-white border-b md:border-b-0 md:border-r border-stone-200'}`}>
+              <div className={`md:col-span-5 flex flex-col justify-between ${isDark ? 'bg-black/45 md:border-r md:border-white/[0.06]' : 'bg-white/55 md:border-r md:border-black/[0.06]'}`}>
                 <div className="p-3.5 space-y-1 cl-mono text-[12.5px] leading-5 overflow-x-auto">
                   {LANGS[selectedLang].lines.map((ln) => {
                     const isLineActive = ln.node === currentStep.id
@@ -650,7 +652,7 @@ public static int fib(int n) {
                 </div>
 
                 {/* Output & Step Readout */}
-                <div className={`p-3.5 border-t space-y-1.5 ${isDark ? 'border-white/[0.06] bg-transparent' : 'border-stone-200 bg-[#fafaf8]'}`}>
+                <div className={`p-3.5 border-t space-y-1.5 ${isDark ? 'border-white/[0.06] bg-transparent' : 'border-black/[0.06] bg-transparent'}`}>
                   <div className="flex items-center justify-between text-[11px] cl-mono">
                     <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
                     <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
@@ -857,7 +859,7 @@ public static int fib(int n) {
           </div>
 
           <div className={`rounded-2xl p-4 md:p-6 space-y-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
-            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-stone-200'}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.06]'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 {COMPLEXITY_EXAMPLES.map((ex, idx) => (
                   <button
@@ -869,7 +871,7 @@ public static int fib(int n) {
                         ? 'bg-purple-600 text-white font-semibold'
                         : isDark
                         ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
-                        : 'bg-[#fafaf8] text-stone-600 hover:text-stone-900 border border-stone-200'
+                        : 'bg-black/[0.04] text-stone-600 hover:text-stone-900 hover:bg-black/[0.08]'
                     }`}
                   >
                     {ex.title} ({ex.lang})
@@ -881,7 +883,7 @@ public static int fib(int n) {
                 type="button"
                 onClick={onLaunchStudio}
                 className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition ${
-                  isDark ? 'text-purple-300 hover:text-purple-200 hover:bg-purple-500/10' : 'text-stone-800 hover:bg-stone-100'
+                  isDark ? 'text-purple-300 hover:text-purple-200 hover:bg-purple-500/10' : 'text-purple-700 hover:bg-purple-50'
                 }`}
               >
                 Analyze in Studio →
@@ -889,10 +891,10 @@ public static int fib(int n) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className={`lg:col-span-7 rounded-xl overflow-hidden ${isDark ? 'bg-black/55' : 'bg-[#fafaf8] border border-stone-200'}`}>
-                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.06] text-zinc-400' : 'border-stone-200 text-stone-500'}`}>
+              <div className={`lg:col-span-7 rounded-xl overflow-hidden ${isDark ? 'bg-black/55' : 'bg-white/75'}`}>
+                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.06] text-zinc-400' : 'border-black/[0.06] text-stone-500'}`}>
                   <span>{curEx.file}</span>
-                  <span className="text-purple-400 font-semibold">{curEx.lang}</span>
+                  <span className="text-purple-500 font-semibold">{curEx.lang}</span>
                 </div>
                 <pre className="p-4 cl-mono text-xs leading-relaxed overflow-x-auto whitespace-pre">
                   {curEx.code}
@@ -901,25 +903,25 @@ public static int fib(int n) {
 
               <div className="lg:col-span-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Time Complexity</span>
                     <span className="text-2xl font-bold cl-mono text-emerald-500 block">{curEx.time}</span>
                     <span className="text-[11px] text-zinc-500 block">Worst-case asymptotic</span>
                   </div>
 
-                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
-                    <span className="text-2xl font-bold cl-mono text-purple-400 block">{curEx.space}</span>
+                    <span className="text-2xl font-bold cl-mono text-purple-500 block">{curEx.space}</span>
                     <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
-                <div className={`p-3.5 rounded-xl text-xs space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
-                  <span className="font-semibold text-purple-400 block">AST Structural Insight:</span>
+                <div className={`p-3.5 rounded-xl text-xs space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
+                  <span className="font-semibold text-purple-500 block">AST Structural Insight:</span>
                   <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
-                <div className={`p-3.5 rounded-xl space-y-2 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
+                <div className={`p-3.5 rounded-xl space-y-2 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
                   <span className="text-[10px] cl-mono uppercase tracking-wider text-zinc-500 block">Big-O Spectrum Position</span>
                   <div className="grid grid-cols-6 gap-1 text-center cl-mono text-[10px]">
                     {SPECTRUM_ITEMS.map((item, idx) => {
@@ -970,7 +972,7 @@ public static int fib(int n) {
                           ? 'text-white font-semibold'
                           : isDark
                           ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
-                          : 'border border-stone-200 bg-white text-stone-600 hover:text-stone-900'
+                          : 'bg-black/[0.04] text-stone-600 hover:text-stone-900 hover:bg-black/[0.08]'
                       }`}
                       style={{
                         borderColor: active ? p.accent : undefined,

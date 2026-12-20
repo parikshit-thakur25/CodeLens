@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CodeLens Studio — Seamless Pure Black & Purple Mesh Design System
+   CodeLens Studio — Seamless Pure Black / Pure White & Purple Mesh Design
    ========================================================================== */
 
 :root {
@@ -26,12 +26,12 @@
 }
 
 .cl-drafting-light {
-  background-color: #fafaf8;
+  background-color: transparent;
   background-image: radial-gradient(rgba(126, 34, 206, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-/* Borderless Sheer Surface Blending into Black Mesh */
+/* Borderless Sheer Surface Blending into Black or White Mesh */
 .cl-panel-dark {
   background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(8px);
@@ -39,9 +39,9 @@
 }
 
 .cl-panel-light {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 20px 44px -18px rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .cl-hairline-dark {
@@ -51,5 +51,5 @@
 
 .cl-hairline-light {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(15, 23, 42, 0.12), transparent);
+  background: linear-gradient(90deg, transparent, rgba(126, 34, 206, 0.18), transparent);
 }
