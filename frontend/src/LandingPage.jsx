@@ -425,12 +425,7 @@ public static int fib(int n) {
 
   return (
     <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#fafaf8] text-stone-900'}`}>
-      {isDark && (
-        <>
-          <PurpleMeshNetwork />
-          <div className="cl-mesh-glow fixed inset-0 pointer-events-none z-0" aria-hidden="true" />
-        </>
-      )}
+      {isDark && <PurpleMeshNetwork />}
       {/* Top Sticky Navigation */}
       <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/65' : 'bg-[#fafaf8]/85 border-b border-stone-200'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
@@ -1041,21 +1036,6 @@ public static int fib(int n) {
           </div>
         </section>
       </main>
-
-      {/* Footer */}
-      <footer className={`relative z-10 py-8 ${isDark ? 'border-t border-white/[0.06] text-zinc-500' : 'border-t border-stone-200 text-stone-500'}`}>
-        <div className="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-          <span>Engineered by Parikshit Thakur · Built for students &amp; DSA practice.</span>
-          <div className="flex items-center gap-5 cl-mono">
-            <a href="https://github.com/parikshit-thakur25/CodeLens" target="_blank" rel="noreferrer" className="hover:underline">
-              GitHub
-            </a>
-            <a href="https://parikshit07.tech" target="_blank" rel="noreferrer" className="hover:underline">
-              Portfolio
-            </a>
-          </div>
-        </div>
-      </footer>
     </div>
   )
 }

@@ -18,14 +18,7 @@
   font-family: var(--font-code);
 }
 
-/* Pure Black + Purple Mesh Ambient Backdrop */
-.cl-mesh-glow {
-  background:
-    radial-gradient(ellipse 75% 45% at 50% 0%, rgba(147, 51, 234, 0.16), transparent 70%),
-    radial-gradient(ellipse 50% 35% at 85% 40%, rgba(168, 85, 247, 0.08), transparent 70%);
-}
-
-/* Sheer Translucent Drafting Dot Grid (blends with animated purple mesh) */
+/* Sheer Translucent Drafting Dot Grid (blends with matte purple mesh) */
 .cl-drafting-dark {
   background-color: transparent;
   background-image: radial-gradient(rgba(168, 85, 247, 0.15) 1px, transparent 1px);
