@@ -432,7 +432,7 @@ public static int fib(int n) {
         </>
       )}
       {/* Top Sticky Navigation */}
-      <header className={`sticky top-0 z-40 border-b backdrop-blur-md ${isDark ? 'bg-[#000000]/80 border-purple-500/20' : 'bg-[#fafaf8]/85 border-stone-200'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/65' : 'bg-[#fafaf8]/85 border-b border-stone-200'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -522,11 +522,11 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* 2. Full-Width Interactive Workbench (Code + Live Flowchart Maker + Step Controls) */}
+        {/* 2. Full-Width Interactive Workbench (Borderless & Blended into Mesh) */}
         <section id="workbench" className="pb-14">
-          <div className={`rounded-xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+          <div className={`rounded-2xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
             {/* Workbench Top Toolbar */}
-            <div className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 ${isDark ? 'bg-[#0a0910] border-purple-500/20' : 'bg-[#f4f4f0] border-stone-200'}`}>
+            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.06]' : 'bg-[#f4f4f0] border-b border-stone-200'}`}>
               {/* Language Switcher Pills */}
               <div className="flex items-center gap-1.5">
                 {['py', 'c', 'cpp'].map((langKey) => {
@@ -619,7 +619,7 @@ public static int fib(int n) {
             {/* 2-Column Interactive Split: Code & Output (Left) + Flowchart Maker (Right) */}
             <div className="grid grid-cols-1 md:grid-cols-12">
               {/* Left: Code + Console Output */}
-              <div className={`md:col-span-5 flex flex-col justify-between border-b md:border-b-0 md:border-r ${isDark ? 'border-purple-500/20 bg-[#040308]' : 'border-stone-200 bg-white'}`}>
+              <div className={`md:col-span-5 flex flex-col justify-between ${isDark ? 'bg-black/45 md:border-r md:border-white/[0.06]' : 'bg-white border-b md:border-b-0 md:border-r border-stone-200'}`}>
                 <div className="p-3.5 space-y-1 cl-mono text-[12.5px] leading-5 overflow-x-auto">
                   {LANGS[selectedLang].lines.map((ln) => {
                     const isLineActive = ln.node === currentStep.id
@@ -656,7 +656,7 @@ public static int fib(int n) {
                 </div>
 
                 {/* Output & Step Readout */}
-                <div className={`p-3.5 border-t space-y-1.5 ${isDark ? 'border-purple-500/20 bg-[#000000]' : 'border-stone-200 bg-[#fafaf8]'}`}>
+                <div className={`p-3.5 border-t space-y-1.5 ${isDark ? 'border-white/[0.06] bg-transparent' : 'border-stone-200 bg-[#fafaf8]'}`}>
                   <div className="flex items-center justify-between text-[11px] cl-mono">
                     <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
                     <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
@@ -820,9 +820,11 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* 3. Capabilities 2x2 Bento Grid */}
-        <section id="capabilities" className="py-16 border-t border-inherit">
-          <div className="mb-10 max-w-2xl space-y-2">
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 3. Capabilities — Borderless Editorial Grid */}
+        <section id="capabilities" className="py-16">
+          <div className="mb-12 max-w-2xl space-y-2">
             <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Capabilities</span>
             <h2 className="text-3xl font-bold tracking-tight">Built for clarity, zero setup required.</h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
@@ -830,23 +832,16 @@ public static int fib(int n) {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
             {CAPABILITIES.map((cap) => (
-              <div
-                key={cap.tag}
-                className={`p-6 rounded-xl border transition ${
-                  isDark
-                    ? 'bg-[#0a0910]/90 border-purple-500/20 hover:border-purple-400/45'
-                    : 'bg-white border-stone-200 hover:border-stone-300 shadow-xs'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-[11px] cl-mono text-purple-400 tracking-wider">{cap.tag}</span>
-                  <div className={`p-2 rounded-lg border ${isDark ? 'bg-[#000000] border-purple-500/25 text-purple-400' : 'bg-[#fafaf8] border-stone-200 text-purple-600'}`}>
+              <div key={cap.tag} className="group space-y-2.5">
+                <div className="flex items-center gap-3">
+                  <div className={`p-2 rounded-lg transition ${isDark ? 'bg-purple-500/10 text-purple-400 group-hover:bg-purple-500/20' : 'bg-purple-50 text-purple-600'}`}>
                     {cap.icon}
                   </div>
+                  <span className="text-[11px] cl-mono text-purple-400/90 tracking-wider">{cap.tag}</span>
                 </div>
-                <h3 className="text-lg font-semibold mb-2 tracking-tight">{cap.title}</h3>
+                <h3 className="text-lg font-semibold tracking-tight">{cap.title}</h3>
                 <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
                   {cap.desc}
                 </p>
@@ -855,8 +850,10 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* 4. Static Time & Space Complexity Diagnostics */}
-        <section id="complexity" className="py-16 border-t border-inherit">
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 4. Static Time & Space Complexity Diagnostics (Seamless) */}
+        <section id="complexity" className="py-16">
           <div className="mb-8 max-w-2xl space-y-2">
             <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Algorithmic Analysis</span>
             <h2 className="text-3xl font-bold tracking-tight">Static Time &amp; Space Complexity</h2>
@@ -865,20 +862,20 @@ public static int fib(int n) {
             </p>
           </div>
 
-          <div className={`rounded-xl p-5 md:p-7 space-y-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
-            <div className={`flex flex-wrap items-center justify-between gap-3 border-b pb-4 ${isDark ? 'border-purple-500/20' : 'border-stone-200'}`}>
+          <div className={`rounded-2xl p-4 md:p-6 space-y-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-stone-200'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 {COMPLEXITY_EXAMPLES.map((ex, idx) => (
                   <button
                     key={ex.id}
                     type="button"
                     onClick={() => setActiveComplexityExample(idx)}
-                    className={`px-3 py-1.5 rounded-lg text-xs cl-mono border transition cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-lg text-xs cl-mono transition cursor-pointer ${
                       activeComplexityExample === idx
-                        ? 'bg-purple-600 text-white border-purple-500 font-semibold'
+                        ? 'bg-purple-600 text-white font-semibold'
                         : isDark
-                        ? 'border-purple-500/20 bg-[#000000] text-zinc-400 hover:text-zinc-200'
-                        : 'border-stone-200 bg-[#fafaf8] text-stone-600 hover:text-stone-900'
+                        ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
+                        : 'bg-[#fafaf8] text-stone-600 hover:text-stone-900 border border-stone-200'
                     }`}
                   >
                     {ex.title} ({ex.lang})
@@ -889,8 +886,8 @@ public static int fib(int n) {
               <button
                 type="button"
                 onClick={onLaunchStudio}
-                className={`px-3 py-1.5 rounded-lg text-xs cl-mono border cursor-pointer transition ${
-                  isDark ? 'border-purple-500/25 hover:border-purple-400/50 text-zinc-200' : 'border-stone-200 hover:border-stone-300 text-stone-800'
+                className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition ${
+                  isDark ? 'text-purple-300 hover:text-purple-200 hover:bg-purple-500/10' : 'text-stone-800 hover:bg-stone-100'
                 }`}
               >
                 Analyze in Studio →
@@ -898,8 +895,8 @@ public static int fib(int n) {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className={`lg:col-span-7 rounded-lg border overflow-hidden ${isDark ? 'border-purple-500/20 bg-[#000000]' : 'border-stone-200 bg-[#fafaf8]'}`}>
-                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-purple-500/20 text-zinc-400' : 'border-stone-200 text-stone-500'}`}>
+              <div className={`lg:col-span-7 rounded-xl overflow-hidden ${isDark ? 'bg-black/55' : 'bg-[#fafaf8] border border-stone-200'}`}>
+                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.06] text-zinc-400' : 'border-stone-200 text-stone-500'}`}>
                   <span>{curEx.file}</span>
                   <span className="text-purple-400 font-semibold">{curEx.lang}</span>
                 </div>
@@ -910,25 +907,25 @@ public static int fib(int n) {
 
               <div className="lg:col-span-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-4 rounded-lg border space-y-1 ${isDark ? 'bg-[#000000] border-purple-500/20' : 'bg-[#fafaf8] border-stone-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Time Complexity</span>
                     <span className="text-2xl font-bold cl-mono text-emerald-500 block">{curEx.time}</span>
                     <span className="text-[11px] text-zinc-500 block">Worst-case asymptotic</span>
                   </div>
 
-                  <div className={`p-4 rounded-lg border space-y-1 ${isDark ? 'bg-[#000000] border-purple-500/20' : 'bg-[#fafaf8] border-stone-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
                     <span className="text-2xl font-bold cl-mono text-purple-400 block">{curEx.space}</span>
                     <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
-                <div className={`p-3.5 rounded-lg border text-xs space-y-1 ${isDark ? 'bg-[#000000] border-purple-500/20' : 'bg-[#fafaf8] border-stone-200'}`}>
+                <div className={`p-3.5 rounded-xl text-xs space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
                   <span className="font-semibold text-purple-400 block">AST Structural Insight:</span>
                   <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
-                <div className={`p-3 rounded-lg border space-y-2 ${isDark ? 'bg-[#000000] border-purple-500/20' : 'bg-[#fafaf8] border-stone-200'}`}>
+                <div className={`p-3.5 rounded-xl space-y-2 ${isDark ? 'bg-white/[0.03]' : 'bg-[#fafaf8] border border-stone-200'}`}>
                   <span className="text-[10px] cl-mono uppercase tracking-wider text-zinc-500 block">Big-O Spectrum Position</span>
                   <div className="grid grid-cols-6 gap-1 text-center cl-mono text-[10px]">
                     {SPECTRUM_ITEMS.map((item, idx) => {
@@ -954,8 +951,10 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* 5. Studio Themes & Closer */}
-        <section id="themes" className="py-16 border-t border-inherit">
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 5. Studio Themes */}
+        <section id="themes" className="py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-4">
               <span className="text-xs cl-mono uppercase tracking-widest text-purple-400">Studio Themes</span>
@@ -1024,19 +1023,19 @@ public static int fib(int n) {
           </div>
         </section>
 
-        {/* 6. Closer CTA */}
-        <section className="py-16 border-t border-inherit">
-          <div className={`rounded-xl p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
-            <div className="space-y-1.5">
-              <h2 className="text-2xl font-bold tracking-tight">Ready to see how your code actually flows?</h2>
-              <p className={`text-sm ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                Zero setup. Free for students and problem-solvers.
-              </p>
-            </div>
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 6. Borderless Closer CTA */}
+        <section className="py-20 text-center max-w-2xl mx-auto space-y-5">
+          <h2 className="text-3xl font-bold tracking-tight">Ready to see how your code actually flows?</h2>
+          <p className={`text-sm ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+            Zero setup. Free for students and problem-solvers.
+          </p>
+          <div>
             <button
               type="button"
               onClick={onLaunchStudio}
-              className="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer transition shrink-0 shadow-sm border border-purple-400/25"
+              className="px-6 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold cursor-pointer transition shadow-sm border border-purple-400/25"
             >
               Launch Studio →
             </button>
@@ -1045,7 +1044,7 @@ public static int fib(int n) {
       </main>
 
       {/* Footer */}
-      <footer className={`relative z-10 border-t py-8 ${isDark ? 'border-purple-500/20 text-zinc-500' : 'border-stone-200 text-stone-500'}`}>
+      <footer className={`relative z-10 py-8 ${isDark ? 'border-t border-white/[0.06] text-zinc-500' : 'border-t border-stone-200 text-stone-500'}`}>
         <div className="max-w-6xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <span>Engineered by Parikshit Thakur · Built for students &amp; DSA practice.</span>
           <div className="flex items-center gap-5 cl-mono">
