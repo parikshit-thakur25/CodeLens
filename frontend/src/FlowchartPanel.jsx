@@ -177,7 +177,7 @@ function parseCodeToFlowchart(code, language) {
 
   for (let i = 0; i < stmts.length; i++) {
     const item = stmts[i]
-    if (nodes.length >= 24) break
+    if (nodes.length >= 40) break
 
     if (item.kind === 'close') {
       const nextStmt = i + 1 < stmts.length ? stmts[i + 1] : null
@@ -529,7 +529,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
               // 1. Loop-back arrow (left side)
               if (edge.kind === 'loopback') {
-                const gutterX = Math.max(18, 44 - (edge.depth || 0) * 14)
+                const gutterX = Math.max(14, 38 - (edge.depth || 0) * 12)
                 const startX = from.cx - from.w / 2
                 const endX = to.cx - to.w / 2
                 return (
@@ -573,7 +573,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
               // 2b. End-of-`if` branch merging past `else` block into join node
               if (edge.kind === 'if_merge') {
-                const mergeX = Math.max(58, from.cx - from.w / 2 - 22)
+                const mergeX = Math.max(54, from.cx - from.w / 2 - 26)
                 const startX = from.cx - from.w / 2
                 const endX = to.cx - to.w / 2
                 return (
