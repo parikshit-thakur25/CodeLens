@@ -45,11 +45,11 @@ I built **CodeLens Studio** to solve both problems in one free, zero-setup brows
 
 ## ✨ Features & Architecture
 
-- **Living Flowchart Graph (Right-Side Live Panel)**: Code dynamically parses into standard flowchart shapes on the right side of the editor. Features dedicated **Elongated Loop Hexagons** for `for` loops with connected **Exit Circle Junctions** indicating loop completion, **Decision Diamonds** for conditional branches and `while`/`do-while` loops, **I/O Parallelograms** for input/output streams, and clean arrow routing without text or point clipping.
-- **Multi-Language Playground**: Write and run **Python 3.12**, **C (GCC 13.2)**, **C++ 20**, and **Java 21** with sub-second execution times and custom standard input (`stdin`).
-- **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks.
-- **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P` / `Ctrl+P`), and shortcuts.
-- **Pro Light & Dark Themes**: High-contrast **Electric Dark** (`#000000`) and **Clean Light** studio themes with a 1-click switcher (`Cmd P` / `Ctrl+P`), plus 6 interactive preview palettes (*Electric Blue, Signal Pro, Obsidian Jet, Emerald Matrix, Synthwave Rose, and Amber Glow*).
+- **Living Flowchart Graph (Right-Side Live Panel)**: Scope-aware flowchart beside the editor that expands `for` loops (init → condition diamond → body → step → loop-back), `while`/`if` branches (`Yes`/`No`), and I/O parallelograms—with **trackpad pinch-to-zoom** and a 1-click **Fit** control.
+- **Interactive PTY Terminal**: Real-time WebSocket terminal for **Python 3.12**, **C (GCC 13)**, **C++ 20**, and **Java 21** with **Run / Stop**, optional pre-filled **Input**, CLI **Arguments**, and **End input (`Ctrl+D`)**.
+- **Static Big-O Engine**: Calculates Time and Space complexity ($O(1)$, $O(\log n)$, $O(n)$, $O(n \log n)$, $O(n^2)$) and highlights exact loop bottlenecks in the **Diagnostics** panel.
+- **Monaco Editor (VS Code Core)**: Full syntax highlighting, auto-closing brackets, Command Palette (`Cmd P` / `Ctrl+P`), and keyboard shortcuts (`Cmd Enter` / `Ctrl+Enter` to Run, `Shift+Cmd+Enter` / `Ctrl+Shift+Enter` to Analyze).
+- **AMOLED Monochrome & Light Themes**: Pure `#000000` AMOLED Dark and crisp `#ffffff` Light studio modes, plus 7 switchable accent palettes (*Monochrome AMOLED, Amethyst Mesh, Indigo Pro, Obsidian Jet, Emerald Matrix, Synthwave Rose, Amber Glow*) via `Cmd P` / `Ctrl+P`.
 - **Private & Local**: Code and snippets are saved directly in local storage. Zero logins required.
 
 ---
