@@ -130,6 +130,7 @@ export default function App() {
 
   // Theme & Telemetry
   const STUDIO_PALETTES = {
+    monochrome: { id: 'monochrome', name: 'Monochrome AMOLED', primary: '#27272a', accent: '#e4e4e7' },
     amethyst: { id: 'amethyst', name: 'Amethyst Mesh', primary: '#9333ea', accent: '#a855f7' },
     indigo: { id: 'indigo', name: 'Indigo Pro', primary: '#4f46e5', accent: '#6366f1' },
     obsidian: { id: 'obsidian', name: 'Obsidian Jet', primary: '#475569', accent: '#94a3b8' },
@@ -139,9 +140,9 @@ export default function App() {
   }
   const [studioPaletteId, setStudioPaletteId] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('codelens:studio_palette') || 'amethyst'
+      return localStorage.getItem('codelens:studio_palette') || 'monochrome'
     }
-    return 'amethyst'
+    return 'monochrome'
   })
   const activePalette = STUDIO_PALETTES[studioPaletteId] || STUDIO_PALETTES.amethyst
   const selectStudioPalette = (id) => {

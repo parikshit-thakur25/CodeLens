@@ -1,79 +1,17 @@
 import React, { useState, useEffect, useRef } from 'react'
 import './codelens-crafted.css'
 
-function PurpleMeshNetwork({ isDark }) {
-  const canvasRef = useRef(null)
-
-  useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    let animId
-    let width = (canvas.width = window.innerWidth)
-    let height = (canvas.height = window.innerHeight)
-
-    const handleResize = () => {
-      width = canvas.width = window.innerWidth
-      height = canvas.height = window.innerHeight
-    }
-    window.addEventListener('resize', handleResize)
-
-    const count = Math.min(72, Math.max(32, Math.floor((width * height) / 22000)))
-    const nodes = Array.from({ length: count }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.35,
-      vy: (Math.random() - 0.5) * 0.35,
-      r: Math.random() * 1.4 + 0.9,
-    }))
-
-    const draw = () => {
-      ctx.clearRect(0, 0, width, height)
-      for (let i = 0; i < nodes.length; i++) {
-        const a = nodes[i]
-        a.x += a.vx
-        a.y += a.vy
-        if (a.x < 0 || a.x > width) a.vx *= -1
-        if (a.y < 0 || a.y > height) a.vy *= -1
-
-        for (let j = i + 1; j < nodes.length; j++) {
-          const b = nodes[j]
-          const dx = a.x - b.x
-          const dy = a.y - b.y
-          const dist = Math.hypot(dx, dy)
-          if (dist < 155) {
-            const alpha = (1 - dist / 155) * (isDark ? 0.24 : 0.14)
-            ctx.strokeStyle = isDark
-              ? `rgba(168, 85, 247, ${alpha.toFixed(3)})`
-              : `rgba(126, 34, 206, ${alpha.toFixed(3)})`
-            ctx.lineWidth = 0.85
-            ctx.beginPath()
-            ctx.moveTo(a.x, a.y)
-            ctx.lineTo(b.x, b.y)
-            ctx.stroke()
-          }
-        }
-
-        ctx.fillStyle = isDark ? 'rgba(192, 132, 252, 0.65)' : 'rgba(126, 34, 206, 0.38)'
-        ctx.beginPath()
-        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      animId = requestAnimationFrame(draw)
-    }
-
-    draw()
-    return () => {
-      cancelAnimationFrame(animId)
-      window.removeEventListener('resize', handleResize)
-    }
-  }, [isDark])
-
+function DotMatrixBackground({ isDark }) {
   return (
-    <canvas
-      ref={canvasRef}
+    <div
       className="fixed inset-0 w-full h-full pointer-events-none z-0"
       aria-hidden="true"
+      style={{
+        backgroundImage: isDark
+          ? 'radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px)'
+          : 'radial-gradient(rgba(0, 0, 0, 0.11) 1px, transparent 1px)',
+        backgroundSize: '22px 22px',
+      }}
     />
   )
 }
@@ -427,9 +365,9 @@ public static int fib(int n) {
 
   return (
     <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#ffffff] text-stone-900'}`}>
-      <PurpleMeshNetwork isDark={isDark} />
+      <DotMatrixBackground isDark={isDark} />
       {/* Top Sticky Navigation */}
-      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/65' : 'bg-[#ffffff]/70'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/75' : 'bg-[#ffffff]/75'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -445,7 +383,7 @@ public static int fib(int n) {
               type="button"
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               className={`p-2 rounded-lg border cursor-pointer transition ${
-                isDark ? 'border-purple-500/25 bg-[#0a0910] hover:bg-purple-500/15 text-zinc-300' : 'border-stone-200 bg-white hover:bg-stone-100 text-stone-700'
+                isDark ? 'border-white/[0.14] bg-[#09090b] hover:bg-white/[0.08] text-zinc-300' : 'border-stone-200 bg-white hover:bg-stone-100 text-stone-700'
               }`}
               aria-label="Toggle theme"
               title="Toggle theme"
@@ -465,7 +403,11 @@ public static int fib(int n) {
             <button
               type="button"
               onClick={onLaunchStudio}
-              className="px-4 py-2 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold cursor-pointer transition shadow-xs border border-purple-400/25"
+              className={`px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition shadow-xs border ${
+                isDark
+                  ? 'bg-zinc-100 hover:bg-white text-black border-white/20'
+                  : 'bg-zinc-900 hover:bg-zinc-800 text-white border-zinc-900'
+              }`}
             >
               Launch Studio →
             </button>
@@ -477,7 +419,7 @@ public static int fib(int n) {
         {/* 1. Centered Editorial Hero */}
         <section className="pt-7 pb-6 text-center max-w-3xl mx-auto space-y-3.5">
           <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] cl-mono border ${
-            isDark ? 'bg-[#0a0910] border-purple-500/30 text-purple-300' : 'bg-white border-stone-200 text-purple-700'
+            isDark ? 'bg-[#09090b] border-white/[0.15] text-zinc-300' : 'bg-white border-stone-200 text-stone-700'
           }`}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>PYTHON · C · C++ · JAVA // LIVE AST FLOWCHART</span>
@@ -485,7 +427,7 @@ public static int fib(int n) {
 
           <h1 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-[-0.035em] leading-[1.08]">
             Write code. Watch its logic{' '}
-            <span className="text-purple-400">unfold</span> in real time.
+            <span className={isDark ? 'text-zinc-400' : 'text-zinc-500'}>unfold</span> in real time.
           </h1>
 
           <p className={`text-sm sm:text-[15px] leading-relaxed max-w-2xl mx-auto ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
@@ -495,7 +437,11 @@ public static int fib(int n) {
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a
               href="#workbench"
-              className="px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-sm font-semibold transition shadow-sm border border-purple-400/25 flex items-center gap-2"
+              className={`px-5 py-2.5 rounded-lg text-sm font-semibold transition shadow-sm border flex items-center gap-2 ${
+                isDark
+                  ? 'bg-zinc-100 hover:bg-white text-black border-white/20'
+                  : 'bg-zinc-900 hover:bg-zinc-800 text-white border-zinc-900'
+              }`}
             >
               <span>Try Interactive Flowchart</span>
               <span>↓</span>
@@ -503,7 +449,7 @@ public static int fib(int n) {
             <a
               href="#complexity"
               className={`px-5 py-2.5 rounded-lg text-sm font-medium border transition ${
-                isDark ? 'bg-[#0a0910] border-purple-500/25 hover:border-purple-400/50 text-zinc-200' : 'bg-white border-stone-200 hover:border-stone-300 text-stone-800'
+                isDark ? 'bg-[#09090b] border-white/[0.14] hover:border-white/30 text-zinc-200' : 'bg-white border-stone-200 hover:border-stone-300 text-stone-800'
               }`}
             >
               Explore Complexity
