@@ -527,11 +527,18 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
               const to = nodeMap[edge.to]
               if (!from || !to) return null
 
+              const edgeX = (node, side) => {
+                const inset = node.type === 'io' ? 6 : 0
+                return side === 'right'
+                  ? node.cx + node.w / 2 - inset
+                  : node.cx - node.w / 2 + inset
+              }
+
               // 1. Loop-back arrow (left side)
               if (edge.kind === 'loopback') {
                 const gutterX = Math.max(14, 38 - (edge.depth || 0) * 12)
-                const startX = from.cx - from.w / 2
-                const endX = to.cx - to.w / 2
+                const startX = edgeX(from, 'left')
+                const endX = edgeX(to, 'left')
                 return (
                   <path
                     key={`edge_${idx}`}
@@ -547,8 +554,8 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
               // 2. "No" / False bypass arrow (right side around loop/if body)
               if (edge.kind === 'no_bypass') {
                 const rightX = Math.min(CANVAS_WIDTH - 22, from.cx + from.w / 2 + 44)
-                const startX = from.cx + from.w / 2
-                const endX = to.cx + to.w / 2
+                const startX = edgeX(from, 'right')
+                const endX = edgeX(to, 'right')
                 return (
                   <g key={`edge_${idx}`}>
                     <path
@@ -574,8 +581,8 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
               // 2b. End-of-`if` branch merging past `else` block into join node
               if (edge.kind === 'if_merge') {
                 const mergeX = Math.max(54, from.cx - from.w / 2 - 26)
-                const startX = from.cx - from.w / 2
-                const endX = to.cx - to.w / 2
+                const startX = edgeX(from, 'left')
+                const endX = edgeX(to, 'left')
                 return (
                   <path
                     key={`edge_${idx}`}
