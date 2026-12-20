@@ -506,7 +506,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            comp = subprocess.run([gcc, "-O2", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True)
+            comp = subprocess.run([gcc, "-O0", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True)
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
                 await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
@@ -534,7 +534,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            comp = subprocess.run([gpp, "-O2", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True)
+            comp = subprocess.run([gpp, "-O0", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True)
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
                 await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
@@ -616,7 +616,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 try:
                     while not stop_event.is_set():
                         def do_read():
-                            r, _, _ = select.select([master], [], [], 0.05)
+                            r, _, _ = select.select([master], [], [], 0.01)
                             if r:
                                 try:
                                     return os.read(master, 2048)

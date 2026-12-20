@@ -215,12 +215,14 @@ export default function App() {
     }
   }
 
-  // Pre-warm backend on Studio mount so Render cold starts don't block first Run
+  // Pre-warm backend immediately on load and keep warm every 4 min so Run is instant
   useEffect(() => {
-    if (currentView === 'compiler') {
+    fetch(`${API_URL}/health`).catch(() => {})
+    const timer = setInterval(() => {
       fetch(`${API_URL}/health`).catch(() => {})
-    }
-  }, [currentView])
+    }, 240000)
+    return () => clearInterval(timer)
+  }, [])
 
   const codeDemandsInput = (src) => {
     if (!src) return false
@@ -370,7 +372,10 @@ export default function App() {
 
   useEffect(() => {
     terminalBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [terminalLogs])
+    if (isTerminalRunning && awaitingInput) {
+      terminalInputRef.current?.focus()
+    }
+  }, [terminalLogs, isTerminalRunning, awaitingInput])
 
   const handleTerminalKill = () => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
