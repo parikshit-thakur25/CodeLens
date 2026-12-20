@@ -130,6 +130,11 @@ function parseCodeToFlowchart(code, language) {
   let prevNodes = [{ id: 'start', label: null }]
 
   const linkFromPrev = (targetId) => {
+    for (const s of scopeStack) {
+      if (s.type === 'dowhile' && !s.startNodeId) {
+        s.startNodeId = targetId
+      }
+    }
     for (const p of prevNodes) {
       edges.push({ from: p.id, to: targetId, label: p.label, kind: p.kind || 'normal' })
     }
@@ -139,7 +144,19 @@ function parseCodeToFlowchart(code, language) {
   const closeTopScope = (nextStmt = null) => {
     const scope = scopeStack.pop()
     if (!scope) return
-    if (scope.type === 'for' || scope.type === 'while') {
+    if (scope.type === 'dowhile') {
+      const condText =
+        nextStmt && nextStmt.kind === 'stmt'
+          ? (nextStmt.text.match(/^while\s*\((.+)\)/)?.[1] || 'cond')
+          : 'cond'
+      const condId = `node_${idCounter++}`
+      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(`${condText.trim()} ?`, 18), lineNum: nextStmt?.lineNum || scope.lineNum })
+      linkFromPrev(condId)
+      if (scope.startNodeId) {
+        edges.push({ from: condId, to: scope.startNodeId, label: 'Yes', kind: 'loopback', depth: scopeStack.length })
+      }
+      prevNodes = [{ id: condId, label: 'No' }]
+    } else if (scope.type === 'for' || scope.type === 'while') {
       // Optional increment step before looping back
       if (scope.stepText) {
         const stepId = `node_${idCounter++}`
@@ -183,6 +200,17 @@ function parseCodeToFlowchart(code, language) {
       const nextStmt = i + 1 < stmts.length ? stmts[i + 1] : null
       while (scopeStack.length > 0 && scopeStack[scopeStack.length - 1].blockDepth >= item.depth) {
         const top = scopeStack[scopeStack.length - 1]
+        if (
+          top.type === 'dowhile' &&
+          top.blockDepth === item.depth &&
+          nextStmt &&
+          nextStmt.kind === 'stmt' &&
+          /^while\s*\(/.test(nextStmt.text)
+        ) {
+          closeTopScope(nextStmt)
+          i++ // consume the trailing `while (cond);` of do-while
+          break
+        }
         const isElseTransition =
           top.type === 'if' &&
           !top.inElse &&
@@ -212,96 +240,42 @@ function parseCodeToFlowchart(code, language) {
 
     const text = item.text
 
-    // 1. C/C++/Java `for (init; cond; step)`
-    const cForMatch = text.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)/)
-    if (cForMatch) {
-      const initStr = cForMatch[1].trim()
-      const condStr = cForMatch[2].trim() || 'true'
-      const stepStr = cForMatch[3].trim()
-
-      if (initStr) {
-        const initId = `node_${idCounter++}`
-        nodes.push({ id: initId, type: 'proc', lines: wrapLabel(initStr, 20), lineNum: item.lineNum })
-        linkFromPrev(initId)
-        prevNodes = [{ id: initId, label: null }]
-      }
-
+    // 1. ALL `for` loops (C/C++/Java/Python) -> Preparation Hexagon (`loop_hex`)
+    if (/^for\s*(\(|\s)/.test(text)) {
       const condId = `node_${idCounter++}`
-      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(`${condStr} ?`, 18), lineNum: item.lineNum })
+      const cleanFor = text.replace(/:$/, '').trim()
+      nodes.push({ id: condId, type: 'loop_hex', lines: wrapLabel(cleanFor, 22), lineNum: item.lineNum })
       linkFromPrev(condId)
-      prevNodes = [{ id: condId, label: 'Yes' }]
-
+      prevNodes = [{ id: condId, label: 'next' }]
       if (item.opensBlock) {
         scopeStack.push({
           type: 'for',
           condId,
-          stepText: stepStr,
+          stepText: null,
           blockDepth: item.depth,
           headerDepth: item.depth,
           lineNum: item.lineNum,
         })
       } else if (i + 1 < stmts.length && stmts[i + 1].kind === 'stmt') {
-        // Single-line for body without braces
         const bodyItem = stmts[++i]
         const bodyId = `node_${idCounter++}`
         nodes.push({ id: bodyId, type: classifyStatement(bodyItem.text), lines: wrapLabel(bodyItem.text, 22), lineNum: bodyItem.lineNum })
         linkFromPrev(bodyId)
-        prevNodes = [{ id: bodyId, label: null }]
-        if (stepStr) {
-          const stepId = `node_${idCounter++}`
-          nodes.push({ id: stepId, type: 'proc', lines: wrapLabel(stepStr, 20), lineNum: item.lineNum })
-          linkFromPrev(stepId)
-          edges.push({ from: stepId, to: condId, kind: 'loopback', depth: scopeStack.length })
-        } else {
-          edges.push({ from: bodyId, to: condId, kind: 'loopback', depth: scopeStack.length })
-        }
+        edges.push({ from: bodyId, to: condId, kind: 'loopback', depth: scopeStack.length })
         prevNodes = [{ id: condId, label: 'No', kind: 'no_bypass' }]
       }
       continue
     }
 
-    // 2. Python `for x in ...:` or C++ range-based `for (x : arr)` — unified Decision Diamond figure
-    if (/^for\s+/.test(text)) {
-      const pyRangeMatch = text.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\(([^)]+)\)\s*:?$/)
-      let initStr = null
-      let condStr = `${text.replace(/:$/, '').replace(/^for\s+/, '')} ?`
-      let stepStr = null
-
-      if (pyRangeMatch) {
-        const varName = pyRangeMatch[1]
-        const args = pyRangeMatch[2].split(',').map((s) => s.trim()).filter(Boolean)
-        if (args.length === 1) {
-          initStr = `${varName} = 0`
-          condStr = `${varName} < ${args[0]} ?`
-          stepStr = `${varName} += 1`
-        } else if (args.length >= 2) {
-          initStr = `${varName} = ${args[0]}`
-          condStr = `${varName} < ${args[1]} ?`
-          stepStr = `${varName} += ${args[2] || '1'}`
-        }
-      }
-
-      if (initStr) {
-        const initId = `node_${idCounter++}`
-        nodes.push({ id: initId, type: 'proc', lines: wrapLabel(initStr, 20), lineNum: item.lineNum })
-        linkFromPrev(initId)
-        prevNodes = [{ id: initId, label: null }]
-      }
-
-      const condId = `node_${idCounter++}`
-      nodes.push({ id: condId, type: 'dec', lines: wrapLabel(condStr, 18), lineNum: item.lineNum })
-      linkFromPrev(condId)
-      prevNodes = [{ id: condId, label: 'Yes' }]
-      if (item.opensBlock) {
-        scopeStack.push({
-          type: 'for',
-          condId,
-          stepText: stepStr,
-          blockDepth: item.depth,
-          headerDepth: item.depth,
-          lineNum: item.lineNum,
-        })
-      }
+    // 2. `do { ... } while (cond);` -> body runs first, trailing `while (cond)` uses Diamond (`dec`)
+    if (/^do\b/.test(text) && item.opensBlock) {
+      scopeStack.push({
+        type: 'dowhile',
+        startNodeId: null,
+        blockDepth: item.depth,
+        headerDepth: item.depth,
+        lineNum: item.lineNum,
+      })
       continue
     }
 
