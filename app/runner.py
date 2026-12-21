@@ -602,19 +602,37 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            try:
-                comp = await asyncio.to_thread(
-                    subprocess.run, [javac, src_path], capture_output=True, text=True, timeout=15
-                )
-            except subprocess.TimeoutExpired:
-                await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (15s limit).\n"})
-                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
-                return
-            if comp.returncode != 0:
-                await websocket.send_json({"type": "stderr", "data": comp.stderr})
-                await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
-                return
-            cmd = [java_bin, "-cp", tmpdir, classname]
+            import hashlib
+            java_cache_dir = os.path.join(
+                "/tmp/codelens_java_cache",
+                hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest()[:24],
+            )
+            cached_class = os.path.join(java_cache_dir, f"{classname}.class")
+            if os.path.exists(cached_class):
+                for fname in os.listdir(java_cache_dir):
+                    if fname.endswith(".class"):
+                        shutil.copy2(os.path.join(java_cache_dir, fname), os.path.join(tmpdir, fname))
+            else:
+                try:
+                    comp = await asyncio.to_thread(
+                        subprocess.run, [javac, "-g:none", src_path], capture_output=True, text=True, timeout=15
+                    )
+                except subprocess.TimeoutExpired:
+                    await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (15s limit).\n"})
+                    await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                    return
+                if comp.returncode != 0:
+                    await websocket.send_json({"type": "stderr", "data": comp.stderr})
+                    await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
+                    return
+                try:
+                    os.makedirs(java_cache_dir, exist_ok=True)
+                    for fname in os.listdir(tmpdir):
+                        if fname.endswith(".class"):
+                            shutil.copy2(os.path.join(tmpdir, fname), os.path.join(java_cache_dir, fname))
+                except Exception:
+                    pass
+            cmd = [java_bin, "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname]
 
         else:
             await websocket.send_json({"type": "stderr", "data": f"Unsupported language: {language}"})
