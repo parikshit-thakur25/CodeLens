@@ -440,6 +440,8 @@ export default function App() {
 
   const wsRef = useRef(null)
   const standbyWsRef = useRef(null)
+  const pyodideWorkerRef = useRef(null)
+  const pyodideReadyRef = useRef(false)
   const terminalBottomRef = useRef(null)
   const terminalInputRef = useRef(null)
   const editorRef = useRef(null)
@@ -569,6 +571,22 @@ export default function App() {
     }
   }, [])
 
+  // Lazily preload in-browser Pyodide WASM worker when Python is active
+  useEffect(() => {
+    if (typeof window === 'undefined' || currentView !== 'compiler' || language !== 'python') return
+    if (pyodideWorkerRef.current) return
+    try {
+      const worker = new Worker('/pyodide-worker.js', { type: 'module' })
+      pyodideWorkerRef.current = worker
+      worker.onmessage = (ev) => {
+        if (ev.data?.type === 'ready') {
+          pyodideReadyRef.current = true
+        }
+      }
+      worker.postMessage({ type: 'init' })
+    } catch (_) {}
+  }, [currentView, language])
+
   const codeDemandsInput = (src) => {
     if (!src) return false
     return /\b(input|scanf|gets|fgets|getline|getchar|cin|Scanner|BufferedReader|readLine)\b/.test(src)
@@ -588,6 +606,35 @@ export default function App() {
     setTerminalLogs('')
     setRunResult(null)
     setAnalysisResult(null)
+
+    // Fast path: run non-interactive (or pre-filled stdin) Python locally in browser via Pyodide WASM (~15ms)
+    if (
+      language === 'python' &&
+      pyodideReadyRef.current &&
+      pyodideWorkerRef.current &&
+      (!codeDemandsInput(code) || preInputText.trim().length > 0)
+    ) {
+      setWsStatusText('Running in browser...')
+      const w = pyodideWorkerRef.current
+      const onWorkerMsg = (ev) => {
+        const msg = ev.data
+        if (msg?.type !== 'result') return
+        w.removeEventListener('message', onWorkerMsg)
+        setWsStatusText('')
+        setIsTerminalRunning(false)
+        setRunning(false)
+        let out = msg.stdout || ''
+        if (msg.stderr) out += (out ? '\n' : '') + msg.stderr
+        setTerminalLogs(out)
+        setRunResult(msg)
+        if (msg.success) {
+          actionsRef.current.fetchComplexity(code, language)
+        }
+      }
+      w.addEventListener('message', onWorkerMsg)
+      w.postMessage({ type: 'run', code, stdin: preInputText })
+      return
+    }
 
     if (wsRef.current) {
       try {
@@ -791,6 +838,13 @@ export default function App() {
   const handleTerminalKill = () => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       wsRef.current.send(JSON.stringify({ type: 'kill' }))
+    }
+    if (language === 'python' && pyodideWorkerRef.current && !wsRef.current) {
+      try {
+        pyodideWorkerRef.current.terminate()
+      } catch (_) {}
+      pyodideWorkerRef.current = null
+      pyodideReadyRef.current = false
     }
     setWasStopped(true)
     setIsTerminalRunning(false)
