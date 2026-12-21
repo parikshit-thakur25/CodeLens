@@ -536,6 +536,9 @@ export default function App() {
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP, () => {
         setShowCommandPalette((prev) => !prev)
       })
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Slash, () => {
+        editor.getAction('editor.action.commentLine')?.run()
+      })
       // Define 100% Pure Pitch Black Theme (#000000)
       monaco.editor.defineTheme('codelens-black', {
         base: 'vs-dark',
@@ -892,6 +895,21 @@ export default function App() {
                   </option>
                 ))}
               </select>
+
+              <button
+                onClick={() => {
+                  editorRef.current?.focus()
+                  editorRef.current?.getAction('editor.action.commentLine')?.run()
+                }}
+                title={`Toggle Comment (${isMac ? '⌘ /' : 'Ctrl+/'})`}
+                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer transition ${
+                  isLight
+                    ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
+                    : 'bg-[#000000] border-white/[0.12] text-zinc-300 hover:text-white hover:border-white/25'
+                }`}
+              >
+                // Comment
+              </button>
             </div>
 
             {/* Right Tools: Flowchart, Share, Capture, Focus */}
@@ -1367,6 +1385,32 @@ export default function App() {
                 <span>Command Palette</span>
                 <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ P' : 'Ctrl+P'}</kbd>
               </div>
+              <div
+                onClick={() => {
+                  setShowShortcutsModal(false)
+                  setTimeout(() => {
+                    editorRef.current?.focus()
+                    editorRef.current?.getAction('editor.action.commentLine')?.run()
+                  }, 50)
+                }}
+                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+              >
+                <span>Toggle Line Comment</span>
+                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ /' : 'Ctrl+/'}</kbd>
+              </div>
+              <div
+                onClick={() => {
+                  setShowShortcutsModal(false)
+                  setTimeout(() => {
+                    editorRef.current?.focus()
+                    editorRef.current?.getAction('editor.action.blockComment')?.run()
+                  }, 50)
+                }}
+                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+              >
+                <span>Toggle Block Comment</span>
+                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌥ A' : 'Shift+Alt+A'}</kbd>
+              </div>
             </div>
           </div>
         </div>
@@ -1436,6 +1480,24 @@ export default function App() {
                   label: isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode',
                   hint: 'Toggle',
                   action: () => setIsLight(!isLight),
+                },
+                {
+                  key: 'comment line toggle // #',
+                  label: 'Toggle Line Comment',
+                  hint: isMac ? '⌘ /' : 'Ctrl+/',
+                  action: () => setTimeout(() => {
+                    editorRef.current?.focus()
+                    editorRef.current?.getAction('editor.action.commentLine')?.run()
+                  }, 30),
+                },
+                {
+                  key: 'block comment /* */',
+                  label: 'Toggle Block Comment',
+                  hint: isMac ? '⇧ ⌥ A' : 'Shift+Alt+A',
+                  action: () => setTimeout(() => {
+                    editorRef.current?.focus()
+                    editorRef.current?.getAction('editor.action.blockComment')?.run()
+                  }, 30),
                 },
                 ...LANGUAGES.map((l) => ({
                   key: `language ${l.label} ${l.value} ${l.ext}`,

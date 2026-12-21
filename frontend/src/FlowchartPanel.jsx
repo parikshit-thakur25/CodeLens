@@ -64,23 +64,43 @@ function parseCodeToFlowchart(code, language) {
   const rawLines = code.split('\n')
   const isPython = language === 'python'
 
-  // Preprocess lines with brace/indent info
+  // Preprocess lines with brace/indent info (ignoring single-line & multi-line comments)
   const stmts = []
   let braceDepth = 0
   let inMain = false
+  let inBlockComment = false
 
   for (let i = 0; i < rawLines.length; i++) {
-    const raw = rawLines[i]
+    let raw = rawLines[i]
+    if (!isPython) {
+      if (inBlockComment) {
+        const endIdx = raw.indexOf('*/')
+        if (endIdx === -1) continue
+        raw = raw.slice(endIdx + 2)
+        inBlockComment = false
+      }
+      // Strip inline /* ... */ and detect unclosed /*
+      raw = raw.replace(/\/\*[\s\S]*?\*\//g, '')
+      const startIdx = raw.indexOf('/*')
+      if (startIdx !== -1) {
+        raw = raw.slice(0, startIdx)
+        inBlockComment = true
+      }
+      // Strip trailing // comment outside quotes
+      raw = raw.replace(/\/\/(?=(?:[^"']*["'][^"']*["'])*[^"']*$).*$/, '')
+    } else {
+      // Strip trailing # comment outside quotes
+      raw = raw.replace(/#(?=(?:[^"']*["'][^"']*["'])*[^"']*$).*$/, '')
+    }
+
     const trimmed = raw.trim()
     if (!trimmed) continue
     if (
       trimmed.startsWith('//') ||
-      trimmed.startsWith('#include') ||
+      trimmed.startsWith('#') ||
       trimmed.startsWith('import ') ||
       trimmed.startsWith('package ') ||
-      trimmed.startsWith('using namespace') ||
-      trimmed.startsWith('/*') ||
-      trimmed.startsWith('*')
+      trimmed.startsWith('using namespace')
     ) {
       continue
     }
