@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import './codelens-crafted.css'
 import { CODELENS_RELEASES } from './releases'
+import { CODELENS_PALETTES, STUDIO_PALETTES_MAP } from './palettes'
 
 function DotMatrixBackground({ isDark }) {
   return (
@@ -39,93 +40,14 @@ export default function LandingPage({ onLaunchStudio }) {
   const [activeComplexityExample, setActiveComplexityExample] = useState(0)
 
   // Interactive Theme Preview Palette
-  const [previewPalette, setPreviewPalette] = useState('amethyst')
+  const [previewPalette, setPreviewPalette] = useState('monochrome')
 
   // Expandable Release Timeline State
   const [expandedReleases, setExpandedReleases] = useState({ [CODELENS_RELEASES[0]?.version]: true, [CODELENS_RELEASES[1]?.version]: true })
   const [releaseFilter, setReleaseFilter] = useState('all')
   const [showAllReleases, setShowAllReleases] = useState(false)
 
-  const PALETTES = {
-    amethyst: {
-      id: 'amethyst',
-      name: 'Amethyst Mesh',
-      desc: 'Pure pitch-black with neon purple execution highlights',
-      accent: '#a855f7',
-      bg: '#000000',
-      surface: '#0a0910',
-      border: '#2e1f47',
-      text: '#f5f3ff',
-      muted: '#a78bfa',
-      keyword: '#c084fc',
-      activeLine: 'rgba(168, 85, 247, 0.18)',
-    },
-    signal: {
-      id: 'signal',
-      name: 'Indigo Pro',
-      desc: 'High-contrast studio dark with deep indigo accents',
-      accent: '#6366f1',
-      bg: '#0d0b14',
-      surface: '#141122',
-      border: '#2d2548',
-      text: '#eff1f5',
-      muted: '#9ca3af',
-      keyword: '#f472b6',
-      activeLine: 'rgba(99, 102, 241, 0.18)',
-    },
-    obsidian: {
-      id: 'obsidian',
-      name: 'Obsidian Jet',
-      desc: 'OLED pitch-black with crisp silver-slate markers',
-      accent: '#94a3b8',
-      bg: '#000000',
-      surface: '#090a0d',
-      border: '#222633',
-      text: '#f8fafc',
-      muted: '#94a3b8',
-      keyword: '#cbd5e1',
-      activeLine: 'rgba(148, 163, 184, 0.16)',
-    },
-    emerald: {
-      id: 'emerald',
-      name: 'Emerald Matrix',
-      desc: 'Cybernetic dark with vivid emerald execution flow',
-      accent: '#10b981',
-      bg: '#06130e',
-      surface: '#0c221a',
-      border: '#1f4938',
-      text: '#ecfdf5',
-      muted: '#6ee7b7',
-      keyword: '#34d399',
-      activeLine: 'rgba(16, 185, 129, 0.16)',
-    },
-    rose: {
-      id: 'rose',
-      name: 'Synthwave Rose',
-      desc: 'Midnight violet with vibrant neon rose controls',
-      accent: '#f43f5e',
-      bg: '#0f0c15',
-      surface: '#191424',
-      border: '#372c4f',
-      text: '#fdf2f8',
-      muted: '#f9a8d4',
-      keyword: '#fb7185',
-      activeLine: 'rgba(244, 63, 94, 0.16)',
-    },
-    amber: {
-      id: 'amber',
-      name: 'Amber Glow',
-      desc: 'Monochrome terminal warm amber phosphors',
-      accent: '#f59e0b',
-      bg: '#100c08',
-      surface: '#1b140c',
-      border: '#42311f',
-      text: '#fffbeb',
-      muted: '#fcd34d',
-      keyword: '#fbbf24',
-      activeLine: 'rgba(245, 158, 11, 0.16)',
-    },
-  }
+  const PALETTES = STUDIO_PALETTES_MAP
 
   const LANGS = {
     py: {
@@ -367,7 +289,7 @@ public static int fib(int n) {
     },
   ]
 
-  const activePal = PALETTES[previewPalette]
+  const activePal = PALETTES[previewPalette] || CODELENS_PALETTES[0]
 
   return (
     <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#ffffff] text-stone-900'}`}>
@@ -970,38 +892,50 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 5. Studio Themes */}
+        {/* 5. Studio Themes (36 Color Combinations with Small Logos) */}
         <section id="themes" className="py-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-5 space-y-4">
-              <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Studio Themes</span>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-6 space-y-4">
+              <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Studio Themes · {CODELENS_PALETTES.length} Combinations</span>
               <h2 className="text-3xl font-bold tracking-tight">Crafted for long coding sessions.</h2>
               <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                Preview high-contrast studio palettes below, or switch Dark &amp; Light mode inside the Studio anytime with <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">⌘P</kbd> / <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">Ctrl+P</kbd>.
+                Pick from {CODELENS_PALETTES.length} high-contrast color combinations below to preview and apply to the Studio, or switch anytime with <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">⌘P</kbd> / <kbd className="px-1.5 py-0.5 rounded border border-current/20 cl-mono text-[11px]">Ctrl+P</kbd>.
               </p>
 
-              <div className="flex flex-wrap gap-2 pt-2">
-                {Object.values(PALETTES).map((p) => {
+              <div className="flex flex-wrap gap-1.5 pt-1 max-h-72 overflow-y-auto pr-1">
+                {CODELENS_PALETTES.map((p) => {
                   const active = previewPalette === p.id
                   return (
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => setPreviewPalette(p.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition flex items-center gap-2 ${
-                        active
-                          ? 'text-white font-semibold'
-                          : isDark
-                          ? 'bg-white/[0.04] text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.08]'
-                          : 'bg-black/[0.04] text-stone-600 hover:text-stone-900 hover:bg-black/[0.08]'
-                      }`}
-                      style={{
-                        borderColor: active ? p.accent : undefined,
-                        backgroundColor: active ? `${p.accent}20` : undefined,
-                        color: active ? (isDark ? '#ffffff' : p.accent) : undefined,
+                      onClick={() => {
+                        setPreviewPalette(p.id)
+                        try { localStorage.setItem('codelens:studio_palette', p.id) } catch (_) {}
                       }}
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] cl-mono cursor-pointer transition flex items-center gap-1.5 border ${
+                        active
+                          ? 'font-semibold'
+                          : isDark
+                          ? 'bg-[#09090b] border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/20'
+                          : 'bg-white border-zinc-200 text-stone-600 hover:text-stone-900 hover:border-zinc-400'
+                      }`}
+                      style={
+                        active
+                          ? {
+                              borderColor: p.accent,
+                              backgroundColor: `${p.accent}20`,
+                              color: isDark ? '#ffffff' : p.primary,
+                            }
+                          : undefined
+                      }
                     >
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: p.accent }} />
+                      {/* Small Dual-Tone Theme Logo */}
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0">
+                        <rect x="1" y="1" width="14" height="14" rx="4" fill={p.bg} stroke={p.accent} strokeWidth="1.5" />
+                        <path d="M6.8 5.2H5.2C4.54 5.2 4 5.74 4 6.4V9.6C4 10.26 4.54 10.8 5.2 10.8H6.8" stroke={p.text} strokeWidth="1.4" strokeLinecap="round" />
+                        <path d="M9.2 5.2V10.8H11.8" stroke={p.accent} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                       <span>{p.name}</span>
                     </button>
                   )
@@ -1009,7 +943,7 @@ public static int fib(int n) {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-6 lg:sticky lg:top-20">
               <div
                 className="rounded-xl overflow-hidden transition-all duration-300 shadow-xl"
                 style={{

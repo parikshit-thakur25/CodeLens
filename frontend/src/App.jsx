@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import LandingPage from './LandingPage'
 import FlowchartPanel from './FlowchartPanel'
+import { STUDIO_PALETTES_MAP } from './palettes'
 
 const LANGUAGES = [
   { value: 'cpp', label: 'C++', monaco: 'cpp', ext: 'p.cpp', version: 'GCC 13', badge: 'cpp' },
@@ -409,16 +410,8 @@ export default function App() {
   const [analysisResult, setAnalysisResult] = useState(null)
   const [error, setError] = useState('')
 
-  // Theme & Telemetry
-  const STUDIO_PALETTES = {
-    monochrome: { id: 'monochrome', name: 'Monochrome AMOLED', primary: '#27272a', accent: '#e4e4e7' },
-    amethyst: { id: 'amethyst', name: 'Amethyst Mesh', primary: '#9333ea', accent: '#a855f7' },
-    indigo: { id: 'indigo', name: 'Indigo Pro', primary: '#4f46e5', accent: '#6366f1' },
-    obsidian: { id: 'obsidian', name: 'Obsidian Jet', primary: '#475569', accent: '#94a3b8' },
-    emerald: { id: 'emerald', name: 'Emerald Matrix', primary: '#059669', accent: '#10b981' },
-    rose: { id: 'rose', name: 'Synthwave Rose', primary: '#e11d48', accent: '#f43f5e' },
-    amber: { id: 'amber', name: 'Amber Glow', primary: '#d97706', accent: '#f59e0b' },
-  }
+  // Theme & Telemetry (36 Studio Color Combinations)
+  const STUDIO_PALETTES = STUDIO_PALETTES_MAP
   const [studioPaletteId, setStudioPaletteId] = useState(() => {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('codelens:studio_palette') || 'monochrome'
