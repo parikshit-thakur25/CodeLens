@@ -351,11 +351,13 @@ function parseCodeToFlowchart(code, language) {
     closeTopScope()
   }
 
-  // End terminal node if last node isn't already return/Stop
-  if (nodes[nodes.length - 1].type !== 'term') {
-    const endId = 'end'
-    nodes.push({ id: endId, type: 'term', lines: ['Stop'] })
-    linkFromPrev(endId)
+  // Every flowchart must always end with a Stop terminal node
+  const endId = 'end'
+  const lastNodeBeforeEnd = nodes[nodes.length - 1]
+  nodes.push({ id: endId, type: 'term', lines: ['Stop'] })
+  linkFromPrev(endId)
+  if (lastNodeBeforeEnd && lastNodeBeforeEnd.id !== 'start' && lastNodeBeforeEnd.type === 'term') {
+    edges.push({ from: lastNodeBeforeEnd.id, to: endId, label: null, kind: 'normal' })
   }
 
   return { nodes, edges }
