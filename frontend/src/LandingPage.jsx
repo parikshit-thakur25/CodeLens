@@ -1130,8 +1130,8 @@ public static int fib(int n) {
               <>
                 <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Project History · Oct 28 – Dec 21, 2026</span>
-                    <h2 className="text-3xl font-bold tracking-tight">CodeLens Changelog</h2>
+                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · What&apos;s New</span>
+                    <h2 className="text-3xl font-bold tracking-tight">What&apos;s New in CodeLens</h2>
                     <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
                       Sequenced record of what was added, fixed, and removed across CodeLens. Click any version to expand.
                     </p>
