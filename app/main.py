@@ -560,7 +560,13 @@ def run_code_endpoint(submission: RunSubmission):
 async def websocket_terminal_endpoint(websocket: WebSocket):
     await websocket.accept()
     try:
-        init_msg = await websocket.receive_json()
+        while True:
+            init_msg = await websocket.receive_json()
+            if init_msg.get("type") == "ping":
+                await websocket.send_json({"type": "pong"})
+                continue
+            break
+
         if init_msg.get("type") != "start":
             await websocket.send_json({"type": "stderr", "data": "Invalid start message\n"})
             await websocket.close()

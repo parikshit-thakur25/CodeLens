@@ -117,7 +117,7 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
 
                 # Compile with optimization
                 compile_res = subprocess.run(
-                    [cc, "-O2", "-pipe", src_path, "-o", bin_path, "-lm"],
+                    [cc, "-O0", "-pipe", src_path, "-o", bin_path, "-lm"],
                     capture_output=True,
                     text=True,
                     timeout=5,
@@ -173,14 +173,14 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
 
                 # Try C++20, fallback to C++17
                 compile_res = subprocess.run(
-                    [cxx, "-std=c++20", "-O2", "-pipe", src_path, "-o", bin_path],
+                    [cxx, "-std=c++20", "-O0", "-pipe", src_path, "-o", bin_path],
                     capture_output=True,
                     text=True,
-                    timeout=6,
+                    timeout=10,
                 )
                 if compile_res.returncode != 0:
                     compile_res = subprocess.run(
-                        [cxx, "-std=c++17", "-O2", "-pipe", src_path, "-o", bin_path],
+                        [cxx, "-std=c++17", "-O0", "-pipe", src_path, "-o", bin_path],
                         capture_output=True,
                         text=True,
                         timeout=6,
@@ -507,18 +507,30 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            try:
-                comp = await asyncio.to_thread(
-                    subprocess.run, [gcc, "-O0", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True, timeout=15
-                )
-            except subprocess.TimeoutExpired:
-                await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
-                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
-                return
-            if comp.returncode != 0:
-                await websocket.send_json({"type": "stderr", "data": comp.stderr})
-                await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
-                return
+            import hashlib
+            cache_dir = "/tmp/codelens_bin_cache"
+            os.makedirs(cache_dir, exist_ok=True)
+            cache_key = hashlib.sha256(f"c:{c_code}".encode("utf-8")).hexdigest()[:24]
+            cached_bin = os.path.join(cache_dir, f"c_{cache_key}")
+            if os.path.exists(cached_bin):
+                shutil.copy2(cached_bin, bin_path)
+            else:
+                try:
+                    comp = await asyncio.to_thread(
+                        subprocess.run, [gcc, "-O0", "-pipe", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True, timeout=15
+                    )
+                except subprocess.TimeoutExpired:
+                    await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
+                    await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                    return
+                if comp.returncode != 0:
+                    await websocket.send_json({"type": "stderr", "data": comp.stderr})
+                    await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
+                    return
+                try:
+                    shutil.copy2(bin_path, cached_bin)
+                except Exception:
+                    pass
             cmd = [bin_path]
 
         elif lang == "cpp":
@@ -542,18 +554,30 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            try:
-                comp = await asyncio.to_thread(
-                    subprocess.run, [gpp, "-O0", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True, timeout=15
-                )
-            except subprocess.TimeoutExpired:
-                await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
-                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
-                return
-            if comp.returncode != 0:
-                await websocket.send_json({"type": "stderr", "data": comp.stderr})
-                await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
-                return
+            import hashlib
+            cache_dir = "/tmp/codelens_bin_cache"
+            os.makedirs(cache_dir, exist_ok=True)
+            cache_key = hashlib.sha256(f"cpp:{cpp_code}".encode("utf-8")).hexdigest()[:24]
+            cached_bin = os.path.join(cache_dir, f"cpp_{cache_key}")
+            if os.path.exists(cached_bin):
+                shutil.copy2(cached_bin, bin_path)
+            else:
+                try:
+                    comp = await asyncio.to_thread(
+                        subprocess.run, [gpp, "-O0", "-pipe", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True, timeout=15
+                    )
+                except subprocess.TimeoutExpired:
+                    await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
+                    await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                    return
+                if comp.returncode != 0:
+                    await websocket.send_json({"type": "stderr", "data": comp.stderr})
+                    await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
+                    return
+                try:
+                    shutil.copy2(bin_path, cached_bin)
+                except Exception:
+                    pass
             cmd = [bin_path]
 
         elif lang == "java":

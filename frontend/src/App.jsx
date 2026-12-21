@@ -439,6 +439,7 @@ export default function App() {
   const [showAboutModal, setShowAboutModal] = useState(false)
 
   const wsRef = useRef(null)
+  const standbyWsRef = useRef(null)
   const terminalBottomRef = useRef(null)
   const terminalInputRef = useRef(null)
   const editorRef = useRef(null)
@@ -528,13 +529,44 @@ export default function App() {
     }
   }
 
-  // Pre-warm backend immediately on load and keep warm every 4 min so Run is instant
+  const warmStandbySocket = () => {
+    if (typeof window === 'undefined') return
+    const cur = standbyWsRef.current
+    if (cur && (cur.readyState === WebSocket.OPEN || cur.readyState === WebSocket.CONNECTING)) {
+      return
+    }
+    try {
+      const rawWsUrl = API_URL.replace(/^http/, 'ws')
+      const s = new WebSocket(`${rawWsUrl}/ws/terminal`)
+      standbyWsRef.current = s
+      s.onclose = () => {
+        if (standbyWsRef.current === s) standbyWsRef.current = null
+      }
+      s.onerror = () => {
+        if (standbyWsRef.current === s) standbyWsRef.current = null
+      }
+    } catch (_) {}
+  }
+
+  // Pre-warm backend & keep a standby WebSocket open so Run starts in ~0ms
   useEffect(() => {
     fetch(`${API_URL}/health`).catch(() => { })
-    const timer = setInterval(() => {
+    warmStandbySocket()
+    const healthTimer = setInterval(() => {
       fetch(`${API_URL}/health`).catch(() => { })
-    }, 240000)
-    return () => clearInterval(timer)
+    }, 180000)
+    const wsPingTimer = setInterval(() => {
+      const s = standbyWsRef.current
+      if (s && s.readyState === WebSocket.OPEN) {
+        try { s.send(JSON.stringify({ type: 'ping' })) } catch (_) {}
+      } else if (!s || s.readyState === WebSocket.CLOSED) {
+        warmStandbySocket()
+      }
+    }, 25000)
+    return () => {
+      clearInterval(healthTimer)
+      clearInterval(wsPingTimer)
+    }
   }, [])
 
   const codeDemandsInput = (src) => {
@@ -542,8 +574,8 @@ export default function App() {
     return /\b(input|scanf|gets|fgets|getline|getchar|cin|Scanner|BufferedReader|readLine)\b/.test(src)
   }
 
-  // Run Execution
-  const handleRun = () => {
+  // Run Execution (uses pre-connected standby WebSocket for 0ms connect + auto-retry)
+  const handleRun = (retryCount = 0) => {
     setError('')
     setBottomTab('output')
     setIsBottomCollapsed(false)
@@ -570,13 +602,21 @@ export default function App() {
 
     const rawWsUrl = API_URL.replace(/^http/, 'ws')
     let ws = null
-    try {
-      ws = new WebSocket(`${rawWsUrl}/ws/terminal`)
-      wsRef.current = ws
-    } catch (_) {
-      executeHttpFallback()
-      return
+    let reusedStandby = false
+    const standby = standbyWsRef.current
+    if (standby && (standby.readyState === WebSocket.OPEN || standby.readyState === WebSocket.CONNECTING)) {
+      ws = standby
+      standbyWsRef.current = null
+      reusedStandby = true
+    } else {
+      try {
+        ws = new WebSocket(`${rawWsUrl}/ws/terminal`)
+      } catch (_) {
+        executeHttpFallback()
+        return
+      }
     }
+    wsRef.current = ws
 
     let isConnected = false
     let fallbackStarted = false
@@ -598,31 +638,36 @@ export default function App() {
       }
     }, 45000)
 
-    ws.onopen = () => {
+    const startPayload = () => {
       if (wsRef.current !== ws) return
       isConnected = true
       clearTimeout(wakeTimer)
       clearTimeout(fallbackTimer)
       setWsStatusText('Compiling & running...')
       ws.send(JSON.stringify({ type: 'start', code, language, stdin: preInputText, args: cliArgs }))
+      // Warm next standby socket for subsequent runs
+      setTimeout(() => warmStandbySocket(), 150)
       if (codeDemandsInput(code)) {
         inputRevealTimer = setTimeout(() => {
           if (wsRef.current === ws) setAwaitingInput(true)
-        }, 1200)
+        }, 900)
       }
     }
 
+    ws.onopen = startPayload
+
     ws.onmessage = (event) => {
       if (wsRef.current !== ws) return
-      if (inputRevealTimer) {
-        clearTimeout(inputRevealTimer)
-        inputRevealTimer = null
-      }
-      if (codeDemandsInput(code)) {
-        setAwaitingInput(true)
-      }
       try {
         const msg = JSON.parse(event.data)
+        if (msg.type === 'pong') return
+        if (inputRevealTimer) {
+          clearTimeout(inputRevealTimer)
+          inputRevealTimer = null
+        }
+        if (codeDemandsInput(code)) {
+          setAwaitingInput(true)
+        }
         if (msg.type === 'stdout' || msg.type === 'stderr') {
           setWsStatusText('')
           const normalized = (msg.data || '').replace(/\r\n/g, '\n')
@@ -654,8 +699,14 @@ export default function App() {
       clearTimeout(fallbackTimer)
       if (inputRevealTimer) clearTimeout(inputRevealTimer)
       if (!isConnected && !fallbackStarted) {
-        fallbackStarted = true
-        executeHttpFallback()
+        if (retryCount < 1) {
+          fallbackStarted = true
+          setWsStatusText('Reconnecting to runner...')
+          setTimeout(() => handleRun(retryCount + 1), 1200)
+        } else {
+          fallbackStarted = true
+          executeHttpFallback()
+        }
       }
     }
 
@@ -670,6 +721,10 @@ export default function App() {
         setAwaitingInput(false)
         setRunning(false)
       }
+    }
+
+    if (reusedStandby && ws.readyState === WebSocket.OPEN) {
+      startPayload()
     }
   }
 
