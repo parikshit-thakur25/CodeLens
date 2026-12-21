@@ -1036,7 +1036,90 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 6. Borderless Closer CTA */}
+        {/* 6. Release & Change Record (2-Month Timeline) */}
+        <section id="releases" className="py-16">
+          <div className="mb-10 max-w-2xl space-y-2">
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · Oct – Dec 2026</span>
+            <h2 className="text-3xl font-bold tracking-tight">2-Month Changelog</h2>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+              Tracked engineering milestones from the initial FastAPI compiler core to the AMOLED Studio and scope-aware Flowchart engine.
+            </p>
+          </div>
+
+          <div className={`relative pl-6 space-y-6 border-l ${isDark ? 'border-white/[0.12]' : 'border-zinc-300'}`}>
+            {[
+              {
+                version: 'v2.4',
+                date: 'Dec 21, 2026',
+                title: 'Matte AMOLED Studio, GitHub Import & Terminal Complexity',
+                notes: [
+                  'Pure #000000 matte black + white dot matrix UI, monochrome CL logo, and cursor-resizable sidebar & terminal.',
+                  'Added Finder / File Manager folder loader, Connect with GitHub repo importer, and 12 Mac/Win keyboard shortcuts.',
+                  'Non-blocking 15s compilation, CRLF normalization, and automatic Time & Space Big-O complexity inside the Terminal after run.',
+                ],
+              },
+              {
+                version: 'v2.3',
+                date: 'Dec 20, 2026',
+                title: 'Unified Flowchart Engine & Interactive Controls',
+                notes: [
+                  'Unified all for-loops across Python, C, C++, and Java into Preparation Hexagons; while & do-while use Decision Diamonds.',
+                  'Fixed if / else if / else two-branch routing, early return termination, and guaranteed Start → Stop terminals.',
+                  'Added trackpad pinch-to-zoom, 1-click Fit control, and comment-aware AST filtering.',
+                ],
+              },
+              {
+                version: 'v2.0',
+                date: 'Nov 2026',
+                title: 'Interactive PTY Runner & Multi-Language Big-O',
+                notes: [
+                  'Added WebSocket PTY terminal (/ws/terminal) supporting live stdin prompts and Ctrl+D EOF across Python, C, C++, and Java.',
+                  'Integrated Tree-Sitter & Python AST structural complexity diagnostics with line-level bottleneck detection.',
+                ],
+              },
+              {
+                version: 'v1.0',
+                date: 'Oct 28, 2026',
+                title: 'FastAPI Core & Monaco Workspace Foundation',
+                notes: [
+                  'Launched initial FastAPI backend (/health, /analyze, /run) and React + Vite + Monaco Editor workbench.',
+                ],
+              },
+            ].map((rel) => (
+              <div key={rel.version} className="relative">
+                <span
+                  className={`absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full border ${
+                    isDark ? 'bg-white border-black' : 'bg-zinc-900 border-white'
+                  }`}
+                />
+                <div
+                  className={`rounded-xl border p-4 md:p-5 space-y-2 ${
+                    isDark ? 'bg-[#09090b]/90 border-white/[0.12]' : 'bg-white border-zinc-300'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border ${isDark ? 'bg-white/[0.08] border-white/15 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'}`}>
+                        {rel.version}
+                      </span>
+                      <h3 className="text-sm sm:text-base font-semibold tracking-tight">{rel.title}</h3>
+                    </div>
+                    <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-500' : 'text-zinc-500'}`}>{rel.date}</span>
+                  </div>
+                  <ul className={`space-y-1 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                    {rel.notes.map((n, i) => (
+                      <li key={i}>{n}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 7. Borderless Closer CTA */}
         <section className="py-20 text-center max-w-2xl mx-auto space-y-5">
           <h2 className="text-3xl font-bold tracking-tight">Ready to see how your code actually flows?</h2>
           <p className={`text-sm ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
