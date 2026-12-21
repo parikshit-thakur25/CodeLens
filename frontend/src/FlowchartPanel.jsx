@@ -502,38 +502,30 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
           </span>
         </div>
 
-        {/* Zoom & Fit Controls */}
+        {/* 2 Small Magnifying Glass Zoom Controls (- / +) */}
         <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
           <button
-            onClick={() => setZoom((z) => Math.max(0.4, +(z - 0.1).toFixed(2)))}
-            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
+            onClick={() => setZoom((z) => Math.max(0.35, +(z - 0.1).toFixed(2)))}
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70 hover:text-stone-900' : 'hover:bg-white/[0.06] hover:text-white'}`}
             title="Zoom Out"
           >
-            −
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
           </button>
           <span className="text-[10px] font-mono w-9 text-center tabular-nums">{Math.round(zoom * 100)}%</span>
           <button
-            onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.1).toFixed(2)))}
-            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer font-mono transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
+            onClick={() => setZoom((z) => Math.min(2.4, +(z + 0.1).toFixed(2)))}
+            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70 hover:text-stone-900' : 'hover:bg-white/[0.06] hover:text-white'}`}
             title="Zoom In"
           >
-            +
-          </button>
-          <button
-            onClick={handleFit}
-            className={`px-1.5 h-6 rounded text-[10px] font-mono flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
-            title="Fit Flowchart to View"
-          >
-            Fit
-          </button>
-          <button
-            onClick={() => setZoom(1)}
-            className={`w-6 h-6 rounded flex items-center justify-center cursor-pointer transition ${isLight ? 'hover:bg-stone-200/70' : 'hover:bg-white/[0.06]'}`}
-            title="Reset Zoom (100%)"
-          >
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-              <path d="M3 3v5h5" />
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              <line x1="11" y1="8" x2="11" y2="14" />
+              <line x1="8" y1="11" x2="14" y2="11" />
             </svg>
           </button>
         </div>
