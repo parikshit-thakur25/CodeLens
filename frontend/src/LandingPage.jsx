@@ -1036,54 +1036,65 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 6. Release & Change Record (2-Month Timeline) */}
+        {/* 6. Project History & Release Record (CodeLens Only, Properly Sequenced) */}
         <section id="releases" className="py-16">
           <div className="mb-10 max-w-2xl space-y-2">
-            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · Oct – Dec 2026</span>
-            <h2 className="text-3xl font-bold tracking-tight">2-Month Changelog</h2>
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Project History · Oct 28 – Dec 21, 2026</span>
+            <h2 className="text-3xl font-bold tracking-tight">CodeLens Changelog</h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-              Tracked engineering milestones from the initial FastAPI compiler core to the AMOLED Studio and scope-aware Flowchart engine.
+              Complete, sequenced record of what was added, fixed, and removed across CodeLens from day one.
             </p>
           </div>
 
-          <div className={`relative pl-6 space-y-6 border-l ${isDark ? 'border-white/[0.12]' : 'border-zinc-300'}`}>
+          <div className={`relative pl-6 space-y-6 border-l ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
             {[
               {
                 version: 'v2.4',
                 date: 'Dec 21, 2026',
-                title: 'Matte AMOLED Studio, GitHub Import & Terminal Complexity',
-                notes: [
-                  'Pure #000000 matte black + white dot matrix UI, monochrome CL logo, and cursor-resizable sidebar & terminal.',
-                  'Added Finder / File Manager folder loader, Connect with GitHub repo importer, and 12 Mac/Win keyboard shortcuts.',
-                  'Non-blocking 15s compilation, CRLF normalization, and automatic Time & Space Big-O complexity inside the Terminal after run.',
-                ],
+                title: 'AMOLED Matte Studio, GitHub Import & Runner Hardening',
+                added: 'Cursor-resizable sidebar & terminal, Finder / File Manager folder loader, Connect with GitHub repo importer, 12 Mac/Win shortcuts, line/block comment shortcuts (⌘/ & ⇧⌥A), auto language detection, and Complexity output inside Terminal.',
+                fixed: 'Non-blocking 15s compilation (gcc/g++/javac), safe setbuf stdio injection, accurate exit codes, CRLF normalization, dark Monaco beforeMount theme, independent tab closing, and guaranteed Start → Stop flowchart nodes.',
+                removed: 'Duplicate +, Share, Capture, Focus, Ready badge, Studio breadcrumb, redundant language/comment header boxes, and separate Diagnostics tab.',
               },
               {
                 version: 'v2.3',
                 date: 'Dec 20, 2026',
-                title: 'Unified Flowchart Engine & Interactive Controls',
-                notes: [
-                  'Unified all for-loops across Python, C, C++, and Java into Preparation Hexagons; while & do-while use Decision Diamonds.',
-                  'Fixed if / else if / else two-branch routing, early return termination, and guaranteed Start → Stop terminals.',
-                  'Added trackpad pinch-to-zoom, 1-click Fit control, and comment-aware AST filtering.',
-                ],
+                title: 'Unified Flowchart Engine & Interactive PTY Controls',
+                added: 'Unified for-loop Hexagons (Python/C/C++/Java), while & do-while Diamonds, if / else if / else branching, trackpad pinch-to-zoom, Fit control, Run/Stop, Input/Arguments drawers, and End input (Ctrl+D).',
+                fixed: 'Stale WebSocket race condition, /analyze DB 500 error, -O0 fast C/C++ compile, 10ms PTY streaming, and About button redirect to landing page.',
+                removed: 'Decorative purple accents across Studio, Flowchart, and Landing Page; replaced with pure #000000 matte black dot matrix & monochrome CL logo.',
               },
               {
                 version: 'v2.0',
-                date: 'Nov 2026',
-                title: 'Interactive PTY Runner & Multi-Language Big-O',
-                notes: [
-                  'Added WebSocket PTY terminal (/ws/terminal) supporting live stdin prompts and Ctrl+D EOF across Python, C, C++, and Java.',
-                  'Integrated Tree-Sitter & Python AST structural complexity diagnostics with line-level bottleneck detection.',
-                ],
+                date: 'Nov 30, 2026',
+                title: 'Live Flowchart Canvas & Zero-Login Studio',
+                added: 'Side-by-side Live Flowchart panel, interactive trace workbench, and static Time & Space Big-O spectrum section.',
+                fixed: 'High-contrast typography and responsive split-pane editor layout.',
+                removed: 'Legacy pre-landing video walkthrough and forced login gates in favor of instant local storage workspace.',
+              },
+              {
+                version: 'v1.5',
+                date: 'Nov 05 – Nov 08, 2026',
+                title: 'WebSocket PTY Terminal & Multi-Language Runner',
+                added: 'Interactive WebSocket PTY terminal (/ws/terminal), custom stdin stream, C (GCC), C++ 20, Java 21, and Python 3.12 execution with cloud runner fallback.',
+                fixed: 'CORS support for codelens.parikshit07.tech, PostgreSQL psycopg2 driver selection, and Clean Light palette contrast.',
+                removed: 'Legacy external OAuth redirect.',
+              },
+              {
+                version: 'v1.2',
+                date: 'Nov 02 – Nov 04, 2026',
+                title: 'AST Complexity Engine & Monaco Editor',
+                added: 'Python ast & Tree-Sitter Big-O time/space analyzer (/analyze), recursion detection, and Monaco Editor with Tailwind UI.',
+                fixed: 'C++ function name extraction for recursion detection and empty-code validation.',
+                removed: 'Plain <textarea> code input and tracked SQLite .db files from version control.',
               },
               {
                 version: 'v1.0',
-                date: 'Oct 28, 2026',
-                title: 'FastAPI Core & Monaco Workspace Foundation',
-                notes: [
-                  'Launched initial FastAPI backend (/health, /analyze, /run) and React + Vite + Monaco Editor workbench.',
-                ],
+                date: 'Oct 28 – Oct 29, 2026',
+                title: 'FastAPI Backend Foundation',
+                added: 'Initial FastAPI app structure, /health, /about, and /echo endpoints, plus repository .gitignore setup.',
+                fixed: 'Removed __pycache__ artifacts from git tracking.',
+                removed: null,
               },
             ].map((rel) => (
               <div key={rel.version} className="relative">
@@ -1093,7 +1104,7 @@ public static int fib(int n) {
                   }`}
                 />
                 <div
-                  className={`rounded-xl border p-4 md:p-5 space-y-2 ${
+                  className={`rounded-xl border p-4 md:p-5 space-y-2.5 ${
                     isDark ? 'bg-[#09090b]/90 border-white/[0.12]' : 'bg-white border-zinc-300'
                   }`}
                 >
@@ -1104,13 +1115,35 @@ public static int fib(int n) {
                       </span>
                       <h3 className="text-sm sm:text-base font-semibold tracking-tight">{rel.title}</h3>
                     </div>
-                    <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-500' : 'text-zinc-500'}`}>{rel.date}</span>
+                    <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{rel.date}</span>
                   </div>
-                  <ul className={`space-y-1 text-xs leading-relaxed list-disc pl-4 ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                    {rel.notes.map((n, i) => (
-                      <li key={i}>{n}</li>
-                    ))}
-                  </ul>
+
+                  <div className="space-y-1.5 text-xs leading-relaxed">
+                    {rel.added && (
+                      <div className="flex items-start gap-2">
+                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-300 bg-emerald-50 text-emerald-700'}`}>
+                          ADDED
+                        </span>
+                        <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.added}</span>
+                      </div>
+                    )}
+                    {rel.fixed && (
+                      <div className="flex items-start gap-2">
+                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-white/20 bg-white/[0.06] text-zinc-200' : 'border-zinc-300 bg-zinc-100 text-zinc-800'}`}>
+                          FIXED
+                        </span>
+                        <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.fixed}</span>
+                      </div>
+                    )}
+                    {rel.removed && (
+                      <div className="flex items-start gap-2">
+                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-rose-500/30 bg-rose-500/10 text-rose-400' : 'border-rose-300 bg-rose-50 text-rose-700'}`}>
+                          REMOVED
+                        </span>
+                        <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>{rel.removed}</span>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
