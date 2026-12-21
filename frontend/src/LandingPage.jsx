@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react'
 import './codelens-crafted.css'
+import { CODELENS_RELEASES } from './releases'
 
 function DotMatrixBackground({ isDark }) {
   return (
@@ -40,9 +41,10 @@ export default function LandingPage({ onLaunchStudio }) {
   // Interactive Theme Preview Palette
   const [previewPalette, setPreviewPalette] = useState('amethyst')
 
-  // Expandable 2-Month Release Timeline State
-  const [expandedReleases, setExpandedReleases] = useState({ 'v2.4': true, 'v2.3': true })
+  // Expandable Release Timeline State
+  const [expandedReleases, setExpandedReleases] = useState({ r45: true, r44: true })
   const [releaseFilter, setReleaseFilter] = useState('all')
+  const [showAllReleases, setShowAllReleases] = useState(false)
 
   const PALETTES = {
     amethyst: {
@@ -1040,80 +1042,16 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 6. Project History & Release Record (Smart Expandable Timeline) */}
+        {/* 6. Project History & Release Record (45 Sequenced Releases) */}
         <section id="releases" className="py-16">
           {(() => {
-            const RELEASES = [
-              {
-                version: 'v2.4',
-                date: 'Dec 21, 2026',
-                title: 'AMOLED Matte Studio, GitHub Import & Runner Hardening',
-                added: 'Cursor-resizable sidebar & terminal, Finder / File Manager folder loader, Connect with GitHub repo importer, 12 Mac/Win shortcuts, line/block comment shortcuts (⌘/ & ⇧⌥A), auto language detection, and Complexity output inside Terminal.',
-                fixed: 'Non-blocking 15s compilation (gcc/g++/javac), safe setbuf stdio injection, accurate exit codes, CRLF normalization, dark Monaco beforeMount theme, independent tab closing, and guaranteed Start → Stop flowchart nodes.',
-                removed: 'Duplicate +, Share, Capture, Focus, Ready badge, Studio breadcrumb, redundant language/comment header boxes, and separate Diagnostics tab.',
-              },
-              {
-                version: 'v2.3',
-                date: 'Dec 20, 2026',
-                title: 'Unified Flowchart Engine & Interactive PTY Controls',
-                added: 'Unified for-loop Hexagons (Python/C/C++/Java), while & do-while Diamonds, if / else if / else branching, trackpad pinch-to-zoom, Fit control, Run/Stop, Input/Arguments drawers, and End input (Ctrl+D).',
-                fixed: 'Stale WebSocket race condition, /analyze DB 500 error, -O0 fast C/C++ compile, 10ms PTY streaming, and About button redirect to landing page.',
-                removed: 'Decorative purple accents across Studio, Flowchart, and Landing Page; replaced with pure #000000 matte black dot matrix & monochrome CL logo.',
-              },
-              {
-                version: 'v2.2',
-                date: 'Dec 17, 2026',
-                title: 'Command Palette Color Switcher & OS-Aware Shortcuts',
-                added: 'Live ⌘P / Ctrl+P studio color theme switcher, OS-aware shortcut labels (⌘ vs Ctrl), and pre-warm /health ping on Studio load.',
-                fixed: 'C/C++ stdout unbuffering for interactive prompts and mobile/desktop panel responsiveness.',
-                removed: 'Static non-functional palette placeholders.',
-              },
-              {
-                version: 'v2.0',
-                date: 'Nov 30, 2026',
-                title: 'Live Flowchart Canvas & Zero-Login Studio',
-                added: 'Side-by-side Live Flowchart panel, interactive trace workbench, and static Time & Space Big-O spectrum section.',
-                fixed: 'High-contrast typography and responsive split-pane editor layout.',
-                removed: 'Legacy pre-landing video walkthrough and forced login gates in favor of instant local storage workspace.',
-              },
-              {
-                version: 'v1.8',
-                date: 'Nov 08, 2026',
-                title: 'WebSocket PTY Terminal & Interactive STDIN',
-                added: 'Unified WebSocket PTY terminal (/ws/terminal) with real-time stdin streaming and interactive prompt detection.',
-                fixed: 'Multi-line input buffering across Python, C, C++, and Java.',
-                removed: 'Batch-only stdin submission restriction.',
-              },
-              {
-                version: 'v1.5',
-                date: 'Nov 05, 2026',
-                title: 'Multi-Language Compiler & Cloud Runner Fallback',
-                added: 'C (GCC), C++ 20, Java 21, and Python 3.12 execution with Judge0 CE fallback and persistent localStorage file tabs.',
-                fixed: 'CORS configuration for codelens.parikshit07.tech, PostgreSQL psycopg2 driver selection, and Clean Light contrast.',
-                removed: 'Broken external OAuth redirect.',
-              },
-              {
-                version: 'v1.2',
-                date: 'Nov 02 – Nov 04, 2026',
-                title: 'AST Complexity Engine & Monaco Editor',
-                added: 'Python ast & Tree-Sitter Big-O time/space analyzer (/analyze), recursion detection, and Monaco Editor with Tailwind UI.',
-                fixed: 'C++ function name extraction for recursion detection and empty-code validation.',
-                removed: 'Plain <textarea> code input and tracked SQLite .db files from version control.',
-              },
-              {
-                version: 'v1.0',
-                date: 'Oct 28 – Oct 29, 2026',
-                title: 'FastAPI Backend Foundation',
-                added: 'Initial FastAPI app structure, /health, /about, and /echo endpoints, plus repository .gitignore setup.',
-                fixed: 'Removed __pycache__ artifacts from git tracking.',
-                removed: null,
-              },
-            ]
-
-            const visibleReleases = RELEASES.filter((r) => {
+            const filteredReleases = CODELENS_RELEASES.filter((r) => {
               if (releaseFilter === 'all') return true
               return Boolean(r[releaseFilter])
             })
+            const visibleReleases = showAllReleases || releaseFilter !== 'all'
+              ? filteredReleases
+              : filteredReleases.slice(0, 8)
 
             const allExpanded = visibleReleases.every((r) => expandedReleases[r.version])
             const toggleAll = () => {
@@ -1130,10 +1068,10 @@ public static int fib(int n) {
               <>
                 <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · What&apos;s New</span>
+                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · What&apos;s New ({CODELENS_RELEASES.length} Releases)</span>
                     <h2 className="text-3xl font-bold tracking-tight">What&apos;s New in CodeLens</h2>
                     <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                      Sequenced record of what was added, fixed, and removed across CodeLens. Click any version to expand.
+                      Sequenced record of what was added, fixed, and removed across CodeLens. Click any release to expand.
                     </p>
                   </div>
 
@@ -1168,7 +1106,7 @@ public static int fib(int n) {
                   </div>
                 </div>
 
-                <div className={`relative pl-6 space-y-4 border-l ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
+                <div className={`relative pl-6 space-y-3 border-l ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
                   {visibleReleases.map((rel) => {
                     const isOpen = !!expandedReleases[rel.version] || releaseFilter !== 'all'
                     return (
@@ -1188,22 +1126,23 @@ public static int fib(int n) {
                           <button
                             type="button"
                             onClick={() => setExpandedReleases((prev) => ({ ...prev, [rel.version]: !prev[rel.version] }))}
-                            className="w-full p-4 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
+                            className="w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
                           >
-                            <div className="flex items-center gap-2.5">
-                              <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border ${isDark ? 'bg-white/[0.08] border-white/15 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'}`}>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border shrink-0 ${isDark ? 'bg-white/[0.08] border-white/15 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'}`}>
                                 {rel.version}
                               </span>
-                              <h3 className="text-sm sm:text-base font-semibold tracking-tight">{rel.title}</h3>
+                              <h3 className="text-xs sm:text-sm font-semibold tracking-tight truncate">{rel.title}</h3>
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span className={`text-[10px] cl-mono hidden sm:inline ${isDark ? 'text-zinc-600' : 'text-zinc-400'}`}>{rel.commit}</span>
                               <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{rel.date}</span>
                               <span className={`text-xs cl-mono ${isDark ? 'text-zinc-500' : 'text-zinc-500'}`}>{isOpen ? '−' : '+'}</span>
                             </div>
                           </button>
 
                           {isOpen && (
-                            <div className={`px-4 pb-4 pt-1 space-y-1.5 text-xs leading-relaxed border-t ${isDark ? 'border-white/[0.06]' : 'border-zinc-200'}`}>
+                            <div className={`px-4 pb-3.5 pt-1 space-y-1.5 text-xs leading-relaxed border-t ${isDark ? 'border-white/[0.06]' : 'border-zinc-200'}`}>
                               {rel.added && (releaseFilter === 'all' || releaseFilter === 'added') && (
                                 <div className="flex items-start gap-2 pt-1.5">
                                   <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-300 bg-emerald-50 text-emerald-700'}`}>
@@ -1235,6 +1174,22 @@ public static int fib(int n) {
                     )
                   })}
                 </div>
+
+                {releaseFilter === 'all' && filteredReleases.length > 8 && (
+                  <div className="mt-6 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setShowAllReleases((v) => !v)}
+                      className={`px-4 py-2 rounded-lg text-xs cl-mono cursor-pointer border transition ${
+                        isDark
+                          ? 'bg-[#09090b] border-white/[0.14] hover:border-white/30 text-zinc-200'
+                          : 'bg-white border-zinc-300 hover:border-zinc-500 text-zinc-800'
+                      }`}
+                    >
+                      {showAllReleases ? 'Show fewer releases' : `Show all ${filteredReleases.length} releases`}
+                    </button>
+                  </div>
+                )}
               </>
             )
           })()}
