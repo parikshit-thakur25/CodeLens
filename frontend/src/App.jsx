@@ -77,7 +77,7 @@ export default function App() {
       try {
         const savedActive = localStorage.getItem('codelens:active_file_id')
         if (savedActive) return savedActive
-      } catch (e) {}
+      } catch (e) { }
     }
     return '1'
   })
@@ -88,7 +88,7 @@ export default function App() {
       try {
         localStorage.setItem('codelens:workspace_files', JSON.stringify(files))
         localStorage.setItem('codelens:active_file_id', activeFileId)
-      } catch (e) {}
+      } catch (e) { }
     }
   }, [files, activeFileId])
 
@@ -152,6 +152,41 @@ export default function App() {
   const [bottomTab, setBottomTab] = useState('output') // 'output', 'input', 'diagnostics'
   const [isBottomCollapsed, setIsBottomCollapsed] = useState(false)
   const [isBottomMaximized, setIsBottomMaximized] = useState(false)
+  const [terminalHeight, setTerminalHeight] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = Number(localStorage.getItem('codelens:terminal_height'))
+      if (saved >= 110 && saved <= 700) return saved
+    }
+    return 220
+  })
+
+  const handleTerminalResizeStart = (e) => {
+    e.preventDefault()
+    const startY = e.clientY
+    const startH = terminalHeight
+    document.body.style.cursor = 'ns-resize'
+    const onMove = (ev) => {
+      const delta = startY - ev.clientY
+      const maxH = Math.floor(window.innerHeight * 0.72)
+      const next = Math.min(maxH, Math.max(110, startH + delta))
+      setTerminalHeight(next)
+      setIsBottomCollapsed(false)
+      setIsBottomMaximized(false)
+    }
+    const onUp = () => {
+      document.body.style.cursor = ''
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try { localStorage.setItem('codelens:terminal_height', String(terminalHeight)) } catch (_) {}
+    }
+  }, [terminalHeight])
 
   // Execution & Terminal State
   const [terminalLogs, setTerminalLogs] = useState('')
@@ -265,9 +300,9 @@ export default function App() {
 
   // Pre-warm backend immediately on load and keep warm every 4 min so Run is instant
   useEffect(() => {
-    fetch(`${API_URL}/health`).catch(() => {})
+    fetch(`${API_URL}/health`).catch(() => { })
     const timer = setInterval(() => {
-      fetch(`${API_URL}/health`).catch(() => {})
+      fetch(`${API_URL}/health`).catch(() => { })
     }, 240000)
     return () => clearInterval(timer)
   }, [])
@@ -298,7 +333,7 @@ export default function App() {
         wsRef.current.onerror = null
         wsRef.current.onclose = null
         wsRef.current.close()
-      } catch (_) {}
+      } catch (_) { }
       wsRef.current = null
     }
 
@@ -327,7 +362,7 @@ export default function App() {
       if (wsRef.current !== ws) return
       if (!isConnected && !fallbackStarted) {
         fallbackStarted = true
-        try { ws.close() } catch (_) {}
+        try { ws.close() } catch (_) { }
         executeHttpFallback()
       }
     }, 30000)
@@ -370,7 +405,7 @@ export default function App() {
             exit_code: String(msg.code),
             execution_time_ms: msg.execution_time_ms,
           })
-          try { ws.close() } catch (_) {}
+          try { ws.close() } catch (_) { }
         }
       } catch (_) {
         setWsStatusText('')
@@ -496,7 +531,7 @@ export default function App() {
     }
   }
 
-  const actionsRef = useRef({ handleRun: () => {}, handleAnalyze: () => {} })
+  const actionsRef = useRef({ handleRun: () => { }, handleAnalyze: () => { } })
   actionsRef.current = { handleRun, handleAnalyze }
 
   // Keyboard Shortcuts (capture phase so Monaco Editor doesn't swallow Cmd+Enter / Cmd+P)
@@ -520,6 +555,36 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown, true)
   }, [])
 
+  const handleEditorWillMount = (monaco) => {
+    monaco.editor.defineTheme('codelens-black', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': '#000000',
+        'editorGutter.background': '#000000',
+        'editorLineNumber.foreground': '#4b5563',
+        'editorLineNumber.activeForeground': '#ffffff',
+        'editor.lineHighlightBackground': '#111111',
+        'editorCursor.foreground': '#ffffff',
+        'editorWhitespace.foreground': '#222222',
+      },
+    })
+    monaco.editor.defineTheme('codelens-white', {
+      base: 'vs',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': '#ffffff',
+        'editorGutter.background': '#ffffff',
+        'editorLineNumber.foreground': '#94a3b8',
+        'editorLineNumber.activeForeground': '#0f172a',
+        'editor.lineHighlightBackground': '#f8fafc',
+        'editorCursor.foreground': '#000000',
+      },
+    })
+  }
+
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor
     editor.onDidChangeCursorPosition((e) => {
@@ -527,6 +592,7 @@ export default function App() {
     })
 
     if (monaco) {
+      monaco.editor.setTheme(isLight ? 'codelens-white' : 'codelens-black')
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
         actionsRef.current.handleRun()
       })
@@ -538,36 +604,6 @@ export default function App() {
       })
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Slash, () => {
         editor.getAction('editor.action.commentLine')?.run()
-      })
-      // Define 100% Pure Pitch Black Theme (#000000)
-      monaco.editor.defineTheme('codelens-black', {
-        base: 'vs-dark',
-        inherit: true,
-        rules: [],
-        colors: {
-          'editor.background': '#000000',
-          'editorGutter.background': '#000000',
-          'editorLineNumber.foreground': '#4b5563',
-          'editorLineNumber.activeForeground': '#ffffff',
-          'editor.lineHighlightBackground': '#111111',
-          'editorCursor.foreground': '#ffffff',
-          'editorWhitespace.foreground': '#222222',
-        },
-      })
-
-      // Define 100% Pure Crisp White Theme (#ffffff)
-      monaco.editor.defineTheme('codelens-white', {
-        base: 'vs',
-        inherit: true,
-        rules: [],
-        colors: {
-          'editor.background': '#ffffff',
-          'editorGutter.background': '#ffffff',
-          'editorLineNumber.foreground': '#94a3b8',
-          'editorLineNumber.activeForeground': '#0f172a',
-          'editor.lineHighlightBackground': '#f8fafc',
-          'editorCursor.foreground': '#000000',
-        },
       })
     }
   }
@@ -627,9 +663,8 @@ export default function App() {
         {/* Center: Command Palette Search Bar */}
         <div
           onClick={() => setShowCommandPalette(true)}
-          className={`hidden md:flex items-center justify-between px-3 py-1.5 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${
-            isLight ? 'bg-[#f6f6f2] hover:bg-[#efefe9] border-stone-200 text-stone-500' : 'bg-[#0b0d11] hover:bg-[#161a22] border-white/[0.08] text-zinc-400'
-          }`}
+          className={`hidden md:flex items-center justify-between px-3 py-1.5 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${isLight ? 'bg-[#f6f6f2] hover:bg-[#efefe9] border-stone-200 text-stone-500' : 'bg-[#0b0d11] hover:bg-[#161a22] border-white/[0.08] text-zinc-400'
+            }`}
         >
           <div className="flex items-center gap-2">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="opacity-70">
@@ -645,9 +680,8 @@ export default function App() {
 
         {/* Right: Actions & Theme Toggle */}
         <div className="flex items-center gap-2 text-xs">
-          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono border ${
-            isLight ? 'bg-[#f6f6f2] border-stone-200 text-stone-600' : 'bg-[#0b0d11] border-white/[0.08] text-zinc-400'
-          }`}>
+          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono border ${isLight ? 'bg-[#f6f6f2] border-stone-200 text-stone-600' : 'bg-[#0b0d11] border-white/[0.08] text-zinc-400'
+            }`}>
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>Ready</span>
           </span>
@@ -672,9 +706,8 @@ export default function App() {
           {/* 1-Click Theme Toggle Button */}
           <button
             onClick={() => setIsLight(!isLight)}
-            className={`p-1.5 rounded-md border transition cursor-pointer flex items-center justify-center ${
-              isLight ? 'border-stone-200 bg-[#f6f6f2] hover:bg-stone-200/70 text-stone-700' : 'border-white/[0.1] bg-[#161a22] hover:bg-white/[0.08] text-zinc-300'
-            }`}
+            className={`p-1.5 rounded-md border transition cursor-pointer flex items-center justify-center ${isLight ? 'border-stone-200 bg-[#f6f6f2] hover:bg-stone-200/70 text-stone-700' : 'border-white/[0.1] bg-[#161a22] hover:bg-white/[0.08] text-zinc-300'
+              }`}
             title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
           >
             {isLight ? (
@@ -711,60 +744,50 @@ export default function App() {
                 setShowSidebar(true)
               }
             }}
-            className={`p-2 rounded transition cursor-pointer relative ${
-              activeActivityTab === 'files' && showSidebar
-                ? 'text-white'
-                : 'text-zinc-500 hover:text-zinc-300'
-            }`}
+            className={`p-2 rounded transition cursor-pointer relative ${activeActivityTab === 'files' && showSidebar
+              ? 'text-white'
+              : 'text-zinc-500 hover:text-zinc-300'
+              }`}
             title="Explorer (Files)"
           >
             {activeActivityTab === 'files' && showSidebar && (
               <span className="absolute left-0 top-1 bottom-1 w-0.5 rounded-r" style={{ backgroundColor: activePalette.accent }} />
             )}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
             </svg>
           </button>
 
           <button
             onClick={() => setShowCommandPalette(true)}
             className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
-            title="Search"
+            title="Command Palette (⌘P / Ctrl+P)"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="11" cy="11" r="8"/>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-          </button>
-
-          <button
-            onClick={() => showToast('Git Repository: parikshit-thakur25/CodeLens')}
-            className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
-            title="Source Control (Git)"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="18" cy="18" r="3"/>
-              <circle cx="6" cy="6" r="3"/>
-              <path d="M13 6h3a2 2 0 0 1 2 2v7"/>
-              <line x1="6" y1="9" x2="6" y2="21"/>
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
           </button>
 
           <button
             onClick={() => {
-              navigator.clipboard.writeText(window.location.href)
-              showToast('✓ Link copied to clipboard')
+              const blob = new Blob([code], { type: 'text/plain;charset=utf-8' })
+              const url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = activeFile.name
+              a.click()
+              URL.revokeObjectURL(url)
+              showToast(`Downloaded ${activeFile.name}`)
             }}
             className="p-2 text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
-            title="Share Workspace"
+            title="Download Current File"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <circle cx="18" cy="5" r="3"/>
-              <circle cx="6" cy="12" r="3"/>
-              <circle cx="18" cy="19" r="3"/>
-              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
-              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
             </svg>
           </button>
 
@@ -774,8 +797,8 @@ export default function App() {
             title="New File"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <line x1="5" y1="12" x2="19" y2="12"/>
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
             </svg>
           </button>
         </aside>
@@ -795,13 +818,6 @@ export default function App() {
                   +
                 </button>
                 <button
-                  onClick={() => showToast('Folder creation ready')}
-                  className="text-zinc-400 hover:text-white transition cursor-pointer"
-                  title="New Folder"
-                >
-                  📁
-                </button>
-                <button
                   onClick={() => setShowSidebar(false)}
                   className="text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
                   title="Hide Sidebar"
@@ -819,13 +835,12 @@ export default function App() {
                   <div
                     key={f.id}
                     onClick={() => handleSelectFile(f)}
-                    className={`px-3 py-1.5 flex items-center justify-between cursor-pointer group transition relative ${
-                      isActive
-                        ? isLight
-                          ? 'bg-slate-200 text-slate-900 font-semibold'
-                          : 'bg-[#151922] text-white font-medium'
-                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
-                    }`}
+                    className={`px-3 py-1.5 flex items-center justify-between cursor-pointer group transition relative ${isActive
+                      ? isLight
+                        ? 'bg-slate-200 text-slate-900 font-semibold'
+                        : 'bg-[#151922] text-white font-medium'
+                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
+                      }`}
                   >
                     {isActive && (
                       <span className="absolute left-0 top-0 bottom-0 w-0.5" style={{ backgroundColor: activePalette.accent }} />
@@ -848,12 +863,6 @@ export default function App() {
                 )
               })}
             </div>
-
-            {/* Bottom Workspace Tag */}
-            <div className="border-t border-inherit px-3 py-2 text-[11px] font-mono text-zinc-500">
-              <div className="font-bold text-zinc-400">Workspace</div>
-              <div className="text-[10px] text-zinc-500">On this computer</div>
-            </div>
           </aside>
         )}
 
@@ -864,9 +873,8 @@ export default function App() {
             {/* Active Tab + Language Selector */}
             <div className="flex items-center gap-2">
               <div
-                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${
-                  isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
-                }`}
+                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
+                  }`}
                 style={{ borderTopColor: activePalette.accent }}
               >
                 <span className="text-[10px] uppercase font-bold" style={{ color: activePalette.accent }}>{activeFile.ext}</span>
@@ -883,11 +891,10 @@ export default function App() {
                 value={language}
                 onChange={(e) => switchActiveLanguage(e.target.value)}
                 aria-label="Select language"
-                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer focus:outline-none ${
-                  isLight
-                    ? 'bg-white border-stone-300 text-stone-800'
-                    : 'bg-[#000000] border-white/[0.12] text-zinc-200'
-                }`}
+                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer focus:outline-none ${isLight
+                  ? 'bg-white border-stone-300 text-stone-800'
+                  : 'bg-[#000000] border-white/[0.12] text-zinc-200'
+                  }`}
               >
                 {LANGUAGES.map((l) => (
                   <option key={l.value} value={l.value}>
@@ -902,11 +909,10 @@ export default function App() {
                   editorRef.current?.getAction('editor.action.commentLine')?.run()
                 }}
                 title={`Toggle Comment (${isMac ? '⌘ /' : 'Ctrl+/'})`}
-                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer transition ${
-                  isLight
-                    ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
-                    : 'bg-[#000000] border-white/[0.12] text-zinc-300 hover:text-white hover:border-white/25'
-                }`}
+                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer transition ${isLight
+                  ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
+                  : 'bg-[#000000] border-white/[0.12] text-zinc-300 hover:text-white hover:border-white/25'
+                  }`}
               >
                 // Comment
               </button>
@@ -920,10 +926,10 @@ export default function App() {
                 style={
                   showFlowchartPanel
                     ? {
-                        backgroundColor: `${activePalette.accent}18`,
-                        borderColor: `${activePalette.accent}45`,
-                        color: activePalette.accent,
-                      }
+                      backgroundColor: `${activePalette.accent}18`,
+                      borderColor: `${activePalette.accent}45`,
+                      color: activePalette.accent,
+                    }
                     : { borderColor: 'transparent' }
                 }
                 title="Toggle Live Code Flowchart"
@@ -996,6 +1002,7 @@ export default function App() {
                 language={currentLangConfig.monaco}
                 value={code}
                 onChange={(val) => setCode(val || '')}
+                beforeMount={handleEditorWillMount}
                 onMount={handleEditorDidMount}
                 theme={isLight ? 'codelens-white' : 'codelens-black'}
                 options={{
@@ -1021,8 +1028,19 @@ export default function App() {
             )}
           </div>
 
+          {/* Cursor-Based Terminal Resize Splitter */}
+          <div
+            onMouseDown={handleTerminalResizeStart}
+            title="Drag to resize terminal"
+            className={`h-1.5 w-full cursor-ns-resize flex items-center justify-center shrink-0 group transition-colors ${
+              isLight ? 'bg-stone-200 hover:bg-stone-300' : 'bg-[#11141a] hover:bg-white/20'
+            }`}
+          >
+            <span className="w-10 h-0.5 rounded-full bg-zinc-500/60 group-hover:bg-white transition-colors" />
+          </div>
+
           {/* Runner & Input Control Bar (Right below Code Editor) */}
-          <div className={`h-10 border-t border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#0c0e13] border-white/[0.08]'}`}>
+          <div className={`h-10 border-b px-3 flex items-center justify-between shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#0c0e13] border-white/[0.08]'}`}>
             <div className="flex items-center gap-3">
               {isTerminalRunning ? (
                 <button
@@ -1055,11 +1073,10 @@ export default function App() {
                   setShowPreInput((v) => !v)
                   setShowArgsInput(false)
                 }}
-                className={`px-2 py-1 text-xs cursor-pointer transition flex items-center gap-1 font-medium ${
-                  showPreInput
-                    ? 'text-white'
-                    : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
-                }`}
+                className={`px-2 py-1 text-xs cursor-pointer transition flex items-center gap-1 font-medium ${showPreInput
+                  ? 'text-white'
+                  : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
+                  }`}
               >
                 <span>{showPreInput ? '⌄' : '›'}</span>
                 <span>Input</span>
@@ -1071,21 +1088,12 @@ export default function App() {
                   setShowArgsInput((v) => !v)
                   setShowPreInput(false)
                 }}
-                className={`px-2 py-1 text-xs cursor-pointer transition font-medium ${
-                  showArgsInput
-                    ? 'text-white'
-                    : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
-                }`}
+                className={`px-2 py-1 text-xs cursor-pointer transition font-medium ${showArgsInput
+                  ? 'text-white'
+                  : isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'
+                  }`}
               >
                 Arguments{cliArgs.trim() ? ' •' : ''}
-              </button>
-
-              <button
-                onClick={handleAnalyze}
-                disabled={analyzing}
-                className={`px-2 py-1 text-xs cursor-pointer transition ${isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-400 hover:text-white'}`}
-              >
-                {analyzing ? 'Analyzing...' : 'Diagnostics'}
               </button>
             </div>
 
@@ -1110,9 +1118,8 @@ export default function App() {
                     onChange={(e) => setPreInputText(e.target.value)}
                     rows={2}
                     placeholder="Optional lines sent immediately on Run..."
-                    className={`w-full rounded border px-2 py-1 text-xs font-mono focus:outline-none ${
-                      isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
-                    }`}
+                    className={`w-full rounded border px-2 py-1 text-xs font-mono focus:outline-none ${isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
+                      }`}
                   />
                 </div>
               )}
@@ -1124,9 +1131,8 @@ export default function App() {
                     value={cliArgs}
                     onChange={(e) => setCliArgs(e.target.value)}
                     placeholder="e.g. arg1 arg2 --flag"
-                    className={`flex-1 rounded border px-2 py-1 text-xs font-mono focus:outline-none ${
-                      isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
-                    }`}
+                    className={`flex-1 rounded border px-2 py-1 text-xs font-mono focus:outline-none ${isLight ? 'bg-white border-stone-300 text-stone-900' : 'bg-black border-zinc-700 text-white'
+                      }`}
                   />
                 </div>
               )}
@@ -1134,13 +1140,12 @@ export default function App() {
           )}
 
           {/* Bottom Panel (Output / Diagnostics) */}
-          <div className={`border-t flex flex-col shrink-0 transition-all duration-200 ${
-            isBottomCollapsed
-              ? 'h-8'
-              : isBottomMaximized
-              ? 'h-[80vh]'
-              : 'h-56 lg:h-64'
-          } ${isLight ? 'bg-slate-950 text-white border-slate-200' : 'bg-[#08090c] text-white border-[#1f232b]'}`}>
+          <div
+            style={{
+              height: isBottomCollapsed ? 32 : isBottomMaximized ? '78vh' : terminalHeight,
+            }}
+            className={`border-t flex flex-col shrink-0 ${isLight ? 'bg-slate-950 text-white border-slate-200' : 'bg-[#000000] text-white border-[#1f232b]'}`}
+          >
             {/* Panel Tabs Header */}
             <div className="h-8 px-3 border-b border-zinc-800 flex items-center justify-between text-xs shrink-0 select-none">
               <div className="flex items-center gap-4">
@@ -1149,11 +1154,10 @@ export default function App() {
                     setBottomTab('output')
                     setIsBottomCollapsed(false)
                   }}
-                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
-                    bottomTab === 'output' && !isBottomCollapsed
-                      ? 'text-white'
-                      : 'text-zinc-500 hover:text-zinc-300'
-                  }`}
+                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${bottomTab === 'output' && !isBottomCollapsed
+                    ? 'text-white'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
                 >
                   <span>Output</span>
                   {bottomTab === 'output' && !isBottomCollapsed && (
@@ -1166,11 +1170,10 @@ export default function App() {
                     setBottomTab('diagnostics')
                     setIsBottomCollapsed(false)
                   }}
-                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${
-                    bottomTab === 'diagnostics' && !isBottomCollapsed
-                      ? 'text-white'
-                      : 'text-zinc-500 hover:text-zinc-300'
-                  }`}
+                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${bottomTab === 'diagnostics' && !isBottomCollapsed
+                    ? 'text-white'
+                    : 'text-zinc-500 hover:text-zinc-300'
+                    }`}
                 >
                   <span>Diagnostics</span>
                   {bottomTab === 'diagnostics' && !isBottomCollapsed && (
@@ -1191,6 +1194,19 @@ export default function App() {
                     {runResult.success ? `ran in ${runResult.execution_time_ms} ms` : `exit ${runResult.exit_code}`}
                   </span>
                 ) : null}
+
+                {terminalLogs && (
+                  <button
+                    onClick={() => {
+                      navigator.clipboard.writeText(terminalLogs)
+                      showToast('Output copied')
+                    }}
+                    className="hover:text-white transition cursor-pointer"
+                    title="Copy output"
+                  >
+                    Copy
+                  </button>
+                )}
 
                 <button
                   onClick={() => {
@@ -1228,7 +1244,7 @@ export default function App() {
             {/* Sub-header strip (Active filename + Waiting for input + End input) */}
             {!isBottomCollapsed && bottomTab === 'output' && (
               <div className="h-7 px-3 border-b border-zinc-800/80 flex items-center gap-4 text-[11px] font-mono text-zinc-400 shrink-0 bg-[#0b0d12]">
-                <span className="text-zinc-200">{currentLangConfig.ext}</span>
+                <span className="text-zinc-200">{activeFile.name}</span>
                 {isTerminalRunning && awaitingInput && (
                   <>
                     <span className="flex items-center gap-1.5 text-zinc-300">
@@ -1344,9 +1360,8 @@ export default function App() {
       </div>
 
       {/* 3. Bottom Status Bar (VS Code Style) */}
-      <footer className={`h-6 border-t px-3 flex items-center justify-between text-[11px] font-mono shrink-0 select-none ${
-        isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
-      }`}>
+      <footer className={`h-6 border-t px-3 flex items-center justify-between text-[11px] font-mono shrink-0 select-none ${isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
+        }`}>
         <div className="flex items-center gap-3">
           <span className="font-semibold" style={{ color: activePalette.accent }}>{currentLangConfig.label}</span>
           <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
