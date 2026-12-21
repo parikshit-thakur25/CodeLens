@@ -748,31 +748,114 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 3. Capabilities — Borderless Editorial Grid */}
+        {/* 3. Capabilities — Connected Flow Blocks */}
         <section id="capabilities" className="py-16">
-          <div className="mb-12 max-w-2xl space-y-2">
-            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Capabilities</span>
-            <h2 className="text-3xl font-bold tracking-tight">Built for clarity, zero setup required.</h2>
+          <div className="mb-10 max-w-2xl space-y-2">
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Capabilities // Flow Pipeline</span>
+            <h2 className="text-3xl font-bold tracking-tight">Built like a flowchart, end to end.</h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-              Everything from multi-language execution to AST complexity and live flowchart tracing lives inside one fast browser workspace.
+              Follow the flow from writing code to live diagramming, interactive execution, and Big-O complexity—all in one matte workspace.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-            {CAPABILITIES.map((cap) => (
-              <div key={cap.tag} className="group space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded-lg transition ${isDark ? 'bg-white/[0.06] text-zinc-200 group-hover:bg-white/[0.12]' : 'bg-zinc-100 text-zinc-800'}`}>
-                    {cap.icon}
+          <div className="flex flex-col items-center">
+            {/* Start Terminal Pill */}
+            <div className={`px-6 py-1.5 rounded-full border text-xs cl-mono font-semibold ${isDark ? 'bg-[#09090b] border-white/25 text-white' : 'bg-white border-zinc-400 text-zinc-900'}`}>
+              Start
+            </div>
+
+            <div className={`w-px h-6 ${isDark ? 'bg-zinc-600' : 'bg-zinc-400'}`} />
+            <div className={`text-[10px] leading-none -mt-1 mb-2 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>▼</div>
+
+            {/* Flow Block Cards */}
+            <div className="w-full max-w-4xl space-y-2">
+              {[
+                {
+                  step: '01',
+                  shape: 'PROCESS',
+                  tag: 'WRITE OR IMPORT',
+                  title: 'Multi-Language Editor & Repo Sync',
+                  desc: 'Write Python 3.12, C (GCC 13), C++ 20, or Java 21 with auto-detected extensions, ⌘/ commenting, local Finder / File Manager folder loading, and public GitHub repo import.',
+                  items: ['Auto language detection', 'Finder / File Manager', 'GitHub repo import'],
+                },
+                {
+                  step: '02',
+                  shape: 'LOOP / FLOW',
+                  tag: 'LIVE AST FLOWCHART',
+                  title: 'Scope-Aware Flowchart Canvas',
+                  desc: 'Every function renders beside your code using standard shapes: Preparation Hexagons for all for-loops, Diamonds for while / do-while & if / else, and I/O Parallelograms—with pinch-to-zoom and Fit.',
+                  items: ['for Hexagons', 'if / else & while Diamonds', 'Pinch-to-zoom & Fit'],
+                },
+                {
+                  step: '03',
+                  shape: 'I / O STREAM',
+                  tag: 'INTERACTIVE TERMINAL',
+                  title: 'Real-Time PTY Runner',
+                  desc: 'Sub-second compilation and live interactive stdin prompts with Run / Stop, optional pre-filled Input, CLI Arguments, End input (Ctrl+D), Copy output, and cursor-drag terminal resizing.',
+                  items: ['Live stdin prompts', 'Ctrl+D / End input', 'Cursor-resizable'],
+                },
+                {
+                  step: '04',
+                  shape: 'OUTPUT',
+                  tag: 'BIG-O & STUDIO',
+                  title: 'Automatic Complexity in Terminal',
+                  desc: 'Right after your code finishes running, Time & Space Big-O complexity and loop bottlenecks appear inside the same terminal—paired with 12 Mac/Win shortcuts and matte AMOLED themes.',
+                  items: ['Time & Space Big-O', '12 Mac/Win shortcuts', 'Matte #000000 AMOLED'],
+                },
+              ].map((block, idx, arr) => (
+                <div key={block.step} className="flex flex-col items-center">
+                  <div
+                    className={`w-full rounded-xl border p-5 transition ${
+                      isDark
+                        ? 'bg-[#09090b]/90 border-white/[0.14] hover:border-white/30'
+                        : 'bg-white border-zinc-300 hover:border-zinc-500'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className={`px-2 py-0.5 rounded text-[10px] cl-mono font-bold border ${isDark ? 'bg-white/[0.06] border-white/15 text-zinc-200' : 'bg-zinc-100 border-zinc-300 text-zinc-800'}`}>
+                          {block.step} · {block.shape}
+                        </span>
+                        <span className={`text-[11px] cl-mono tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                          {block.tag}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {block.items.map((pill) => (
+                          <span
+                            key={pill}
+                            className={`text-[10px] cl-mono px-2 py-0.5 rounded border ${
+                              isDark ? 'border-white/[0.08] bg-black text-zinc-400' : 'border-zinc-200 bg-zinc-50 text-zinc-600'
+                            }`}
+                          >
+                            {pill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <h3 className="text-base font-semibold tracking-tight mb-1">{block.title}</h3>
+                    <p className={`text-xs sm:text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                      {block.desc}
+                    </p>
                   </div>
-                  <span className={`text-[11px] cl-mono tracking-wider ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{cap.tag}</span>
+
+                  {idx < arr.length - 1 && (
+                    <>
+                      <div className={`w-px h-5 ${isDark ? 'bg-zinc-600' : 'bg-zinc-400'}`} />
+                      <div className={`text-[10px] leading-none -mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>▼</div>
+                    </>
+                  )}
                 </div>
-                <h3 className="text-lg font-semibold tracking-tight">{cap.title}</h3>
-                <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                  {cap.desc}
-                </p>
-              </div>
-            ))}
+              ))}
+            </div>
+
+            <div className={`w-px h-6 ${isDark ? 'bg-zinc-600' : 'bg-zinc-400'}`} />
+            <div className={`text-[10px] leading-none -mt-1 mb-2 ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>▼</div>
+
+            {/* Stop Terminal Pill */}
+            <div className={`px-6 py-1.5 rounded-full border text-xs cl-mono font-semibold ${isDark ? 'bg-[#09090b] border-white/25 text-white' : 'bg-white border-zinc-400 text-zinc-900'}`}>
+              Stop
+            </div>
           </div>
         </section>
 
