@@ -1500,27 +1500,22 @@ export default function App() {
               </div>
             </div>
 
-            {/* Sub-header strip (Active filename + Waiting for input + End input) */}
-            {!isBottomCollapsed && bottomTab === 'output' && (
-              <div className="h-7 px-3 border-b border-zinc-800/80 flex items-center gap-4 text-[11px] font-mono text-zinc-400 shrink-0 bg-[#0b0d12]">
-                <span className="text-zinc-200">{activeFile.name}</span>
-                {isTerminalRunning && awaitingInput && (
-                  <>
-                    <span className="flex items-center gap-1.5 text-zinc-300">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <rect x="2" y="4" width="20" height="16" rx="2" />
-                        <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
-                      </svg>
-                      <span>Waiting for input</span>
-                    </span>
-                    <button
-                      onClick={handleTerminalEof}
-                      className="underline text-zinc-200 hover:text-white cursor-pointer"
-                    >
-                      End input
-                    </button>
-                  </>
-                )}
+            {/* Waiting for input + End input bar (shown only while awaiting interactive stdin) */}
+            {!isBottomCollapsed && bottomTab === 'output' && isTerminalRunning && awaitingInput && (
+              <div className="h-7 px-3 border-b border-zinc-800/80 flex items-center gap-4 text-[11px] font-mono text-zinc-400 shrink-0 bg-[#050507]">
+                <span className="flex items-center gap-1.5 text-zinc-300">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <rect x="2" y="4" width="20" height="16" rx="2" />
+                    <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+                  </svg>
+                  <span>Waiting for input</span>
+                </span>
+                <button
+                  onClick={handleTerminalEof}
+                  className="underline text-zinc-200 hover:text-white cursor-pointer"
+                >
+                  End input
+                </button>
               </div>
             )}
 
