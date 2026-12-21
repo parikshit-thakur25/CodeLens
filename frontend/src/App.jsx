@@ -666,6 +666,7 @@ export default function App() {
     wsRef.current = ws
 
     let isConnected = false
+    let gotAnyMessage = false
     let fallbackStarted = false
     let inputRevealTimer = null
 
@@ -708,6 +709,7 @@ export default function App() {
       try {
         const msg = JSON.parse(event.data)
         if (msg.type === 'pong') return
+        gotAnyMessage = true
         if (inputRevealTimer) {
           clearTimeout(inputRevealTimer)
           inputRevealTimer = null
@@ -763,6 +765,17 @@ export default function App() {
       if (inputRevealTimer) clearTimeout(inputRevealTimer)
       if (wsRef.current !== ws) return
       if (!fallbackStarted) {
+        if (!gotAnyMessage && retryCount < 1) {
+          fallbackStarted = true
+          setWsStatusText('Reconnecting to runner...')
+          setTimeout(() => handleRun(retryCount + 1), 600)
+          return
+        }
+        if (!gotAnyMessage) {
+          fallbackStarted = true
+          executeHttpFallback()
+          return
+        }
         setWsStatusText('')
         setIsTerminalRunning(false)
         setAwaitingInput(false)

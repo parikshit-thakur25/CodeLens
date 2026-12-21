@@ -249,10 +249,10 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                             shutil.copy2(os.path.join(java_cache_dir, fname), os.path.join(tmpdir, fname))
                 else:
                     compile_res = subprocess.run(
-                        [javac, "-g:none", src_path],
+                        [javac, "-J-Xms16m", "-J-Xmx96m", "-J-XX:TieredStopAtLevel=1", "-g:none", src_path],
                         capture_output=True,
                         text=True,
-                        timeout=12,
+                        timeout=25,
                     )
 
                     if compile_res.returncode != 0:
@@ -276,7 +276,7 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
 
                 try:
                     run_res = subprocess.run(
-                        [java_bin, "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname],
+                        [java_bin, "-Xms16m", "-Xmx96m", "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname],
                         input=stdin or "",
                         capture_output=True,
                         text=True,
@@ -633,10 +633,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             else:
                 try:
                     comp = await asyncio.to_thread(
-                        subprocess.run, [javac, "-g:none", src_path], capture_output=True, text=True, timeout=15
+                        subprocess.run,
+                        [javac, "-J-Xms16m", "-J-Xmx96m", "-J-XX:TieredStopAtLevel=1", "-g:none", src_path],
+                        capture_output=True,
+                        text=True,
+                        timeout=25,
                     )
                 except subprocess.TimeoutExpired:
-                    await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (15s limit).\n"})
+                    await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (25s limit).\n"})
                     await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
                     return
                 if comp.returncode != 0:
@@ -650,7 +654,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                             shutil.copy2(os.path.join(tmpdir, fname), os.path.join(java_cache_dir, fname))
                 except Exception:
                     pass
-            cmd = [java_bin, "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname]
+            cmd = [java_bin, "-Xms16m", "-Xmx96m", "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname]
 
         else:
             await websocket.send_json({"type": "stderr", "data": f"Unsupported language: {language}"})
