@@ -79,7 +79,7 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
 
                 try:
                     run_res = subprocess.run(
-                        [sys.executable, "-u", script_path],
+                        [sys.executable, "-B", "-u", script_path],
                         input=stdin or "",
                         capture_output=True,
                         text=True,
@@ -233,32 +233,50 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
             classname = match.group(1) if match else "Main"
 
             with tempfile.TemporaryDirectory() as tmpdir:
+                import hashlib
                 src_path = os.path.join(tmpdir, f"{classname}.java")
                 with open(src_path, "w", encoding="utf-8") as f:
                     f.write(code)
 
-                compile_res = subprocess.run(
-                    [javac, src_path],
-                    capture_output=True,
-                    text=True,
-                    timeout=6,
+                java_cache_dir = os.path.join(
+                    "/tmp/codelens_java_cache",
+                    hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest()[:24],
                 )
+                cached_class = os.path.join(java_cache_dir, f"{classname}.class")
+                if os.path.exists(cached_class):
+                    for fname in os.listdir(java_cache_dir):
+                        if fname.endswith(".class"):
+                            shutil.copy2(os.path.join(java_cache_dir, fname), os.path.join(tmpdir, fname))
+                else:
+                    compile_res = subprocess.run(
+                        [javac, "-g:none", src_path],
+                        capture_output=True,
+                        text=True,
+                        timeout=12,
+                    )
 
-                if compile_res.returncode != 0:
-                    if "Unable to locate a Java Runtime" in compile_res.stderr or "No Java runtime present" in compile_res.stderr:
-                        return None
-                    elapsed_ms = round((time.perf_counter() - start_time) * 1000)
-                    return {
-                        "success": False,
-                        "stdout": "",
-                        "stderr": compile_res.stderr.strip(),
-                        "exit_code": str(compile_res.returncode),
-                        "execution_time_ms": elapsed_ms,
-                    }
+                    if compile_res.returncode != 0:
+                        if "Unable to locate a Java Runtime" in compile_res.stderr or "No Java runtime present" in compile_res.stderr:
+                            return None
+                        elapsed_ms = round((time.perf_counter() - start_time) * 1000)
+                        return {
+                            "success": False,
+                            "stdout": "",
+                            "stderr": compile_res.stderr.strip(),
+                            "exit_code": str(compile_res.returncode),
+                            "execution_time_ms": elapsed_ms,
+                        }
+                    try:
+                        os.makedirs(java_cache_dir, exist_ok=True)
+                        for fname in os.listdir(tmpdir):
+                            if fname.endswith(".class"):
+                                shutil.copy2(os.path.join(tmpdir, fname), os.path.join(java_cache_dir, fname))
+                    except Exception:
+                        pass
 
                 try:
                     run_res = subprocess.run(
-                        [java_bin, "-cp", tmpdir, classname],
+                        [java_bin, "-XX:TieredStopAtLevel=1", "-cp", tmpdir, classname],
                         input=stdin or "",
                         capture_output=True,
                         text=True,
@@ -484,7 +502,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             script_path = os.path.join(tmpdir, "main.py")
             with open(script_path, "w", encoding="utf-8") as f:
                 f.write(code)
-            cmd = [sys.executable, "-u", script_path]
+            cmd = [sys.executable, "-B", "-u", script_path]
 
         elif lang == "c":
             c_code = make_unbuffered_c_cpp(code)
