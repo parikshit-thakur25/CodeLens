@@ -496,6 +496,7 @@ export default function App() {
     setTerminalInputVal('')
     setTerminalLogs('')
     setRunResult(null)
+    setAnalysisResult(null)
 
     if (wsRef.current) {
       try {
@@ -576,6 +577,9 @@ export default function App() {
             exit_code: String(msg.code),
             execution_time_ms: msg.execution_time_ms,
           })
+          if (msg.code === 0) {
+            actionsRef.current.fetchComplexity(code, language)
+          }
           try { ws.close() } catch (_) { }
         }
       } catch (_) {
@@ -631,6 +635,9 @@ export default function App() {
         if (data.stderr) out += (out ? '\n' : '') + data.stderr
         setTerminalLogs(out)
         setRunResult(data)
+        if (data.success) {
+          fetchComplexity(code, language, true)
+        }
       }
     } catch (_) {
       setTerminalLogs('Could not connect to execution backend. Render may be waking up or redeploying — please try again in a few seconds.')
@@ -676,34 +683,39 @@ export default function App() {
     setRunning(false)
   }
 
-  const handleAnalyze = async () => {
-    setError('')
-    setAnalyzing(true)
-    setBottomTab('diagnostics')
-    setIsBottomCollapsed(false)
-
+  const fetchComplexity = async (targetCode, targetLang, silent = false) => {
+    if (!targetCode || !targetCode.trim()) return
+    if (!silent) {
+      setError('')
+      setAnalyzing(true)
+    }
     try {
       const response = await fetch(`${API_URL}/analyze`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code, language }),
+        body: JSON.stringify({ code: targetCode, language: targetLang }),
       })
-
       const data = await response.json()
       if (!response.ok) {
-        setError(data.detail || 'Analysis failed')
+        if (!silent) setError(data.detail || 'Analysis failed')
       } else {
         setAnalysisResult(data)
       }
     } catch (_) {
-      setError('Could not reach backend analyzer.')
+      if (!silent) setError('Could not reach backend analyzer.')
     } finally {
-      setAnalyzing(false)
+      if (!silent) setAnalyzing(false)
     }
   }
 
-  const actionsRef = useRef({ handleRun: () => { }, handleAnalyze: () => { } })
-  actionsRef.current = { handleRun, handleAnalyze }
+  const handleAnalyze = async () => {
+    setBottomTab('output')
+    setIsBottomCollapsed(false)
+    await fetchComplexity(code, language, false)
+  }
+
+  const actionsRef = useRef({ handleRun: () => { }, handleAnalyze: () => { }, fetchComplexity: () => { } })
+  actionsRef.current = { handleRun, handleAnalyze, fetchComplexity: (c, l) => fetchComplexity(c, l, true) }
 
   // Keyboard Shortcuts (capture phase so Monaco Editor doesn't swallow shortcuts)
   useEffect(() => {
@@ -1213,42 +1225,6 @@ export default function App() {
                 </svg>
                 <span className="hidden sm:inline">Analyze</span>
               </button>
-
-              <button
-                onClick={() => {
-                  navigator.clipboard.writeText(code)
-                  showToast('✓ Code copied')
-                }}
-                className="hover:text-white transition cursor-pointer text-xs hidden sm:inline"
-              >
-                Share
-              </button>
-              <button
-                onClick={() => {
-                  const svgEl = document.querySelector('svg[viewBox]')
-                  if (svgEl) {
-                    const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' })
-                    const url = URL.createObjectURL(blob)
-                    const a = document.createElement('a')
-                    a.href = url
-                    a.download = `${activeFile.name.replace(/\.[^.]+$/, '')}-flowchart.svg`
-                    a.click()
-                    URL.revokeObjectURL(url)
-                    showToast('Flowchart SVG downloaded')
-                  } else {
-                    showToast('Open Flowchart to capture')
-                  }
-                }}
-                className="hover:text-white transition cursor-pointer text-xs hidden sm:inline"
-              >
-                Capture
-              </button>
-              <button
-                onClick={() => setIsBottomCollapsed(!isBottomCollapsed)}
-                className="hover:text-white transition cursor-pointer text-xs"
-              >
-                Focus
-              </button>
             </div>
           </div>
 
@@ -1413,29 +1389,10 @@ export default function App() {
                     setBottomTab('output')
                     setIsBottomCollapsed(false)
                   }}
-                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${bottomTab === 'output' && !isBottomCollapsed
-                    ? 'text-white'
-                    : 'text-zinc-500 hover:text-zinc-300'
-                    }`}
+                  className="h-8 flex items-center gap-1.5 font-medium text-white cursor-pointer text-xs relative"
                 >
-                  <span>Output</span>
-                  {bottomTab === 'output' && !isBottomCollapsed && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
-                  )}
-                </button>
-
-                <button
-                  onClick={() => {
-                    setBottomTab('diagnostics')
-                    setIsBottomCollapsed(false)
-                  }}
-                  className={`h-8 flex items-center gap-1.5 font-medium transition cursor-pointer text-xs relative ${bottomTab === 'diagnostics' && !isBottomCollapsed
-                    ? 'text-white'
-                    : 'text-zinc-500 hover:text-zinc-300'
-                    }`}
-                >
-                  <span>Diagnostics</span>
-                  {bottomTab === 'diagnostics' && !isBottomCollapsed && (
+                  <span>Terminal</span>
+                  {!isBottomCollapsed && (
                     <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-white" />
                   )}
                 </button>
@@ -1471,6 +1428,8 @@ export default function App() {
                   onClick={() => {
                     setTerminalLogs('')
                     setRunResult(null)
+                    setAnalysisResult(null)
+                    setError('')
                     setWasStopped(false)
                   }}
                   className="hover:text-white transition cursor-pointer flex items-center gap-1"
@@ -1572,39 +1531,40 @@ export default function App() {
                         </span>
                       </form>
                     )}
-                    <div ref={terminalBottomRef} />
-                  </div>
-                )}
-
-                {bottomTab === 'diagnostics' && (
-                  <div className="space-y-3">
-                    {analyzing ? (
-                      <p className="text-zinc-400">Analyzing code complexity...</p>
-                    ) : error ? (
-                      <p className="text-rose-400 text-xs">{error}</p>
-                    ) : analysisResult ? (
-                      <div className="space-y-2.5">
-                        <div className="flex items-center gap-6 text-xs font-mono">
-                          <div>Time Complexity: <span className="text-emerald-400 font-bold text-sm">{analysisResult.estimated_time_complexity}</span></div>
-                          <div>Space Complexity: <span className="text-indigo-400 font-bold text-sm">{analysisResult.estimated_space_complexity}</span></div>
-                        </div>
-                        {analysisResult.explanation && (
-                          <p className="text-zinc-300 text-xs leading-relaxed">{analysisResult.explanation}</p>
-                        )}
-                        {analysisResult.bottlenecks && analysisResult.bottlenecks.length > 0 && (
-                          <div className="space-y-1 pt-1">
-                            <div className="text-[11px] uppercase tracking-wider text-zinc-400">Bottlenecks</div>
-                            {analysisResult.bottlenecks.map((b, idx) => (
-                              <div key={idx} className="text-xs text-amber-300 font-mono">
-                                Line {b.line}: {b.reason || b.construct || JSON.stringify(b)}
+                    {/* Complexity shown right inside Terminal after run/analyze */}
+                    {!isTerminalRunning && (analyzing || analysisResult || error) && (
+                      <div className="mt-3 pt-2.5 border-t border-zinc-800/80 space-y-1.5 text-xs font-mono">
+                        {analyzing ? (
+                          <p className="text-zinc-400">Analyzing complexity...</p>
+                        ) : error ? (
+                          <p className="text-rose-400">{error}</p>
+                        ) : analysisResult ? (
+                          <>
+                            <div className="flex flex-wrap items-center gap-5">
+                              <span className="text-zinc-400">
+                                Time: <span className="text-emerald-400 font-semibold">{analysisResult.estimated_time_complexity}</span>
+                              </span>
+                              <span className="text-zinc-400">
+                                Space: <span className="text-zinc-200 font-semibold">{analysisResult.estimated_space_complexity}</span>
+                              </span>
+                            </div>
+                            {analysisResult.explanation && (
+                              <p className="text-zinc-400 text-[11px] leading-relaxed">{analysisResult.explanation}</p>
+                            )}
+                            {analysisResult.bottlenecks && analysisResult.bottlenecks.length > 0 && (
+                              <div className="space-y-0.5">
+                                {analysisResult.bottlenecks.map((b, idx) => (
+                                  <div key={idx} className="text-[11px] text-amber-300/90">
+                                    Line {b.line}: {b.reason || b.construct || JSON.stringify(b)}
+                                  </div>
+                                ))}
                               </div>
-                            ))}
-                          </div>
-                        )}
+                            )}
+                          </>
+                        ) : null}
                       </div>
-                    ) : (
-                      <p className="text-zinc-500 italic">Click Analyze or Diagnostics to inspect time & space complexity.</p>
                     )}
+                    <div ref={terminalBottomRef} />
                   </div>
                 )}
               </div>
