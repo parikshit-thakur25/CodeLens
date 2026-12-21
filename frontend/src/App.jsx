@@ -265,6 +265,7 @@ export default function App() {
       const fresh = loadedFiles.filter((f) => !existingNames.has(f.name))
       return [...prev, ...fresh]
     })
+    setOpenTabIds((prev) => (prev.includes(loadedFiles[0].id) ? prev : [...prev, loadedFiles[0].id]))
     setActiveFileId(loadedFiles[0].id)
     showToast(`Opened ${loadedFiles.length} file(s) from ${folderName}`)
   }
@@ -393,8 +394,38 @@ export default function App() {
     terminalBottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [terminalLogs, isTerminalRunning])
 
+  const [openTabIds, setOpenTabIds] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = JSON.parse(localStorage.getItem('codelens:open_tab_ids') || 'null')
+        if (Array.isArray(saved)) return saved
+      } catch (_) {}
+    }
+    return ['1']
+  })
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try { localStorage.setItem('codelens:open_tab_ids', JSON.stringify(openTabIds)) } catch (_) {}
+    }
+  }, [openTabIds])
+
+  const openTabs = openTabIds.map((id) => files.find((f) => f.id === id)).filter(Boolean)
+
   const handleSelectFile = (file) => {
+    setOpenTabIds((prev) => (prev.includes(file.id) ? prev : [...prev, file.id]))
     setActiveFileId(file.id)
+  }
+
+  const handleCloseTab = (id, e) => {
+    if (e) e.stopPropagation()
+    setOpenTabIds((prev) => {
+      const next = prev.filter((t) => t !== id)
+      if (activeFileId === id) {
+        setActiveFileId(next.length > 0 ? next[next.length - 1] : '')
+      }
+      return next
+    })
   }
 
   const handleCreateNewFile = () => {
@@ -414,6 +445,7 @@ export default function App() {
       code: '', // Blank code - zero forced template code
     }
     setFiles((prev) => [...prev, newFile])
+    setOpenTabIds((prev) => [...prev, newFile.id])
     setActiveFileId(newFile.id)
     showToast(`Created ${name}`)
   }
@@ -421,17 +453,19 @@ export default function App() {
   const handleCloseFile = (id, e) => {
     if (e) e.stopPropagation()
     const remaining = files.filter((f) => f.id !== id)
+    setOpenTabIds((prev) => prev.filter((t) => t !== id))
     if (remaining.length === 0) {
-      // User closed all files - reset to a single clean blank file
       const resetFile = { id: String(Date.now()), name: 'p.cpp', language: 'cpp', ext: 'cpp', code: '' }
       setFiles([resetFile])
-      setActiveFileId(resetFile.id)
-      showToast('Workspace reset with clean blank file')
+      setOpenTabIds([])
+      setActiveFileId('')
+      showToast('All files cleared')
       return
     }
     setFiles(remaining)
     if (activeFileId === id) {
-      setActiveFileId(remaining[0].id)
+      const nextOpen = openTabIds.filter((t) => t !== id)
+      setActiveFileId(nextOpen.length > 0 ? nextOpen[0] : '')
     }
   }
 
@@ -1112,25 +1146,40 @@ export default function App() {
         <div className={`flex-1 flex flex-col overflow-hidden min-w-0 ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
           {/* Editor Header Tab Bar */}
           <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#050507] border-white/[0.08]'}`}>
-            {/* Active Tab (Language auto-detected from file extension) */}
-            <div className="flex items-center">
-              <div
-                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#000000] text-zinc-100'
-                  }`}
-                style={{ borderTopColor: activePalette.accent }}
-              >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isLight ? 'text-stone-600' : 'text-zinc-200'}>
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                </svg>
-                <span>{activeFile.name}</span>
-                <span
-                  onClick={(e) => handleCloseFile(activeFile.id, e)}
-                  className="text-zinc-500 hover:text-zinc-300 ml-1 text-[10px] cursor-pointer"
-                >
-                  ✕
-                </span>
-              </div>
+            {/* Open Editor Tabs (Clicking ✕ removes tab from upper bar) */}
+            <div className="flex items-center gap-1 overflow-x-auto">
+              {openTabs.map((tab) => {
+                const isTabActive = tab.id === activeFileId
+                return (
+                  <div
+                    key={tab.id}
+                    onClick={() => setActiveFileId(tab.id)}
+                    className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer shrink-0 transition ${
+                      isTabActive
+                        ? isLight
+                          ? 'bg-white text-stone-900 font-semibold'
+                          : 'bg-[#000000] text-zinc-100'
+                        : isLight
+                        ? 'text-stone-500 hover:bg-stone-200/60 border-transparent'
+                        : 'text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.04] border-transparent'
+                    }`}
+                    style={{ borderTopColor: isTabActive ? activePalette.accent : 'transparent' }}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isLight ? 'text-stone-600' : 'text-zinc-200'}>
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    <span>{tab.name}</span>
+                    <span
+                      onClick={(e) => handleCloseTab(tab.id, e)}
+                      className="text-zinc-500 hover:text-zinc-300 ml-1 text-[10px] cursor-pointer"
+                      title="Close tab"
+                    >
+                      ✕
+                    </span>
+                  </div>
+                )
+              })}
             </div>
 
             {/* Right Tools: Flowchart, Analyze, Share, Capture, Focus */}
