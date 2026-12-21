@@ -97,7 +97,49 @@ export default function App() {
   const code = activeFile.code || ''
   const currentFileName = activeFile.name
 
+  const detectLanguageFromCode = (src) => {
+    if (!src || src.trim().length < 8) return null
+    if (/\bpublic\s+class\b|\bSystem\.out\.print/.test(src)) return 'java'
+    if (/#include\s*<iostream>|using\s+namespace\s+std|\bstd::|\bcout\s*<<|\bcin\s*>>/.test(src)) return 'cpp'
+    if (/#include\s*<stdio\.h>|\bprintf\s*\(|\bscanf\s*\(/.test(src) && !/\b(cout|cin|std::|class\s+\w+)\b/.test(src)) return 'c'
+    if ((/^\s*def\s+\w+\s*\(/m.test(src) || /^\s*print\s*\(/m.test(src)) && !/[;{}]/.test(src)) return 'python'
+    return null
+  }
+
+  const switchActiveLanguage = (newLang, silent = false) => {
+    const extMap = { cpp: 'cpp', c: 'c', python: 'py', java: 'java' }
+    const newExt = extMap[newLang] || 'txt'
+    setFiles((prev) =>
+      prev.map((f) => {
+        if (f.id !== activeFileId) return f
+        const base = f.name.includes('.') ? f.name.slice(0, f.name.lastIndexOf('.')) : f.name
+        const newName = newLang === 'java' ? 'Main.java' : `${base === 'Main' ? 'p' : base}.${newExt}`
+        return { ...f, language: newLang, ext: newExt, name: newName }
+      })
+    )
+    if (!silent) {
+      const label = LANGUAGES.find((l) => l.value === newLang)?.label || newLang
+      showToast(`Switched to ${label}`)
+    }
+  }
+
   const setCode = (newCode) => {
+    const detected = detectLanguageFromCode(newCode)
+    if (detected && detected !== language) {
+      const extMap = { cpp: 'cpp', c: 'c', python: 'py', java: 'java' }
+      const newExt = extMap[detected] || 'txt'
+      setFiles((prev) =>
+        prev.map((f) => {
+          if (f.id !== activeFileId) return f
+          const base = f.name.includes('.') ? f.name.slice(0, f.name.lastIndexOf('.')) : f.name
+          const newName = detected === 'java' ? 'Main.java' : `${base === 'Main' ? 'p' : base}.${newExt}`
+          return { ...f, code: newCode, language: detected, ext: newExt, name: newName }
+        })
+      )
+      const label = LANGUAGES.find((l) => l.value === detected)?.label || detected
+      showToast(`Detected ${label} — switched to ${label}`)
+      return
+    }
     setFiles((prev) => prev.map((f) => (f.id === activeFileId ? { ...f, code: newCode } : f)))
   }
 
@@ -232,7 +274,7 @@ export default function App() {
 
   const codeDemandsInput = (src) => {
     if (!src) return false
-    return /\b(input|scanf|gets|fgets|getline|cin|Scanner|BufferedReader|readLine)\b/.test(src)
+    return /\b(input|scanf|gets|fgets|getline|getchar|cin|Scanner|BufferedReader|readLine)\b/.test(src)
   }
 
   // Run Execution
@@ -816,8 +858,8 @@ export default function App() {
         <div className="flex-1 flex flex-col overflow-hidden min-w-0 bg-[#08090c]">
           {/* Editor Header Tab Bar */}
           <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
-            {/* Active Tab */}
-            <div className="flex items-center">
+            {/* Active Tab + Language Selector */}
+            <div className="flex items-center gap-2">
               <div
                 className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${
                   isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
@@ -833,6 +875,23 @@ export default function App() {
                   ✕
                 </span>
               </div>
+
+              <select
+                value={language}
+                onChange={(e) => switchActiveLanguage(e.target.value)}
+                aria-label="Select language"
+                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer focus:outline-none ${
+                  isLight
+                    ? 'bg-white border-stone-300 text-stone-800'
+                    : 'bg-[#000000] border-white/[0.12] text-zinc-200'
+                }`}
+              >
+                {LANGUAGES.map((l) => (
+                  <option key={l.value} value={l.value}>
+                    {l.label} ({l.version})
+                  </option>
+                ))}
+              </select>
             </div>
 
             {/* Right Tools: Flowchart, Share, Capture, Focus */}
@@ -882,7 +941,21 @@ export default function App() {
                 Share
               </button>
               <button
-                onClick={() => showToast('Capture snapshot saved')}
+                onClick={() => {
+                  const svgEl = document.querySelector('svg[viewBox]')
+                  if (svgEl) {
+                    const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' })
+                    const url = URL.createObjectURL(blob)
+                    const a = document.createElement('a')
+                    a.href = url
+                    a.download = `${activeFile.name.replace(/\.[^.]+$/, '')}-flowchart.svg`
+                    a.click()
+                    URL.revokeObjectURL(url)
+                    showToast('Flowchart SVG downloaded')
+                  } else {
+                    showToast('Open Flowchart to capture')
+                  }
+                }}
                 className="hover:text-white transition cursor-pointer text-xs hidden sm:inline"
               >
                 Capture
@@ -1364,6 +1437,12 @@ export default function App() {
                   hint: 'Toggle',
                   action: () => setIsLight(!isLight),
                 },
+                ...LANGUAGES.map((l) => ({
+                  key: `language ${l.label} ${l.value} ${l.ext}`,
+                  label: `Language: ${l.label} (${l.version})`,
+                  hint: language === l.value ? 'Active' : 'Switch',
+                  action: () => switchActiveLanguage(l.value),
+                })),
               ]
                 .filter((item) => !paletteQuery.trim() || `${item.label} ${item.key}`.toLowerCase().includes(paletteQuery.toLowerCase()))
                 .map((item) => (
