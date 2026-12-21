@@ -40,6 +40,10 @@ export default function LandingPage({ onLaunchStudio }) {
   // Interactive Theme Preview Palette
   const [previewPalette, setPreviewPalette] = useState('amethyst')
 
+  // Expandable 2-Month Release Timeline State
+  const [expandedReleases, setExpandedReleases] = useState({ 'v2.4': true, 'v2.3': true })
+  const [releaseFilter, setReleaseFilter] = useState('all')
+
   const PALETTES = {
     amethyst: {
       id: 'amethyst',
@@ -1036,18 +1040,10 @@ public static int fib(int n) {
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
 
-        {/* 6. Project History & Release Record (CodeLens Only, Properly Sequenced) */}
+        {/* 6. Project History & Release Record (Smart Expandable Timeline) */}
         <section id="releases" className="py-16">
-          <div className="mb-10 max-w-2xl space-y-2">
-            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Project History · Oct 28 – Dec 21, 2026</span>
-            <h2 className="text-3xl font-bold tracking-tight">CodeLens Changelog</h2>
-            <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-              Complete, sequenced record of what was added, fixed, and removed across CodeLens from day one.
-            </p>
-          </div>
-
-          <div className={`relative pl-6 space-y-6 border-l ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
-            {[
+          {(() => {
+            const RELEASES = [
               {
                 version: 'v2.4',
                 date: 'Dec 21, 2026',
@@ -1065,6 +1061,14 @@ public static int fib(int n) {
                 removed: 'Decorative purple accents across Studio, Flowchart, and Landing Page; replaced with pure #000000 matte black dot matrix & monochrome CL logo.',
               },
               {
+                version: 'v2.2',
+                date: 'Dec 17, 2026',
+                title: 'Command Palette Color Switcher & OS-Aware Shortcuts',
+                added: 'Live ⌘P / Ctrl+P studio color theme switcher, OS-aware shortcut labels (⌘ vs Ctrl), and pre-warm /health ping on Studio load.',
+                fixed: 'C/C++ stdout unbuffering for interactive prompts and mobile/desktop panel responsiveness.',
+                removed: 'Static non-functional palette placeholders.',
+              },
+              {
                 version: 'v2.0',
                 date: 'Nov 30, 2026',
                 title: 'Live Flowchart Canvas & Zero-Login Studio',
@@ -1073,12 +1077,20 @@ public static int fib(int n) {
                 removed: 'Legacy pre-landing video walkthrough and forced login gates in favor of instant local storage workspace.',
               },
               {
+                version: 'v1.8',
+                date: 'Nov 08, 2026',
+                title: 'WebSocket PTY Terminal & Interactive STDIN',
+                added: 'Unified WebSocket PTY terminal (/ws/terminal) with real-time stdin streaming and interactive prompt detection.',
+                fixed: 'Multi-line input buffering across Python, C, C++, and Java.',
+                removed: 'Batch-only stdin submission restriction.',
+              },
+              {
                 version: 'v1.5',
-                date: 'Nov 05 – Nov 08, 2026',
-                title: 'WebSocket PTY Terminal & Multi-Language Runner',
-                added: 'Interactive WebSocket PTY terminal (/ws/terminal), custom stdin stream, C (GCC), C++ 20, Java 21, and Python 3.12 execution with cloud runner fallback.',
-                fixed: 'CORS support for codelens.parikshit07.tech, PostgreSQL psycopg2 driver selection, and Clean Light palette contrast.',
-                removed: 'Legacy external OAuth redirect.',
+                date: 'Nov 05, 2026',
+                title: 'Multi-Language Compiler & Cloud Runner Fallback',
+                added: 'C (GCC), C++ 20, Java 21, and Python 3.12 execution with Judge0 CE fallback and persistent localStorage file tabs.',
+                fixed: 'CORS configuration for codelens.parikshit07.tech, PostgreSQL psycopg2 driver selection, and Clean Light contrast.',
+                removed: 'Broken external OAuth redirect.',
               },
               {
                 version: 'v1.2',
@@ -1096,58 +1108,136 @@ public static int fib(int n) {
                 fixed: 'Removed __pycache__ artifacts from git tracking.',
                 removed: null,
               },
-            ].map((rel) => (
-              <div key={rel.version} className="relative">
-                <span
-                  className={`absolute -left-[29px] top-1.5 w-2.5 h-2.5 rounded-full border ${
-                    isDark ? 'bg-white border-black' : 'bg-zinc-900 border-white'
-                  }`}
-                />
-                <div
-                  className={`rounded-xl border p-4 md:p-5 space-y-2.5 ${
-                    isDark ? 'bg-[#09090b]/90 border-white/[0.12]' : 'bg-white border-zinc-300'
-                  }`}
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border ${isDark ? 'bg-white/[0.08] border-white/15 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'}`}>
-                        {rel.version}
-                      </span>
-                      <h3 className="text-sm sm:text-base font-semibold tracking-tight">{rel.title}</h3>
-                    </div>
-                    <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{rel.date}</span>
+            ]
+
+            const visibleReleases = RELEASES.filter((r) => {
+              if (releaseFilter === 'all') return true
+              return Boolean(r[releaseFilter])
+            })
+
+            const allExpanded = visibleReleases.every((r) => expandedReleases[r.version])
+            const toggleAll = () => {
+              if (allExpanded) {
+                setExpandedReleases({})
+              } else {
+                const next = {}
+                visibleReleases.forEach((r) => { next[r.version] = true })
+                setExpandedReleases(next)
+              }
+            }
+
+            return (
+              <>
+                <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+                  <div className="max-w-2xl space-y-2">
+                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Project History · Oct 28 – Dec 21, 2026</span>
+                    <h2 className="text-3xl font-bold tracking-tight">CodeLens Changelog</h2>
+                    <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                      Sequenced record of what was added, fixed, and removed across CodeLens. Click any version to expand.
+                    </p>
                   </div>
 
-                  <div className="space-y-1.5 text-xs leading-relaxed">
-                    {rel.added && (
-                      <div className="flex items-start gap-2">
-                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-300 bg-emerald-50 text-emerald-700'}`}>
-                          ADDED
-                        </span>
-                        <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.added}</span>
-                      </div>
-                    )}
-                    {rel.fixed && (
-                      <div className="flex items-start gap-2">
-                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-white/20 bg-white/[0.06] text-zinc-200' : 'border-zinc-300 bg-zinc-100 text-zinc-800'}`}>
-                          FIXED
-                        </span>
-                        <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.fixed}</span>
-                      </div>
-                    )}
-                    {rel.removed && (
-                      <div className="flex items-start gap-2">
-                        <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-rose-500/30 bg-rose-500/10 text-rose-400' : 'border-rose-300 bg-rose-50 text-rose-700'}`}>
-                          REMOVED
-                        </span>
-                        <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>{rel.removed}</span>
-                      </div>
-                    )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {['all', 'added', 'fixed', 'removed'].map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setReleaseFilter(f)}
+                        className={`px-2.5 py-1 rounded-md text-[11px] cl-mono uppercase cursor-pointer border transition ${
+                          releaseFilter === f
+                            ? isDark
+                              ? 'bg-zinc-100 text-black border-white font-semibold'
+                              : 'bg-zinc-900 text-white border-zinc-900 font-semibold'
+                            : isDark
+                            ? 'bg-[#09090b] text-zinc-400 border-white/[0.12] hover:text-zinc-200'
+                            : 'bg-white text-zinc-600 border-zinc-300 hover:text-zinc-900'
+                        }`}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={toggleAll}
+                      className={`px-2.5 py-1 rounded-md text-[11px] cl-mono cursor-pointer border transition ${
+                        isDark ? 'bg-[#09090b] text-zinc-300 border-white/[0.12] hover:border-white/30' : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-500'
+                      }`}
+                    >
+                      {allExpanded ? 'Collapse All' : 'Expand All'}
+                    </button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+
+                <div className={`relative pl-6 space-y-4 border-l ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
+                  {visibleReleases.map((rel) => {
+                    const isOpen = !!expandedReleases[rel.version] || releaseFilter !== 'all'
+                    return (
+                      <div key={rel.version} className="relative">
+                        <span
+                          className={`absolute -left-[29px] top-3.5 w-2.5 h-2.5 rounded-full border ${
+                            isOpen
+                              ? isDark ? 'bg-white border-black' : 'bg-zinc-900 border-white'
+                              : isDark ? 'bg-zinc-700 border-black' : 'bg-zinc-400 border-white'
+                          }`}
+                        />
+                        <div
+                          className={`rounded-xl border transition ${
+                            isDark ? 'bg-[#09090b]/90 border-white/[0.12] hover:border-white/25' : 'bg-white border-zinc-300 hover:border-zinc-400'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setExpandedReleases((prev) => ({ ...prev, [rel.version]: !prev[rel.version] }))}
+                            className="w-full p-4 flex flex-wrap items-center justify-between gap-2 text-left cursor-pointer"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border ${isDark ? 'bg-white/[0.08] border-white/15 text-white' : 'bg-zinc-100 border-zinc-300 text-zinc-900'}`}>
+                                {rel.version}
+                              </span>
+                              <h3 className="text-sm sm:text-base font-semibold tracking-tight">{rel.title}</h3>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className={`text-[11px] cl-mono ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>{rel.date}</span>
+                              <span className={`text-xs cl-mono ${isDark ? 'text-zinc-500' : 'text-zinc-500'}`}>{isOpen ? '−' : '+'}</span>
+                            </div>
+                          </button>
+
+                          {isOpen && (
+                            <div className={`px-4 pb-4 pt-1 space-y-1.5 text-xs leading-relaxed border-t ${isDark ? 'border-white/[0.06]' : 'border-zinc-200'}`}>
+                              {rel.added && (releaseFilter === 'all' || releaseFilter === 'added') && (
+                                <div className="flex items-start gap-2 pt-1.5">
+                                  <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-emerald-300 bg-emerald-50 text-emerald-700'}`}>
+                                    ADDED
+                                  </span>
+                                  <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.added}</span>
+                                </div>
+                              )}
+                              {rel.fixed && (releaseFilter === 'all' || releaseFilter === 'fixed') && (
+                                <div className="flex items-start gap-2 pt-1">
+                                  <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-white/20 bg-white/[0.06] text-zinc-200' : 'border-zinc-300 bg-zinc-100 text-zinc-800'}`}>
+                                    FIXED
+                                  </span>
+                                  <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{rel.fixed}</span>
+                                </div>
+                              )}
+                              {rel.removed && (releaseFilter === 'all' || releaseFilter === 'removed') && (
+                                <div className="flex items-start gap-2 pt-1">
+                                  <span className={`shrink-0 px-1.5 py-0.5 rounded text-[10px] cl-mono font-semibold border ${isDark ? 'border-rose-500/30 bg-rose-500/10 text-rose-400' : 'border-rose-300 bg-rose-50 text-rose-700'}`}>
+                                    REMOVED
+                                  </span>
+                                  <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>{rel.removed}</span>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </>
+            )
+          })()}
         </section>
 
         <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
