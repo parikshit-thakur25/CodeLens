@@ -427,7 +427,18 @@ export default function App() {
     showToast(`Color theme: ${(STUDIO_PALETTES[id] || STUDIO_PALETTES.amethyst).name}`)
   }
 
-  const [isLight, setIsLight] = useState(false)
+  const [isLight, setIsLight] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('codelens:color_scheme') === 'light'
+    }
+    return false
+  })
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try { localStorage.setItem('codelens:color_scheme', isLight ? 'light' : 'dark') } catch (_) {}
+    }
+  }, [isLight])
   const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 })
   const [toast, setToast] = useState('')
 
@@ -1023,6 +1034,8 @@ export default function App() {
   if (currentView === 'landing') {
     return (
       <LandingPage
+        isLight={isLight}
+        onToggleTheme={() => setIsLight((v) => !v)}
         onLaunchStudio={() => {
           if (typeof window !== 'undefined') window.location.hash = 'studio'
           setCurrentView('compiler')

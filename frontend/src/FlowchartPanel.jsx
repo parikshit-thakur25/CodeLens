@@ -21,6 +21,64 @@ function wrapLabel(raw, maxLineLen = 22) {
   return line2 ? [line1, line2] : [line1]
 }
 
+function estimateLoopIterations(cleanFor) {
+  // 1. C/C++/Java `for (init; cond; step)`
+  const cMatch = cleanFor.match(/^for\s*\(([^;]*);([^;]*);([^)]*)\)/)
+  if (cMatch) {
+    const initMatch = cMatch[1].match(/=\s*(-?\d+)\s*$/)
+    const condMatch = cMatch[2].match(/(<=|>=|<|>)\s*(-?\d+|[A-Za-z_]\w*)\s*$/)
+    const stepStr = cMatch[3].trim()
+    if (initMatch && condMatch) {
+      const start = Number(initMatch[1])
+      const op = condMatch[1]
+      const endToken = condMatch[2]
+      if (/^-?\d+$/.test(endToken)) {
+        const end = Number(endToken)
+        let step = 1
+        const stepPlusEq = stepStr.match(/\+=\s*(\d+)/)
+        const stepMinusEq = stepStr.match(/-=\s*(\d+)/)
+        if (stepPlusEq) step = Math.max(1, Number(stepPlusEq[1]))
+        else if (stepMinusEq) step = Math.max(1, Number(stepMinusEq[1]))
+
+        if (op === '<' && end >= start) return `×${Math.ceil((end - start) / step)}`
+        if (op === '<=' && end >= start) return `×${Math.floor((end - start) / step) + 1}`
+        if (op === '>' && start >= end) return `×${Math.ceil((start - end) / step)}`
+        if (op === '>=' && start >= end) return `×${Math.floor((start - end) / step) + 1}`
+      } else if (/^[A-Za-z_]\w*$/.test(endToken)) {
+        return `×${endToken}`
+      }
+    }
+    return null
+  }
+
+  // 2. Python `for x in range(...)`
+  const pyRange = cleanFor.match(/^for\s+[A-Za-z_]\w*\s+in\s+range\(([^)]+)\)/)
+  if (pyRange) {
+    const args = pyRange[1].split(',').map((s) => s.trim()).filter(Boolean)
+    if (args.length === 1) {
+      return /^-?\d+$/.test(args[0]) ? `×${Math.max(0, Number(args[0]))}` : `×${args[0]}`
+    }
+    if (args.length >= 2) {
+      const [a, b, c = '1'] = args
+      if (/^-?\d+$/.test(a) && /^-?\d+$/.test(b) && /^-?\d+$/.test(c) && Number(c) !== 0) {
+        const diff = Number(b) - Number(a)
+        const count = Math.max(0, Math.ceil(diff / Number(c)))
+        return `×${count}`
+      }
+      return `×${b}`
+    }
+  }
+
+  // 3. Python list literal `for x in [a, b, c]`
+  const pyList = cleanFor.match(/^for\s+[A-Za-z_]\w*\s+in\s+\[([^\]]*)\]/)
+  if (pyList) {
+    const items = pyList[1].split(',').map((s) => s.trim()).filter(Boolean)
+    if (items.length > 0) return `×${items.length}`
+  }
+
+  return null
+}
+
 function classifyStatement(text) {
   if (/^return\b/.test(text) || /^exit\(/.test(text)) return 'term'
   if (
@@ -264,7 +322,8 @@ function parseCodeToFlowchart(code, language) {
     if (/^for\s*(\(|\s)/.test(text)) {
       const condId = `node_${idCounter++}`
       const cleanFor = text.replace(/:$/, '').trim()
-      nodes.push({ id: condId, type: 'loop_hex', lines: wrapLabel(cleanFor, 22), lineNum: item.lineNum })
+      const hitBadge = estimateLoopIterations(cleanFor)
+      nodes.push({ id: condId, type: 'loop_hex', lines: wrapLabel(cleanFor, 22), hitBadge, lineNum: item.lineNum })
       linkFromPrev(condId)
       prevNodes = [{ id: condId, label: 'next' }]
       if (item.opensBlock) {
@@ -719,6 +778,30 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       stroke={strokeColor}
                       strokeWidth="1.7"
                     />
+                  )}
+
+                  {type === 'loop_hex' && node.hitBadge && (
+                    <g transform={`translate(${cx + w / 2 - 22}, ${cy - h / 2 - 8})`}>
+                      <rect
+                        width={Math.max(24, node.hitBadge.length * 7 + 10)}
+                        height="16"
+                        rx="4"
+                        fill={isLight ? '#18181b' : '#ffffff'}
+                        stroke={accentColor}
+                        strokeWidth="1"
+                      />
+                      <text
+                        x={Math.max(24, node.hitBadge.length * 7 + 10) / 2}
+                        y="11.5"
+                        textAnchor="middle"
+                        fontSize="9.5"
+                        fontWeight="bold"
+                        fontFamily="'JetBrains Mono', Consolas, monospace"
+                        fill={isLight ? '#ffffff' : '#000000'}
+                      >
+                        {node.hitBadge}
+                      </text>
+                    </g>
                   )}
 
                   {lines.length === 1 ? (

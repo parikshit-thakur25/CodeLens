@@ -18,16 +18,24 @@ function DotMatrixBackground({ isDark }) {
   )
 }
 
-export default function LandingPage({ onLaunchStudio }) {
-  const [theme, setTheme] = useState(() => {
+export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onToggleTheme }) {
+  const [localTheme, setLocalTheme] = useState(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('codeeditor:about-scheme')
+      const saved = localStorage.getItem('codelens:color_scheme')
       if (saved === 'light' || saved === 'dark') return saved
     }
     return 'dark'
   })
 
-  const isDark = theme === 'dark'
+  const isDark = propIsLight !== undefined ? !propIsLight : localTheme === 'dark'
+  const theme = isDark ? 'dark' : 'light'
+  const toggleTheme = () => {
+    if (onToggleTheme) {
+      onToggleTheme()
+    } else {
+      setLocalTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+    }
+  }
 
   // Selected language in Interactive Workbench: 'py', 'c', or 'cpp'
   const [selectedLang, setSelectedLang] = useState('py')
@@ -141,7 +149,7 @@ export default function LandingPage({ onLaunchStudio }) {
   }, [isPlaying])
 
   useEffect(() => {
-    localStorage.setItem('codeeditor:about-scheme', theme)
+    try { localStorage.setItem('codelens:color_scheme', theme) } catch (_) {}
   }, [theme])
 
   const NODES = {
@@ -309,7 +317,7 @@ public static int fib(int n) {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              onClick={toggleTheme}
               className={`p-2 rounded-lg border cursor-pointer transition ${
                 isDark ? 'border-white/[0.14] bg-[#09090b] hover:bg-white/[0.08] text-zinc-300' : 'border-stone-200 bg-white hover:bg-stone-100 text-stone-700'
               }`}
@@ -331,7 +339,7 @@ public static int fib(int n) {
             <button
               type="button"
               onClick={onLaunchStudio}
-              className={`px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition shadow-xs border ${
+              className={`px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer transition active:scale-[0.98] shadow-xs border ${
                 isDark
                   ? 'bg-zinc-100 hover:bg-white text-black border-white/20'
                   : 'bg-zinc-900 hover:bg-zinc-800 text-white border-zinc-900'
