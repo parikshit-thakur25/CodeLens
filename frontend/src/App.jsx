@@ -537,7 +537,7 @@ export default function App() {
         try { ws.close() } catch (_) { }
         executeHttpFallback()
       }
-    }, 30000)
+    }, 45000)
 
     ws.onopen = () => {
       if (wsRef.current !== ws) return
@@ -566,7 +566,8 @@ export default function App() {
         const msg = JSON.parse(event.data)
         if (msg.type === 'stdout' || msg.type === 'stderr') {
           setWsStatusText('')
-          setTerminalLogs((prev) => prev + msg.data)
+          const normalized = (msg.data || '').replace(/\r\n/g, '\n')
+          setTerminalLogs((prev) => prev + normalized)
         } else if (msg.type === 'exit') {
           setWsStatusText('')
           setIsTerminalRunning(false)

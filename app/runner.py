@@ -459,10 +459,10 @@ def make_unbuffered_c_cpp(code: str) -> str:
     """Inject unbuffered stdout into main() so printf/cout flushes immediately."""
     if "setbuf" in code or "setvbuf" in code:
         return code
-    if "#include" in code and "cstdio" not in code and "stdio.h" not in code:
-        code = "#include <stdio.h>\n" + code
     pattern = r"(int\s+main\s*\([^)]*\)\s*\{)"
     if re.search(pattern, code):
+        if "cstdio" not in code and "stdio.h" not in code:
+            code = "#include <stdio.h>\n" + code
         code = re.sub(pattern, r"\1 setbuf(stdout, NULL);", code, count=1)
     return code
 
@@ -507,7 +507,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            comp = subprocess.run([gcc, "-O0", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True)
+            try:
+                comp = await asyncio.to_thread(
+                    subprocess.run, [gcc, "-O0", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True, timeout=15
+                )
+            except subprocess.TimeoutExpired:
+                await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
+                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                return
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
                 await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
@@ -535,7 +542,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            comp = subprocess.run([gpp, "-O0", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True)
+            try:
+                comp = await asyncio.to_thread(
+                    subprocess.run, [gpp, "-O0", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True, timeout=15
+                )
+            except subprocess.TimeoutExpired:
+                await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
+                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                return
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
                 await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
@@ -564,7 +578,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            comp = subprocess.run([javac, src_path], capture_output=True, text=True)
+            try:
+                comp = await asyncio.to_thread(
+                    subprocess.run, [javac, src_path], capture_output=True, text=True, timeout=15
+                )
+            except subprocess.TimeoutExpired:
+                await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (15s limit).\n"})
+                await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+                return
             if comp.returncode != 0:
                 await websocket.send_json({"type": "stderr", "data": comp.stderr})
                 await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
@@ -674,7 +695,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                                         inp += "\n"
                                     os.write(master, inp.encode("utf-8"))
                             elif mtype == "eof":
-                                os.write(master, b"\x04")
+                                os.write(master, b"\x04\x04")
                             elif mtype == "kill":
                                 if hasattr(os, "killpg") and hasattr(os, "getpgid"):
                                     try: os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
@@ -726,13 +747,10 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 await websocket.send_json({"type": "stdout", "data": out})
             if err:
                 await websocket.send_json({"type": "stderr", "data": err})
-            if out:
-                await websocket.send_json({"type": "stdout", "data": out})
-            if err:
-                await websocket.send_json({"type": "stderr", "data": err})
 
         elapsed_ms = round((time.perf_counter() - start_time) * 1000)
-        await websocket.send_json({"type": "exit", "code": proc.returncode or 0, "execution_time_ms": elapsed_ms})
+        exit_code = proc.returncode if proc.returncode is not None else 1
+        await websocket.send_json({"type": "exit", "code": exit_code, "execution_time_ms": elapsed_ms})
 
 
 def execute_code(code: str, language: str, stdin: str = "") -> Dict[str, Any]:
