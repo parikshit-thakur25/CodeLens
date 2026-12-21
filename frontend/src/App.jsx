@@ -148,8 +148,24 @@ export default function App() {
 
   // Sidebar & Layout State
   const [showSidebar, setShowSidebar] = useState(true)
-  const [activeActivityTab, setActiveActivityTab] = useState('files') // 'files', 'search', 'git', 'share'
-  const [bottomTab, setBottomTab] = useState('output') // 'output', 'input', 'diagnostics'
+  const [sidebarWidth, setSidebarWidth] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = Number(localStorage.getItem('codelens:sidebar_width'))
+      if (saved >= 120 && saved <= 340) return saved
+    }
+    return 172
+  })
+  const [folders, setFolders] = useState(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = JSON.parse(localStorage.getItem('codelens:workspace_folders') || '[]')
+        if (Array.isArray(saved)) return saved
+      } catch (_) {}
+    }
+    return []
+  })
+  const [activeActivityTab, setActiveActivityTab] = useState('files') // 'files'
+  const [bottomTab, setBottomTab] = useState('output') // 'output', 'diagnostics'
   const [isBottomCollapsed, setIsBottomCollapsed] = useState(false)
   const [isBottomMaximized, setIsBottomMaximized] = useState(false)
   const [terminalHeight, setTerminalHeight] = useState(() => {
@@ -187,6 +203,44 @@ export default function App() {
       try { localStorage.setItem('codelens:terminal_height', String(terminalHeight)) } catch (_) {}
     }
   }, [terminalHeight])
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('codelens:sidebar_width', String(sidebarWidth))
+        localStorage.setItem('codelens:workspace_folders', JSON.stringify(folders))
+      } catch (_) {}
+    }
+  }, [sidebarWidth, folders])
+
+  const handleSidebarResizeStart = (e) => {
+    e.preventDefault()
+    const startX = e.clientX
+    const startW = sidebarWidth
+    document.body.style.cursor = 'ew-resize'
+    const onMove = (ev) => {
+      const next = Math.min(340, Math.max(120, startW + (ev.clientX - startX)))
+      setSidebarWidth(next)
+      setShowSidebar(true)
+    }
+    const onUp = () => {
+      document.body.style.cursor = ''
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+    }
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+  }
+
+  const handleCreateFolder = () => {
+    const name = prompt('Enter folder name (e.g. src, utils):', 'src')
+    if (!name || !name.trim()) return
+    const clean = name.trim()
+    if (!folders.includes(clean)) {
+      setFolders((prev) => [...prev, clean])
+      showToast(`Created folder ${clean}`)
+    }
+  }
 
   // Execution & Terminal State
   const [terminalLogs, setTerminalLogs] = useState('')
@@ -534,10 +588,11 @@ export default function App() {
   const actionsRef = useRef({ handleRun: () => { }, handleAnalyze: () => { } })
   actionsRef.current = { handleRun, handleAnalyze }
 
-  // Keyboard Shortcuts (capture phase so Monaco Editor doesn't swallow Cmd+Enter / Cmd+P)
+  // Keyboard Shortcuts (capture phase so Monaco Editor doesn't swallow shortcuts)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      const mod = e.metaKey || e.ctrlKey
+      if (mod && e.key === 'Enter') {
         e.preventDefault()
         e.stopPropagation()
         if (e.shiftKey) {
@@ -545,10 +600,40 @@ export default function App() {
         } else {
           actionsRef.current.handleRun()
         }
-      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+      } else if (mod && e.key.toLowerCase() === 'p') {
         e.preventDefault()
         e.stopPropagation()
         setShowCommandPalette((prev) => !prev)
+      } else if (mod && e.key.toLowerCase() === 'b') {
+        e.preventDefault()
+        e.stopPropagation()
+        setShowSidebar((prev) => !prev)
+      } else if (mod && e.key.toLowerCase() === 'j') {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsBottomCollapsed((prev) => !prev)
+      } else if (mod && e.key === '\\') {
+        e.preventDefault()
+        e.stopPropagation()
+        setShowFlowchartPanel((prev) => !prev)
+      } else if (mod && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        e.stopPropagation()
+        setTerminalLogs('')
+        setRunResult(null)
+        setWasStopped(false)
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'l') {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsLight((prev) => !prev)
+      } else if (e.altKey && e.key.toLowerCase() === 'n') {
+        e.preventDefault()
+        e.stopPropagation()
+        handleCreateNewFile()
+      } else if (mod && (e.key === '?' || (e.shiftKey && e.key === '/'))) {
+        e.preventDefault()
+        e.stopPropagation()
+        setShowShortcutsModal((prev) => !prev)
       }
     }
     window.addEventListener('keydown', handleKeyDown, true)
@@ -636,10 +721,13 @@ export default function App() {
   }
 
   return (
-    <div className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-[#fafaf8] text-stone-800' : 'bg-[#0b0d11] text-zinc-200'}`}>
-      {/* 1. Top Navbar (Human-Crafted Precision Studio Bar) */}
-      <header className={`h-11 border-b px-3.5 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
-        {/* Left: Brand & Breadcrumb */}
+    <div
+      className={`h-screen w-screen flex flex-col overflow-hidden font-sans select-none ${isLight ? 'bg-[#fafaf8] text-stone-800' : 'bg-[#000000] text-zinc-200'}`}
+      style={!isLight ? { backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px)', backgroundSize: '20px 20px' } : undefined}
+    >
+      {/* 1. Top Navbar (Clean Matte Studio Bar) */}
+      <header className={`h-11 border-b px-3.5 flex items-center justify-between text-xs shrink-0 z-30 ${isLight ? 'bg-white border-stone-200' : 'bg-[#050507] border-white/[0.08]'}`}>
+        {/* Left: Brand */}
         <div className="flex items-center gap-3">
           <div
             onClick={() => {
@@ -652,18 +740,12 @@ export default function App() {
             <img src="/icons/mark-v2.svg" alt="CodeLens logo" className="w-5 h-5 rounded shadow-xs group-hover:scale-105 transition-transform" />
             <span className={`font-semibold tracking-tight ${isLight ? 'text-stone-900' : 'text-zinc-100'}`}>CodeLens</span>
           </div>
-
-          <div className={`hidden sm:flex items-center gap-1.5 text-xs font-mono pl-3 border-l ${isLight ? 'text-stone-400 border-stone-200' : 'text-zinc-500 border-white/[0.08]'}`}>
-            <span>Studio</span>
-            <span>/</span>
-            <span className={`font-medium ${isLight ? 'text-stone-800' : 'text-zinc-200'}`}>{currentFileName}</span>
-          </div>
         </div>
 
         {/* Center: Command Palette Search Bar */}
         <div
           onClick={() => setShowCommandPalette(true)}
-          className={`hidden md:flex items-center justify-between px-3 py-1.5 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${isLight ? 'bg-[#f6f6f2] hover:bg-[#efefe9] border-stone-200 text-stone-500' : 'bg-[#0b0d11] hover:bg-[#161a22] border-white/[0.08] text-zinc-400'
+          className={`hidden md:flex items-center justify-between px-3 py-1.5 rounded-md border text-xs cursor-pointer w-72 lg:w-96 transition ${isLight ? 'bg-[#f6f6f2] hover:bg-[#efefe9] border-stone-200 text-stone-500' : 'bg-[#000000] hover:bg-[#111114] border-white/[0.1] text-zinc-400'
             }`}
         >
           <div className="flex items-center gap-2">
@@ -673,19 +755,13 @@ export default function App() {
             </svg>
             <span className="truncate text-[11px]">Jump to action, language, or theme...</span>
           </div>
-          <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-stone-300 text-stone-700' : 'bg-[#161a22] border-white/[0.1] text-zinc-300'}`}>
+          <kbd className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${isLight ? 'bg-white border-stone-300 text-stone-700' : 'bg-[#0c0c0f] border-white/[0.12] text-zinc-300'}`}>
             {isMac ? '⌘ P' : 'Ctrl+P'}
           </kbd>
         </div>
 
         {/* Right: Actions & Theme Toggle */}
         <div className="flex items-center gap-2 text-xs">
-          <span className={`hidden xl:flex items-center gap-1.5 px-2 py-1 rounded-md text-[11px] font-mono border ${isLight ? 'bg-[#f6f6f2] border-stone-200 text-stone-600' : 'bg-[#0b0d11] border-white/[0.08] text-zinc-400'
-            }`}>
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Ready</span>
-          </span>
-
           <button
             onClick={() => setShowShortcutsModal(true)}
             className={`transition px-2 py-1 rounded text-xs cursor-pointer hidden sm:inline ${isLight ? 'text-stone-600 hover:text-stone-900 hover:bg-stone-100' : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'}`}
@@ -803,81 +879,136 @@ export default function App() {
           </button>
         </aside>
 
-        {/* B. Files Explorer Sidebar */}
+        {/* B. Cursor-Resizable Files Explorer Sidebar */}
         {showSidebar && (
-          <aside className={`w-48 lg:w-56 border-r flex flex-col shrink-0 text-xs select-none ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#0c0e12] border-[#1f232b]'}`}>
-            {/* Sidebar Title & Actions */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-inherit text-[11px] font-mono font-semibold tracking-wider text-zinc-400">
-              <span>FILES</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleCreateNewFile}
-                  className="text-zinc-400 hover:text-white transition cursor-pointer"
-                  title="New File"
-                >
-                  +
-                </button>
-                <button
-                  onClick={() => setShowSidebar(false)}
-                  className="text-zinc-500 hover:text-zinc-300 transition cursor-pointer"
-                  title="Hide Sidebar"
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-
-            {/* File List */}
-            <div className="flex-1 overflow-y-auto py-1 font-mono text-xs">
-              {files.map((f) => {
-                const isActive = f.id === activeFileId
-                return (
-                  <div
-                    key={f.id}
-                    onClick={() => handleSelectFile(f)}
-                    className={`px-3 py-1.5 flex items-center justify-between cursor-pointer group transition relative ${isActive
-                      ? isLight
-                        ? 'bg-slate-200 text-slate-900 font-semibold'
-                        : 'bg-[#151922] text-white font-medium'
-                      : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
-                      }`}
+          <div className="flex shrink-0">
+            <aside
+              style={{ width: sidebarWidth }}
+              className={`flex flex-col shrink-0 text-xs select-none ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#050507] border-white/[0.08]'}`}
+            >
+              {/* Sidebar Title & Monochrome White Icons */}
+              <div className="flex items-center justify-between px-3 py-2 border-b border-inherit text-[11px] font-mono font-semibold tracking-wider text-zinc-400">
+                <span>FILES</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleCreateNewFile}
+                    className={`transition cursor-pointer p-0.5 rounded ${isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'}`}
+                    title="New File (Alt+N)"
                   >
-                    {isActive && (
-                      <span className="absolute left-0 top-0 bottom-0 w-0.5" style={{ backgroundColor: activePalette.accent }} />
-                    )}
-                    <div className="flex items-center gap-2 truncate">
-                      <span className={`text-[10px] uppercase font-bold ${isLight ? 'text-zinc-500' : 'text-zinc-400'}`}>
-                        {f.ext}
-                      </span>
-                      <span className="truncate">{f.name}</span>
-                    </div>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                      <polyline points="14 2 14 8 20 8" />
+                      <line x1="12" y1="18" x2="12" y2="12" />
+                      <line x1="9" y1="15" x2="15" y2="15" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={handleCreateFolder}
+                    className={`transition cursor-pointer p-0.5 rounded ${isLight ? 'text-stone-600 hover:text-stone-900' : 'text-zinc-300 hover:text-white'}`}
+                    title="New Folder"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                      <line x1="12" y1="11" x2="12" y2="17" />
+                      <line x1="9" y1="14" x2="15" y2="14" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={() => setShowSidebar(false)}
+                    className="text-zinc-500 hover:text-zinc-300 transition cursor-pointer p-0.5"
+                    title="Hide Sidebar"
+                  >
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
 
+              {/* Folders & File List (Clean White/Monochrome Icons) */}
+              <div className="flex-1 overflow-y-auto py-1 font-mono text-xs">
+                {folders.map((folder) => (
+                  <div
+                    key={folder}
+                    className="px-3 py-1.5 flex items-center justify-between text-zinc-300 hover:bg-white/5 group"
+                  >
+                    <div className="flex items-center gap-2 truncate">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={isLight ? 'text-stone-600 shrink-0' : 'text-zinc-200 shrink-0'}>
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+                      </svg>
+                      <span className="truncate">{folder}</span>
+                    </div>
                     <button
-                      onClick={(e) => handleCloseFile(f.id, e)}
-                      className="opacity-0 group-hover:opacity-100 hover:text-rose-400 transition text-[10px] px-1"
-                      title="Close file"
+                      onClick={() => setFolders((prev) => prev.filter((d) => d !== folder))}
+                      className="opacity-0 group-hover:opacity-100 hover:text-rose-400 transition text-[10px] px-1 cursor-pointer"
+                      title="Delete folder"
                     >
                       ✕
                     </button>
                   </div>
-                )
-              })}
-            </div>
-          </aside>
+                ))}
+
+                {files.map((f) => {
+                  const isActive = f.id === activeFileId
+                  return (
+                    <div
+                      key={f.id}
+                      onClick={() => handleSelectFile(f)}
+                      className={`px-3 py-1.5 flex items-center justify-between cursor-pointer group transition relative ${isActive
+                        ? isLight
+                          ? 'bg-slate-200 text-slate-900 font-semibold'
+                          : 'bg-white/[0.08] text-white font-medium'
+                        : 'text-zinc-400 hover:text-zinc-200 hover:bg-white/5'
+                        }`}
+                    >
+                      {isActive && (
+                        <span className="absolute left-0 top-0 bottom-0 w-0.5" style={{ backgroundColor: activePalette.accent }} />
+                      )}
+                      <div className="flex items-center gap-2 truncate">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className={isLight ? 'text-stone-600 shrink-0' : 'text-zinc-200 shrink-0'}>
+                          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                          <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                        <span className="truncate">{f.name}</span>
+                      </div>
+
+                      <button
+                        onClick={(e) => handleCloseFile(f.id, e)}
+                        className="opacity-0 group-hover:opacity-100 hover:text-rose-400 transition text-[10px] px-1"
+                        title="Close file"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  )
+                })}
+              </div>
+            </aside>
+            {/* Cursor-Adjustable Sidebar Splitter */}
+            <div
+              onMouseDown={handleSidebarResizeStart}
+              title="Drag to resize sidebar"
+              className={`w-1 cursor-ew-resize shrink-0 transition-colors ${isLight ? 'bg-stone-200 hover:bg-stone-400' : 'bg-white/[0.08] hover:bg-white/30'}`}
+            />
+          </div>
         )}
 
         {/* C. Center Editor & Bottom Panel */}
-        <div className="flex-1 flex flex-col overflow-hidden min-w-0 bg-[#08090c]">
+        <div className={`flex-1 flex flex-col overflow-hidden min-w-0 ${isLight ? 'bg-white' : 'bg-[#000000]'}`}>
           {/* Editor Header Tab Bar */}
-          <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#11141a] border-white/[0.08]'}`}>
-            {/* Active Tab + Language Selector */}
-            <div className="flex items-center gap-2">
+          <div className={`h-9 border-b flex items-center justify-between px-2.5 shrink-0 text-xs ${isLight ? 'bg-[#f4f4f0] border-stone-200' : 'bg-[#050507] border-white/[0.08]'}`}>
+            {/* Active Tab (Language auto-detected from file extension) */}
+            <div className="flex items-center">
               <div
-                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#0b0d11] text-zinc-100'
+                className={`flex items-center gap-2 px-3 py-1.5 border-t-2 font-mono text-xs cursor-pointer ${isLight ? 'bg-white text-stone-900 font-semibold' : 'bg-[#000000] text-zinc-100'
                   }`}
                 style={{ borderTopColor: activePalette.accent }}
               >
-                <span className="text-[10px] uppercase font-bold" style={{ color: activePalette.accent }}>{activeFile.ext}</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={isLight ? 'text-stone-600' : 'text-zinc-200'}>
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
                 <span>{activeFile.name}</span>
                 <span
                   onClick={(e) => handleCloseFile(activeFile.id, e)}
@@ -886,60 +1017,25 @@ export default function App() {
                   ✕
                 </span>
               </div>
-
-              <select
-                value={language}
-                onChange={(e) => switchActiveLanguage(e.target.value)}
-                aria-label="Select language"
-                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer focus:outline-none ${isLight
-                  ? 'bg-white border-stone-300 text-stone-800'
-                  : 'bg-[#000000] border-white/[0.12] text-zinc-200'
-                  }`}
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.value} value={l.value}>
-                    {l.label} ({l.version})
-                  </option>
-                ))}
-              </select>
-
-              <button
-                onClick={() => {
-                  editorRef.current?.focus()
-                  editorRef.current?.getAction('editor.action.commentLine')?.run()
-                }}
-                title={`Toggle Comment (${isMac ? '⌘ /' : 'Ctrl+/'})`}
-                className={`text-[11px] font-mono rounded px-2 py-1 border cursor-pointer transition ${isLight
-                  ? 'bg-white border-stone-300 text-stone-700 hover:bg-stone-100'
-                  : 'bg-[#000000] border-white/[0.12] text-zinc-300 hover:text-white hover:border-white/25'
-                  }`}
-              >
-                // Comment
-              </button>
             </div>
 
-            {/* Right Tools: Flowchart, Share, Capture, Focus */}
+            {/* Right Tools: Flowchart, Analyze, Share, Capture, Focus */}
             <div className={`flex items-center gap-2 text-xs font-sans ${isLight ? 'text-stone-600' : 'text-zinc-400'}`}>
               <button
                 onClick={() => setShowFlowchartPanel((prev) => !prev)}
-                className="transition cursor-pointer text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-md font-medium border"
-                style={
+                className={`transition cursor-pointer text-xs flex items-center gap-1.5 px-2 py-1 rounded-md ${
                   showFlowchartPanel
-                    ? {
-                      backgroundColor: `${activePalette.accent}18`,
-                      borderColor: `${activePalette.accent}45`,
-                      color: activePalette.accent,
-                    }
-                    : { borderColor: 'transparent' }
-                }
-                title="Toggle Live Code Flowchart"
+                    ? isLight ? 'text-stone-900 font-medium bg-stone-200/60' : 'text-white font-medium bg-white/[0.08]'
+                    : isLight ? 'hover:bg-stone-200/70 hover:text-stone-900' : 'hover:bg-white/[0.05] hover:text-white'
+                }`}
+                title={`Toggle Flowchart (${isMac ? '⌘ \\' : 'Ctrl+\\'})`}
               >
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <rect x="3" y="3" width="7" height="5" rx="1.5" />
                   <rect x="14" y="16" width="7" height="5" rx="1.5" />
                   <path d="M6.5 8v4a2 2 0 0 0 2 2h7a2 2 0 0 1 2 2" />
                 </svg>
-                <span>Flowchart {showFlowchartPanel ? 'ON' : 'OFF'}</span>
+                <span>Flowchart</span>
               </button>
 
               <button
@@ -1360,7 +1456,7 @@ export default function App() {
       </div>
 
       {/* 3. Bottom Status Bar (VS Code Style) */}
-      <footer className={`h-6 border-t px-3 flex items-center justify-between text-[11px] font-mono shrink-0 select-none ${isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#08090c] border-[#1f232b] text-zinc-400'
+      <footer className={`h-6 border-t px-3 flex items-center justify-between text-[11px] font-mono shrink-0 select-none ${isLight ? 'bg-slate-100 border-slate-200 text-slate-600' : 'bg-[#050507] border-white/[0.08] text-zinc-400'
         }`}>
         <div className="flex items-center gap-3">
           <span className="font-semibold" style={{ color: activePalette.accent }}>{currentLangConfig.label}</span>
@@ -1368,64 +1464,51 @@ export default function App() {
           <span>Spaces: 4</span>
           <span>UTF-8</span>
         </div>
+
+        <button
+          onClick={() => setShowCommandPalette(true)}
+          className="flex items-center gap-1.5 hover:text-white transition cursor-pointer"
+          title="Click to switch color theme"
+        >
+          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: activePalette.accent }} />
+          <span>{isLight ? 'Light' : 'Dark'} · {activePalette.name}</span>
+        </button>
       </footer>
 
-      {/* Shortcuts Modal */}
+      {/* Shortcuts Modal (12 Mac & Windows/Linux Shortcuts) */}
       {showShortcutsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-[#12151c] border border-zinc-700 rounded-lg max-w-sm w-full p-4 text-xs text-zinc-200 shadow-2xl">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-800 font-bold text-sm">
-              <span>Keyboard Shortcuts</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4" onClick={() => setShowShortcutsModal(false)}>
+          <div className="bg-[#09090b] border border-zinc-800 rounded-lg max-w-md w-full p-4 text-xs text-zinc-200 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between pb-2.5 border-b border-zinc-800 font-bold text-sm">
+              <span>Keyboard Shortcuts ({isMac ? 'macOS' : 'Windows / Linux'})</span>
               <button onClick={() => setShowShortcutsModal(false)} className="hover:text-white cursor-pointer">✕</button>
             </div>
-            <div className="py-3 space-y-1 font-mono">
-              <div
-                onClick={() => { setShowShortcutsModal(false); handleRun(); }}
-                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
-              >
-                <span>Run Code</span>
-                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ Enter' : 'Ctrl+Enter'}</kbd>
-              </div>
-              <div
-                onClick={() => { setShowShortcutsModal(false); handleAnalyze(); }}
-                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
-              >
-                <span>Analyze Complexity</span>
-                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌘ Enter' : 'Ctrl+Shift+Enter'}</kbd>
-              </div>
-              <div
-                onClick={() => { setShowShortcutsModal(false); setShowCommandPalette(true); }}
-                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
-              >
-                <span>Command Palette</span>
-                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ P' : 'Ctrl+P'}</kbd>
-              </div>
-              <div
-                onClick={() => {
-                  setShowShortcutsModal(false)
-                  setTimeout(() => {
-                    editorRef.current?.focus()
-                    editorRef.current?.getAction('editor.action.commentLine')?.run()
-                  }, 50)
-                }}
-                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
-              >
-                <span>Toggle Line Comment</span>
-                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⌘ /' : 'Ctrl+/'}</kbd>
-              </div>
-              <div
-                onClick={() => {
-                  setShowShortcutsModal(false)
-                  setTimeout(() => {
-                    editorRef.current?.focus()
-                    editorRef.current?.getAction('editor.action.blockComment')?.run()
-                  }, 50)
-                }}
-                className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
-              >
-                <span>Toggle Block Comment</span>
-                <kbd className="bg-zinc-800 px-1.5 py-0.5 rounded border border-zinc-700">{isMac ? '⇧ ⌥ A' : 'Shift+Alt+A'}</kbd>
-              </div>
+            <div className="py-2.5 space-y-1 font-mono max-h-[65vh] overflow-y-auto">
+              {[
+                { label: 'Run Code', mac: '⌘ Enter', win: 'Ctrl+Enter', fn: () => handleRun() },
+                { label: 'Analyze Complexity', mac: '⇧ ⌘ Enter', win: 'Ctrl+Shift+Enter', fn: () => handleAnalyze() },
+                { label: 'Command Palette', mac: '⌘ P', win: 'Ctrl+P', fn: () => setShowCommandPalette(true) },
+                { label: 'Toggle Line Comment', mac: '⌘ /', win: 'Ctrl+/', fn: () => { editorRef.current?.focus(); editorRef.current?.getAction('editor.action.commentLine')?.run() } },
+                { label: 'Toggle Block Comment', mac: '⇧ ⌥ A', win: 'Shift+Alt+A', fn: () => { editorRef.current?.focus(); editorRef.current?.getAction('editor.action.blockComment')?.run() } },
+                { label: 'New File', mac: '⌥ N', win: 'Alt+N', fn: () => handleCreateNewFile() },
+                { label: 'Toggle Sidebar', mac: '⌘ B', win: 'Ctrl+B', fn: () => setShowSidebar((v) => !v) },
+                { label: 'Toggle Terminal', mac: '⌘ J', win: 'Ctrl+J', fn: () => setIsBottomCollapsed((v) => !v) },
+                { label: 'Toggle Flowchart', mac: '⌘ \\', win: 'Ctrl+\\', fn: () => setShowFlowchartPanel((v) => !v) },
+                { label: 'Clear Terminal', mac: '⌘ K', win: 'Ctrl+K', fn: () => { setTerminalLogs(''); setRunResult(null); setWasStopped(false) } },
+                { label: 'Switch Dark / Light Mode', mac: '⇧ ⌘ L', win: 'Ctrl+Shift+L', fn: () => setIsLight((v) => !v) },
+                { label: 'Keyboard Shortcuts', mac: '⌘ ?', win: 'Ctrl+?', fn: () => setShowShortcutsModal(true) },
+              ].map((s) => (
+                <div
+                  key={s.label}
+                  onClick={() => { setShowShortcutsModal(false); setTimeout(s.fn, 30) }}
+                  className="flex justify-between items-center px-2 py-1.5 rounded hover:bg-white/[0.06] cursor-pointer"
+                >
+                  <span>{s.label}</span>
+                  <kbd className="bg-zinc-900 px-1.5 py-0.5 rounded border border-zinc-700 text-zinc-200">
+                    {isMac ? s.mac : s.win}
+                  </kbd>
+                </div>
+              ))}
             </div>
           </div>
         </div>

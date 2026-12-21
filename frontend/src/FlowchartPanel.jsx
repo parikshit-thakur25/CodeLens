@@ -446,16 +446,16 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
   return (
     <div
-      className={`h-full flex flex-col select-none overflow-hidden ${isLight ? 'bg-[#fafaf8] border-stone-200' : 'bg-[#0b0d11] border-white/[0.08]'}`}
+      className={`h-full flex flex-col select-none overflow-hidden ${isLight ? 'bg-[#fafaf8] border-stone-200' : 'bg-[#000000] border-white/[0.08]'}`}
       style={{
         backgroundImage: isLight
           ? 'radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px)'
-          : `radial-gradient(${accentColor}26 1px, transparent 1px)`,
+          : 'radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px)',
         backgroundSize: '18px 18px',
       }}
     >
       {/* Top Header */}
-      <div className={`h-9 border-b px-3 flex items-center justify-between text-xs shrink-0 backdrop-blur-sm ${isLight ? 'bg-[#f4f4f0]/90 border-stone-200' : 'bg-[#11141a]/90 border-white/[0.08]'}`}>
+      <div className={`h-9 border-b px-3 flex items-center justify-between text-xs shrink-0 backdrop-blur-sm ${isLight ? 'bg-[#f4f4f0]/90 border-stone-200' : 'bg-[#070709]/90 border-white/[0.08]'}`}>
         <div className="flex items-center gap-2 font-mono text-[11px] font-semibold">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ color: accentColor }}>
             <rect x="3" y="3" width="7" height="5" rx="1.5" />
