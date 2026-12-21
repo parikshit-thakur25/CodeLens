@@ -513,14 +513,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             gcc = shutil.which("gcc") or shutil.which("clang")
             if not gcc:
                 # Fall back to cloud runner if local compiler is missing
-                fallback_res = execute_code(code, language, stdin)
+                fallback_res = await asyncio.to_thread(execute_code, code, language, stdin)
                 if fallback_res.get("stdout"):
                     await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
                 if fallback_res.get("stderr"):
                     await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
                 await websocket.send_json({
                     "type": "exit",
-                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "code": 0 if fallback_res.get("success") else 1,
                     "execution_time_ms": fallback_res.get("execution_time_ms", 0),
                 })
                 return
@@ -560,14 +560,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             gpp = shutil.which("g++") or shutil.which("clang++")
             if not gpp:
                 # Fall back to cloud runner if local compiler is missing
-                fallback_res = execute_code(code, language, stdin)
+                fallback_res = await asyncio.to_thread(execute_code, code, language, stdin)
                 if fallback_res.get("stdout"):
                     await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
                 if fallback_res.get("stderr"):
                     await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
                 await websocket.send_json({
                     "type": "exit",
-                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "code": 0 if fallback_res.get("success") else 1,
                     "execution_time_ms": fallback_res.get("execution_time_ms", 0),
                 })
                 return
@@ -608,14 +608,14 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             java_bin = shutil.which("java")
             if not javac or not java_bin:
                 # Fall back to cloud runner if local compiler is missing
-                fallback_res = execute_code(code, language, stdin)
+                fallback_res = await asyncio.to_thread(execute_code, code, language, stdin)
                 if fallback_res.get("stdout"):
                     await websocket.send_json({"type": "stdout", "data": fallback_res["stdout"]})
                 if fallback_res.get("stderr"):
                     await websocket.send_json({"type": "stderr", "data": fallback_res["stderr"] + "\n"})
                 await websocket.send_json({
                     "type": "exit",
-                    "code": int(fallback_res.get("exit_code", 0) if str(fallback_res.get("exit_code", "0")).isdigit() else 1),
+                    "code": 0 if fallback_res.get("success") else 1,
                     "execution_time_ms": fallback_res.get("execution_time_ms", 0),
                 })
                 return
@@ -817,22 +817,58 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
         await websocket.send_json({"type": "exit", "code": exit_code, "execution_time_ms": elapsed_ms})
 
 
+def execute_codapi_java(code: str) -> Optional[Dict[str, Any]]:
+    """Fast cloud fallback for Java when JDK is absent on host (~2-4s)."""
+    start_time = time.perf_counter()
+    formatted_code = prepare_code_judge0(code, "java")
+    try:
+        req = urllib.request.Request(
+            "https://api.codapi.org/v1/exec",
+            data=json.dumps({
+                "sandbox": "java",
+                "command": "run",
+                "files": {"": formatted_code},
+            }).encode("utf-8"),
+            headers={"Content-Type": "application/json", "User-Agent": "CodeLens/2.0"},
+        )
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            elapsed_ms = round((time.perf_counter() - start_time) * 1000)
+            res = json.loads(resp.read().decode("utf-8"))
+            ok = bool(res.get("ok"))
+            return {
+                "success": ok,
+                "stdout": res.get("stdout") or "",
+                "stderr": (res.get("stderr") or "").strip(),
+                "exit_code": "0" if ok else "1",
+                "execution_time_ms": elapsed_ms,
+            }
+    except Exception:
+        return None
+
+
 def execute_code(code: str, language: str, stdin: str = "") -> Dict[str, Any]:
     """
-    3-Tier Execution Pipeline:
-    1. Tier 1: Instant Native Host Sandbox (~25ms for Python, sub-second for C/C++)
-    2. Tier 2: Judge0 CE Fast Cloud Sandbox (~1.5s for Java / Cloud C)
-    3. Tier 3: Wandbox Cloud Sandbox (Reliable fallback)
+    Multi-Tier Execution Pipeline:
+    1. Tier 1: Instant Native Host Sandbox (Python, C, C++, or JDK if installed)
+    2. Tier 2: Codapi fast Java sandbox (when no stdin)
+    3. Tier 3: Judge0 CE Fast Cloud Sandbox
+    4. Tier 4: Wandbox Cloud Sandbox (Fallback)
     """
     # Try Tier 1: Local
     local_result = execute_local(code, language, stdin)
     if local_result is not None:
         return local_result
 
-    # Try Tier 2: Judge0 Fast Cloud Engine
+    # Try Tier 2: Codapi for non-stdin Java (much faster than Wandbox)
+    if language.lower() == "java" and not (stdin or "").strip():
+        codapi_result = execute_codapi_java(code)
+        if codapi_result is not None:
+            return codapi_result
+
+    # Try Tier 3: Judge0 Fast Cloud Engine
     judge0_result = execute_judge0(code, language, stdin)
     if judge0_result is not None:
         return judge0_result
 
-    # Tier 3: Wandbox Fallback
+    # Tier 4: Wandbox Fallback
     return execute_wandbox(code, language, stdin)
