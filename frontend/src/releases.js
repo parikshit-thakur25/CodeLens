@@ -1,6 +1,42 @@
 // Auto-generated from CodeLens git history
 export const CODELENS_RELEASES = [
   {
+    "version": "v2.49",
+    "date": "2026-12-21",
+    "commit": "e6c8830",
+    "title": "Fast Codapi Java fallback, non-blocking cloud runner, and accurate failure exit codes",
+    "added": "Added Codapi cloud Java fallback (~2-4s) when host JDK is absent, replacing 20s Wandbox timeouts.",
+    "fixed": "Wrapped cloud fallbacks in asyncio.to_thread and fixed fallback exit code reporting (exit 1 on failure).",
+    "removed": null
+  },
+  {
+    "version": "v2.48",
+    "date": "2026-12-21",
+    "commit": "14ef7ac",
+    "title": "Low-memory Java JVM flags (-Xms16m -Xmx96m) & stale WebSocket auto-recovery",
+    "added": "Automatic WebSocket reconnect + HTTP fallback when a standby socket closes before output arrives.",
+    "fixed": "Capped javac/java heap (-Xms16m -Xmx96m -XX:TieredStopAtLevel=1) to prevent 512MB container thrashing.",
+    "removed": null
+  },
+  {
+    "version": "v2.47",
+    "date": "2026-12-21",
+    "commit": "be32342",
+    "title": "In-browser Pyodide WebAssembly Python runner & 4-language compile caching",
+    "added": "Added pyodide-worker.js for ~15ms local Python execution in browser, plus C/C++/Java compile caches and pre-connected standby WebSockets.",
+    "fixed": "Eliminated ~1.5s WebSocket handshake delay on Run via standby ping/pong socket reuse.",
+    "removed": null
+  },
+  {
+    "version": "v2.46",
+    "date": "2026-12-21",
+    "commit": "33934b9",
+    "title": "Trackpad pinch-to-zoom across Flowchart panel & magnifying glass zoom buttons",
+    "added": "Added full-panel trackpad pinch-to-zoom (Chrome wheel+ctrlKey & Safari gestures) and 2 small magnifying glass (- / +) buttons.",
+    "fixed": "Zoom gestures now work anywhere over the Flowchart panel without zooming the browser page.",
+    "removed": "Removed Fit and Reset zoom buttons from the Flowchart header."
+  },
+  {
     "version": "v2.45",
     "date": "2026-12-21",
     "commit": "c0f4e9c",
