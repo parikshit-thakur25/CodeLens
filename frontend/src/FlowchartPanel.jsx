@@ -365,6 +365,9 @@ function parseCodeToFlowchart(code, language) {
 
 export default function FlowchartPanel({ code, language, isLight, accentColor = '#e4e4e7' }) {
   const [zoom, setZoom] = useState(1)
+  const zoomRef = useRef(1)
+  zoomRef.current = zoom
+  const panelRef = useRef(null)
   const containerRef = useRef(null)
   const { nodes, edges } = useMemo(() => parseCodeToFlowchart(code, language), [code, language])
 
@@ -412,21 +415,42 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
   const totalHeight = Math.max(420, (layoutNodes[layoutNodes.length - 1]?.cy || 360) + 54)
 
-  // Trackpad pinch-to-zoom (ctrlKey/metaKey + wheel)
+  // Trackpad pinch-to-zoom across the entire Flowchart panel (Chrome wheel+ctrlKey & Safari gesture events)
   useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
+    const panel = panelRef.current
+    if (!panel) return
+    let gestureStartZoom = 1
+
     const handleWheel = (e) => {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault()
+        e.stopPropagation()
         setZoom((z) => {
-          const next = z - e.deltaY * 0.006
-          return Math.min(2.2, Math.max(0.4, +next.toFixed(2)))
+          const next = z - e.deltaY * 0.008
+          return Math.min(2.4, Math.max(0.35, +next.toFixed(2)))
         })
       }
     }
-    el.addEventListener('wheel', handleWheel, { passive: false })
-    return () => el.removeEventListener('wheel', handleWheel)
+
+    const handleGestureStart = (e) => {
+      e.preventDefault()
+      gestureStartZoom = zoomRef.current
+    }
+
+    const handleGestureChange = (e) => {
+      e.preventDefault()
+      const next = gestureStartZoom * (e.scale || 1)
+      setZoom(Math.min(2.4, Math.max(0.35, +next.toFixed(2))))
+    }
+
+    panel.addEventListener('wheel', handleWheel, { passive: false })
+    panel.addEventListener('gesturestart', handleGestureStart, { passive: false })
+    panel.addEventListener('gesturechange', handleGestureChange, { passive: false })
+    return () => {
+      panel.removeEventListener('wheel', handleWheel)
+      panel.removeEventListener('gesturestart', handleGestureStart)
+      panel.removeEventListener('gesturechange', handleGestureChange)
+    }
   }, [])
 
   const handleFit = () => {
@@ -448,6 +472,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
   return (
     <div
+      ref={panelRef}
       className={`h-full flex flex-col select-none overflow-hidden ${isLight ? 'bg-[#fafaf8] border-stone-200' : 'bg-[#000000] border-white/[0.08]'}`}
       style={{
         backgroundImage: isLight
