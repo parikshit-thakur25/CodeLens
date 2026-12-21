@@ -1044,7 +1044,7 @@ export default function App() {
 
                 {showFolderMenu && (
                   <div
-                    className={`absolute right-2 top-8 z-40 w-48 rounded-md border shadow-xl py-1 text-[11px] font-mono ${
+                    className={`absolute left-2 top-8 z-50 w-48 rounded-md border shadow-xl py-1 text-[11px] font-mono ${
                       isLight ? 'bg-white border-stone-200 text-stone-800' : 'bg-[#09090b] border-zinc-800 text-zinc-200'
                     }`}
                   >
