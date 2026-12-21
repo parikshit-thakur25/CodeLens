@@ -42,7 +42,7 @@ export default function LandingPage({ onLaunchStudio }) {
   const [previewPalette, setPreviewPalette] = useState('amethyst')
 
   // Expandable Release Timeline State
-  const [expandedReleases, setExpandedReleases] = useState({ r45: true, r44: true })
+  const [expandedReleases, setExpandedReleases] = useState({ [CODELENS_RELEASES[0]?.version]: true, [CODELENS_RELEASES[1]?.version]: true })
   const [releaseFilter, setReleaseFilter] = useState('all')
   const [showAllReleases, setShowAllReleases] = useState(false)
 
@@ -1068,10 +1068,19 @@ public static int fib(int n) {
               <>
                 <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                   <div className="max-w-2xl space-y-2">
-                    <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · What&apos;s New ({CODELENS_RELEASES.length} Releases)</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Release Record · What&apos;s New</span>
+                      {CODELENS_RELEASES[0] && (
+                        <span className={`px-2 py-0.5 rounded text-[11px] cl-mono font-bold border ${isDark ? 'bg-white/[0.08] border-white/20 text-white' : 'bg-zinc-900 border-zinc-900 text-white'}`}>
+                          Latest {CODELENS_RELEASES[0].version}
+                        </span>
+                      )}
+                    </div>
                     <h2 className="text-3xl font-bold tracking-tight">What&apos;s New in CodeLens</h2>
                     <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-                      Sequenced record of what was added, fixed, and removed across CodeLens. Click any release to expand.
+                      {CODELENS_RELEASES[0]
+                        ? `Latest (${CODELENS_RELEASES[0].version} · ${CODELENS_RELEASES[0].date}): ${CODELENS_RELEASES[0].title}. Click any version below to inspect what was added, fixed, or removed.`
+                        : 'Sequenced record of what was added, fixed, and removed across CodeLens.'}
                     </p>
                   </div>
 
