@@ -1036,7 +1036,21 @@ export default function App() {
       <LandingPage
         isLight={isLight}
         onToggleTheme={() => setIsLight((v) => !v)}
-        onLaunchStudio={() => {
+        onLaunchStudio={(preset) => {
+          if (preset && preset.code) {
+            const existing = files.find((f) => f.name === preset.name)
+            if (existing) {
+              setFiles((prev) => prev.map((f) => (f.id === existing.id ? { ...f, code: preset.code, language: preset.language, ext: preset.ext } : f)))
+              setOpenTabIds((prev) => (prev.includes(existing.id) ? prev : [...prev, existing.id]))
+              setActiveFileId(existing.id)
+            } else {
+              const newId = String(Date.now())
+              const newFile = { id: newId, name: preset.name, language: preset.language, ext: preset.ext, code: preset.code }
+              setFiles((prev) => [...prev, newFile])
+              setOpenTabIds((prev) => [...prev, newId])
+              setActiveFileId(newId)
+            }
+          }
           if (typeof window !== 'undefined') window.location.hash = 'studio'
           setCurrentView('compiler')
         }}

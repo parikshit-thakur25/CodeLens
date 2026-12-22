@@ -167,12 +167,17 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
       id: 'bs',
       title: 'Binary Search',
       lang: 'C++',
+      langKey: 'cpp',
+      ext: 'cpp',
       file: 'binary_search.cpp',
       time: 'O(log n)',
       space: 'O(1)',
       spectrumIdx: 1,
       insight: 'Logarithmic step halving detected at mid calculation. Zero auxiliary data structures.',
-      code: `// Binary Search in C++ (GCC 13.2)
+      code: `// Binary Search in C++ (GCC 13)
+#include <iostream>
+using namespace std;
+
 int binarySearch(int arr[], int n, int target) {
     int low = 0, high = n - 1;
     while (low <= high) {
@@ -182,57 +187,92 @@ int binarySearch(int arr[], int n, int target) {
         else high = mid - 1;
     }
     return -1;
+}
+
+int main() {
+    int arr[] = {2, 5, 8, 12, 16, 23, 38};
+    cout << "Index: " << binarySearch(arr, 7, 16) << endl;
+    return 0;
 }`,
     },
     {
       id: 'ms',
       title: 'Merge Sort',
       lang: 'Python',
+      langKey: 'python',
+      ext: 'py',
       file: 'merge_sort.py',
       time: 'O(n log n)',
       space: 'O(n)',
       spectrumIdx: 3,
       insight: 'Divide-and-conquer recursion tree of depth log n with linear merge allocations.',
       code: `# Merge Sort in Python 3.12
+def merge(left, right):
+    res, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            res.append(left[i]); i += 1
+        else:
+            res.append(right[j]); j += 1
+    return res + left[i:] + right[j:]
+
 def merge_sort(arr):
     if len(arr) <= 1:
         return arr
     mid = len(arr) // 2
     left = merge_sort(arr[:mid])    # log n recursion
     right = merge_sort(arr[mid:])
-    return merge(left, right)       # O(n) auxiliary merge`,
+    return merge(left, right)       # O(n) auxiliary merge
+
+print(merge_sort([38, 27, 43, 3, 9, 82, 10]))`,
     },
     {
       id: 'bubble',
       title: 'Matrix Traversal',
       lang: 'C',
+      langKey: 'c',
+      ext: 'c',
       file: 'matrix_scan.c',
       time: 'O(n²)',
       space: 'O(1)',
       spectrumIdx: 4,
       insight: 'Nested iteration detected: Outer loop bounded by N, inner loop bounded by M.',
-      code: `// 2D Matrix Scan in C (GCC 13.2)
-void scanMatrix(int mat[N][N], int n) {
-    for (int i = 0; i < n; i++) {       // Outer loop: O(n)
-        for (int j = 0; j < n; j++) {   // Inner loop: O(n) -> Bottleneck!
-            process(mat[i][j]);
+      code: `// 2D Matrix Scan in C (GCC 13)
+#include <stdio.h>
+
+int main() {
+    int mat[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    int total = 0;
+    for (int i = 0; i < 3; i++) {       // Outer loop: O(n)
+        for (int j = 0; j < 3; j++) {   // Inner loop: O(n) -> Bottleneck!
+            total += mat[i][j];
         }
     }
+    printf("Sum: %d\\n", total);
+    return 0;
 }`,
     },
     {
       id: 'fib',
       title: 'Fibonacci Recursion',
       lang: 'Java',
+      langKey: 'java',
+      ext: 'java',
       file: 'Fibonacci.java',
       time: 'O(2^n)',
       space: 'O(n)',
       spectrumIdx: 5,
       insight: 'Unmemoized branching recursion: 2 calls per frame generate exponential tree depth.',
       code: `// Naive Recursive Fibonacci in Java 21
-public static int fib(int n) {
-    if (n <= 1) return n;
-    return fib(n - 1) + fib(n - 2); // 2^n binary call branching
+public class Fibonacci {
+    public static int fib(int n) {
+        if (n <= 1) return n;
+        return fib(n - 1) + fib(n - 2); // 2^n binary call branching
+    }
+
+    public static void main(String[] args) {
+        System.out.println("fib(7) = " + fib(7));
+    }
 }`,
     },
   ]
@@ -362,12 +402,12 @@ public static int fib(int n) {
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-[42px] font-bold tracking-[-0.035em] leading-[1.08]">
-            Write code. Watch its logic{' '}
-            <span className={isDark ? 'text-zinc-400' : 'text-zinc-500'}>unfold</span> in real time.
+            Trace every branch.{' '}
+            <span className={isDark ? 'text-zinc-400' : 'text-zinc-500'}>See Big-O</span> before you run.
           </h1>
 
           <p className={`text-sm sm:text-[15px] leading-relaxed max-w-2xl mx-auto ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
-            Write Python, C, C++, or Java—see your control flow drawn as a live flowchart beside the editor, trace every branch, and inspect Time &amp; Space complexity before you submit.
+            Write Python, C, C++, or Java—CodeLens Studio generates live AST flowcharts beside your editor, streams interactive PTY execution, and diagnoses Time &amp; Space complexity line by line.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -832,7 +872,12 @@ public static int fib(int n) {
 
               <button
                 type="button"
-                onClick={onLaunchStudio}
+                onClick={() => onLaunchStudio({
+                  name: curEx.file,
+                  language: curEx.langKey,
+                  ext: curEx.ext,
+                  code: curEx.code,
+                })}
                 className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer transition ${
                   isDark ? 'text-zinc-200 hover:text-white hover:bg-white/[0.08]' : 'text-zinc-700 hover:bg-zinc-100'
                 }`}
