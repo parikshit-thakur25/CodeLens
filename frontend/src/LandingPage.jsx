@@ -679,8 +679,8 @@ public class Fibonacci {
                       const isNodeActive = currentStep.id === node.id
                       const ranCount = counts[node.id] || 0
                       const nodeFill = isNodeActive ? (isDark ? '#ffffff' : '#18181b') : isDark ? '#09090b' : '#ffffff'
-                      const nodeStroke = isNodeActive ? (isDark ? '#ffffff' : '#18181b') : ranCount > 0 ? (isDark ? '#a1a1aa' : '#52525b') : isDark ? '#3f3f46' : '#cbd5e1'
-                      const nodeText = isNodeActive ? (isDark ? '#000000' : '#ffffff') : isDark ? '#f4f4f5' : '#0f172a'
+                      const nodeStroke = isNodeActive ? (isDark ? '#ffffff' : '#09090b') : ranCount > 0 ? (isDark ? '#d4d4d8' : '#18181b') : isDark ? '#71717a' : '#3f3f46'
+                      const nodeText = isNodeActive ? (isDark ? '#000000' : '#ffffff') : isDark ? '#f4f4f5' : '#09090b'
 
                       return (
                         <g key={node.id}>
@@ -693,7 +693,7 @@ public class Fibonacci {
                               rx={node.h / 2}
                               fill={nodeFill}
                               stroke={nodeStroke}
-                              strokeWidth="1.6"
+                              strokeWidth="2"
                             />
                           )}
                           {node.type === 'proc' && (
@@ -705,7 +705,7 @@ public class Fibonacci {
                               rx="7"
                               fill={nodeFill}
                               stroke={nodeStroke}
-                              strokeWidth="1.6"
+                              strokeWidth="2"
                             />
                           )}
                           {node.type === 'loop' && (
@@ -713,7 +713,7 @@ public class Fibonacci {
                               points={`${node.cx - node.w / 2 + 16},${node.cy - node.h / 2} ${node.cx + node.w / 2 - 16},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy} ${node.cx + node.w / 2 - 16},${node.cy + node.h / 2} ${node.cx - node.w / 2 + 16},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy}`}
                               fill={nodeFill}
                               stroke={nodeStroke}
-                              strokeWidth="1.6"
+                              strokeWidth="2"
                             />
                           )}
                           {node.type === 'dec' && (
@@ -721,7 +721,7 @@ public class Fibonacci {
                               points={`${node.cx},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy} ${node.cx},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy}`}
                               fill={nodeFill}
                               stroke={nodeStroke}
-                              strokeWidth="1.6"
+                              strokeWidth="2"
                             />
                           )}
                           {node.type === 'io' && (
@@ -729,7 +729,7 @@ public class Fibonacci {
                               points={`${node.cx - node.w / 2 + 12},${node.cy - node.h / 2} ${node.cx + node.w / 2},${node.cy - node.h / 2} ${node.cx + node.w / 2 - 12},${node.cy + node.h / 2} ${node.cx - node.w / 2},${node.cy + node.h / 2}`}
                               fill={nodeFill}
                               stroke={nodeStroke}
-                              strokeWidth="1.6"
+                              strokeWidth="2"
                             />
                           )}
                           <text
@@ -738,6 +738,7 @@ public class Fibonacci {
                             textAnchor="middle"
                             fill={nodeText}
                             fontSize="11.5"
+                            fontWeight="500"
                             fontFamily="JetBrains Mono"
                           >
                             {node.label}

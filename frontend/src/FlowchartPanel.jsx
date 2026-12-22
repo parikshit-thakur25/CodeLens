@@ -524,10 +524,10 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
     setZoom(Math.max(0.4, +fitZoom.toFixed(2)))
   }
 
-  const strokeColor = isLight ? '#334155' : '#94a3b8'
-  const fillColor = isLight ? '#ffffff' : '#110f1a'
-  const textColor = isLight ? '#0f172a' : '#f1f5f9'
-  const labelColor = isLight ? '#64748b' : '#94a3b8'
+  const strokeColor = isLight ? '#18181b' : '#d4d4d8'
+  const fillColor = isLight ? '#ffffff' : '#09090b'
+  const textColor = isLight ? '#09090b' : '#f4f4f5'
+  const labelColor = isLight ? '#3f3f46' : '#a1a1aa'
 
   return (
     <div
@@ -678,9 +678,9 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                     key={`edge_${idx}`}
                     d={d}
                     fill="none"
-                    stroke={accentColor}
-                    strokeWidth="1.45"
-                    markerEnd="url(#fc-arrow-accent)"
+                    stroke={strokeColor}
+                    strokeWidth="1.5"
+                    markerEnd="url(#fc-arrow)"
                   />
                 )
               }
@@ -787,7 +787,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       rx={h / 2}
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="1.7"
+                      strokeWidth="2"
                     />
                   )}
 
@@ -795,8 +795,8 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                     <polygon
                       points={`${cx - w / 2},${cy} ${cx - w / 2 + 14},${cy - h / 2} ${cx + w / 2 - 14},${cy - h / 2} ${cx + w / 2},${cy} ${cx + w / 2 - 14},${cy + h / 2} ${cx - w / 2 + 14},${cy + h / 2}`}
                       fill={fillColor}
-                      stroke={accentColor}
-                      strokeWidth="1.8"
+                      stroke={strokeColor}
+                      strokeWidth="2"
                     />
                   )}
 
@@ -805,7 +805,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       points={`${cx},${cy - h / 2} ${cx + w / 2},${cy} ${cx},${cy + h / 2} ${cx - w / 2},${cy}`}
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="1.7"
+                      strokeWidth="2"
                     />
                   )}
 
@@ -814,7 +814,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       points={`${cx - w / 2 + 12},${cy - h / 2} ${cx + w / 2},${cy - h / 2} ${cx + w / 2 - 12},${cy + h / 2} ${cx - w / 2},${cy + h / 2}`}
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="1.7"
+                      strokeWidth="2"
                     />
                   )}
 
@@ -827,7 +827,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                       rx="5"
                       fill={fillColor}
                       stroke={strokeColor}
-                      strokeWidth="1.7"
+                      strokeWidth="2"
                     />
                   )}
 
@@ -838,8 +838,8 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                         height="16"
                         rx="4"
                         fill={isLight ? '#18181b' : '#ffffff'}
-                        stroke={accentColor}
-                        strokeWidth="1"
+                        stroke={strokeColor}
+                        strokeWidth="1.2"
                       />
                       <text
                         x={Math.max(24, node.hitBadge.length * 7 + 10) / 2}
