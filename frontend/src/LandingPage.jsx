@@ -647,12 +647,12 @@ public class Fibonacci {
                       { d: 'M245 107 L245 136', key: 'init>loop' },
                       { d: 'M245 180 L245 215', key: 'loop>test' },
                       { d: 'M245 301 L245 335', key: 'test>update' },
-                      /* Inner left return: if-false (no) loops back to for-hexagon left tip */
-                      { d: 'M163 258 L92 258 L92 158 L147 158', key: 'test>loop' },
-                      /* Outer left return: best = x loops back to for-hexagon top-left slant */
-                      { d: 'M175 354 L52 354 L52 145 L157 145', key: 'update>loop' },
-                      /* Right exit: for-loop done exits to print(best) */
-                      { d: 'M343 158 L416 158 L416 436 L313 436', key: 'loop>out' },
+                      /* Inner left return: if-false (no) loops back with rounded corners */
+                      { d: 'M163 258 L100 258 Q92 258 92 250 L92 166 Q92 158 100 158 L147 158', key: 'test>loop' },
+                      /* Outer left return: exits bottom of update, loops left & up into trunk above loop */
+                      { d: 'M245 373 L245 381 Q245 389 237 389 L60 389 Q52 389 52 381 L52 130 Q52 122 60 122 L244 122', key: 'update>loop' },
+                      /* Right exit: for-loop done routes right, down, and into top center of out */
+                      { d: 'M343 158 L408 158 Q416 158 416 166 L416 393 Q416 401 408 401 L253 401 Q245 401 245 409 L245 417', key: 'loop>out' },
                       { d: 'M245 455 L245 488', key: 'out>end' },
                     ].map((edge) => {
                       const active = takenEdges.has(edge.key)

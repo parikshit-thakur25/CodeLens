@@ -432,7 +432,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
 
   const CANVAS_WIDTH = 360
   const CENTER_X = CANVAS_WIDTH / 2
-  const SPACING_Y = 26
+  const SPACING_Y = 34
 
   const layoutNodes = useMemo(() => {
     let currentY = 34
@@ -611,11 +611,11 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
             className="overflow-visible"
           >
             <defs>
-              <marker id="fc-arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={strokeColor} />
+              <marker id="fc-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={strokeColor} />
               </marker>
-              <marker id="fc-arrow-accent" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M 0 1 L 10 5 L 0 9 z" fill={accentColor} />
+              <marker id="fc-arrow-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill={accentColor} />
               </marker>
             </defs>
 
@@ -632,39 +632,82 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                   : node.cx - node.w / 2 + inset
               }
 
-              // 1. Loop-back arrow (left side)
+              const roundedOrthoPath = (pts, radius = 8) => {
+                if (pts.length < 2) return ''
+                let d = `M ${pts[0].x} ${pts[0].y}`
+                for (let i = 1; i < pts.length - 1; i++) {
+                  const p0 = pts[i - 1]
+                  const p1 = pts[i]
+                  const p2 = pts[i + 1]
+                  const dx1 = p1.x - p0.x
+                  const dy1 = p1.y - p0.y
+                  const dx2 = p2.x - p1.x
+                  const dy2 = p2.y - p1.y
+                  const len1 = Math.hypot(dx1, dy1)
+                  const len2 = Math.hypot(dx2, dy2)
+                  if (len1 === 0 || len2 === 0) {
+                    d += ` L ${p1.x} ${p1.y}`
+                    continue
+                  }
+                  const r = Math.min(radius, len1 / 2, len2 / 2)
+                  const ax = p1.x - (dx1 / len1) * r
+                  const ay = p1.y - (dy1 / len1) * r
+                  const bx = p1.x + (dx2 / len2) * r
+                  const by = p1.y + (dy2 / len2) * r
+                  d += ` L ${ax} ${ay} Q ${p1.x} ${p1.y} ${bx} ${by}`
+                }
+                const last = pts[pts.length - 1]
+                d += ` L ${last.x} ${last.y}`
+                return d
+              }
+
+              // 1. Loop-back arrow (exits bottom center, routes left, enters vertical trunk above loop header)
               if (edge.kind === 'loopback') {
-                const gutterX = Math.max(14, 38 - (edge.depth || 0) * 12)
-                const startX = edgeX(from, 'left')
-                const endX = edgeX(to, 'left')
+                const gutterX = Math.max(16, 42 - (edge.depth || 0) * 14)
+                const dropY = from.cy + from.h / 2 + 15
+                const entryY = Math.max(12, to.cy - to.h / 2 - 16)
+                const d = roundedOrthoPath([
+                  { x: from.cx, y: from.cy + from.h / 2 },
+                  { x: from.cx, y: dropY },
+                  { x: gutterX, y: dropY },
+                  { x: gutterX, y: entryY },
+                  { x: to.cx - 1, y: entryY },
+                ])
                 return (
                   <path
                     key={`edge_${idx}`}
-                    d={`M ${startX} ${from.cy} L ${gutterX} ${from.cy} L ${gutterX} ${to.cy} L ${endX} ${to.cy}`}
+                    d={d}
                     fill="none"
                     stroke={accentColor}
-                    strokeWidth="1.6"
+                    strokeWidth="1.45"
                     markerEnd="url(#fc-arrow-accent)"
                   />
                 )
               }
 
-              // 2. "No" / False bypass arrow (right side around loop/if body)
+              // 2. "No" / False bypass arrow (exits right, routes around body, drops into top center of target)
               if (edge.kind === 'no_bypass') {
                 const rightX = Math.min(CANVAS_WIDTH - 22, from.cx + from.w / 2 + 44)
                 const startX = edgeX(from, 'right')
-                const endX = edgeX(to, 'right')
+                const entryY = to.cy - to.h / 2 - 16
+                const d = roundedOrthoPath([
+                  { x: startX, y: from.cy },
+                  { x: rightX, y: from.cy },
+                  { x: rightX, y: entryY },
+                  { x: to.cx, y: entryY },
+                  { x: to.cx, y: to.cy - to.h / 2 },
+                ])
                 return (
                   <g key={`edge_${idx}`}>
                     <path
-                      d={`M ${startX} ${from.cy} L ${rightX} ${from.cy} L ${rightX} ${to.cy} L ${endX} ${to.cy}`}
+                      d={d}
                       fill="none"
                       stroke={strokeColor}
-                      strokeWidth="1.5"
+                      strokeWidth="1.4"
                       markerEnd="url(#fc-arrow)"
                     />
                     <text
-                      x={startX + 12}
+                      x={startX + 10}
                       y={from.cy - 6}
                       fontSize="9.5"
                       fontFamily="'JetBrains Mono', Consolas, monospace"
@@ -676,18 +719,26 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                 )
               }
 
-              // 2b. End-of-`if` branch merging past `else` block into join node
+              // 2b. End-of-`if` branch merging past `else` block into top center of join node
               if (edge.kind === 'if_merge') {
-                const mergeX = Math.max(54, from.cx - from.w / 2 - 26)
-                const startX = edgeX(from, 'left')
-                const endX = edgeX(to, 'left')
+                const mergeX = Math.max(48, from.cx - from.w / 2 - 26)
+                const dropY = from.cy + from.h / 2 + 14
+                const entryY = to.cy - to.h / 2 - 16
+                const d = roundedOrthoPath([
+                  { x: from.cx, y: from.cy + from.h / 2 },
+                  { x: from.cx, y: dropY },
+                  { x: mergeX, y: dropY },
+                  { x: mergeX, y: entryY },
+                  { x: to.cx, y: entryY },
+                  { x: to.cx, y: to.cy - to.h / 2 },
+                ])
                 return (
                   <path
                     key={`edge_${idx}`}
-                    d={`M ${startX} ${from.cy} L ${mergeX} ${from.cy} L ${mergeX} ${to.cy} L ${endX} ${to.cy}`}
+                    d={d}
                     fill="none"
                     stroke={strokeColor}
-                    strokeWidth="1.5"
+                    strokeWidth="1.4"
                     markerEnd="url(#fc-arrow)"
                   />
                 )
@@ -704,7 +755,7 @@ export default function FlowchartPanel({ code, language, isLight, accentColor = 
                     x2={to.cx}
                     y2={endY}
                     stroke={strokeColor}
-                    strokeWidth="1.6"
+                    strokeWidth="1.4"
                     markerEnd="url(#fc-arrow)"
                   />
                   {edge.label && (
