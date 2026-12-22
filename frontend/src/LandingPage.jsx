@@ -360,7 +360,7 @@ public class Fibonacci {
     <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#ffffff] text-stone-900'}`}>
       <DotMatrixBackground isDark={isDark} />
       {/* Top Sticky Navigation */}
-      <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${isDark ? 'bg-[#000000]/80 border-white/[0.08]' : 'bg-[#ffffff]/85 border-zinc-200/80'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${isDark ? 'bg-[#000000]/85 border-white/[0.16]' : 'bg-[#ffffff]/90 border-zinc-300'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -370,6 +370,27 @@ public class Fibonacci {
             <img src="/icons/mark-v2.svg" width="24" height="24" alt="" className="rounded-md group-hover:scale-105 transition-transform" />
             <span className="font-bold text-[15px] tracking-tight">CodeLens</span>
           </button>
+
+          <nav className="hidden md:flex items-center gap-1 text-xs cl-mono">
+            {[
+              { href: '#workbench', label: 'Workbench' },
+              { href: '#capabilities', label: 'Pipeline' },
+              { href: '#complexity', label: 'Complexity' },
+              { href: '#runtimes', label: 'Runtimes' },
+              { href: '#themes', label: 'Themes' },
+              { href: '#releases', label: 'Releases' },
+            ].map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className={`px-2.5 py-1.5 rounded-md transition ${
+                  isDark ? 'text-zinc-400 hover:text-white hover:bg-white/[0.06]' : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
           <div className="flex items-center gap-2.5">
             <button
@@ -452,9 +473,9 @@ public class Fibonacci {
 
         {/* 2. Full-Width Interactive Workbench */}
         <section id="workbench" className="pb-14">
-          <div className={`rounded-2xl overflow-hidden border ${isDark ? 'cl-panel-dark border-white/[0.12] bg-[#09090b]/95' : 'cl-panel-light border-zinc-200 bg-white/95 shadow-xs'}`}>
+          <div className={`rounded-2xl overflow-hidden border ${isDark ? 'cl-panel-dark border-white/[0.22] bg-[#09090b]/95' : 'cl-panel-light border-zinc-300 bg-white/95 shadow-sm'}`}>
             {/* Workbench Top Toolbar */}
-            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.08]' : 'border-b border-zinc-200'}`}>
+            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.14]' : 'border-b border-zinc-300'}`}>
               {/* Language Switcher Pills */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 {['py', 'c', 'cpp', 'java'].map((langKey) => {
@@ -800,8 +821,8 @@ public class Fibonacci {
                   <div
                     className={`w-full rounded-xl border p-5 transition ${
                       isDark
-                        ? 'bg-[#09090b]/90 border-white/[0.14] hover:border-white/30'
-                        : 'bg-white border-zinc-300 hover:border-zinc-500'
+                        ? 'bg-[#09090b]/95 border-white/[0.20] hover:border-white/35'
+                        : 'bg-white border-zinc-300 shadow-xs hover:border-zinc-500'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -864,8 +885,8 @@ public class Fibonacci {
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 md:p-6 space-y-6 border ${isDark ? 'cl-panel-dark border-white/[0.12] bg-[#09090b]/95' : 'cl-panel-light border-zinc-200 bg-white/95 shadow-xs'}`}>
-            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.08]' : 'border-zinc-200'}`}>
+          <div className={`rounded-2xl p-4 md:p-6 space-y-6 border ${isDark ? 'cl-panel-dark border-white/[0.22] bg-[#09090b]/95' : 'cl-panel-light border-zinc-300 bg-white/95 shadow-sm'}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.14]' : 'border-zinc-300'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 {COMPLEXITY_EXAMPLES.map((ex, idx) => (
                   <button
@@ -904,8 +925,8 @@ public class Fibonacci {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className={`lg:col-span-7 rounded-xl overflow-hidden border ${isDark ? 'bg-black/55 border-white/[0.08]' : 'bg-white/75 border-zinc-200'}`}>
-                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.08] text-zinc-400' : 'border-zinc-200 text-stone-500'}`}>
+              <div className={`lg:col-span-7 rounded-xl overflow-hidden border ${isDark ? 'bg-black/55 border-white/[0.14]' : 'bg-white/75 border-zinc-300'}`}>
+                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.14] text-zinc-400' : 'border-zinc-300 text-stone-500'}`}>
                   <span>{curEx.file}</span>
                   <span className={`font-semibold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{curEx.lang}</span>
                 </div>
@@ -916,25 +937,25 @@ public class Fibonacci {
 
               <div className="lg:col-span-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.14]' : 'bg-black/[0.02] border-zinc-300'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Time Complexity</span>
                     <span className="text-2xl font-bold cl-mono text-emerald-500 block">{curEx.time}</span>
                     <span className="text-[11px] text-zinc-500 block">Worst-case asymptotic</span>
                   </div>
 
-                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.14]' : 'bg-black/[0.02] border-zinc-300'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
                     <span className={`text-2xl font-bold cl-mono block ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>{curEx.space}</span>
                     <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
-                <div className={`p-3.5 rounded-xl text-xs space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
+                <div className={`p-3.5 rounded-xl text-xs space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.14]' : 'bg-black/[0.02] border-zinc-300'}`}>
                   <span className={`font-semibold block ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>AST Structural Insight:</span>
                   <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
-                <div className={`p-3.5 rounded-xl space-y-2 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
+                <div className={`p-3.5 rounded-xl space-y-2 border ${isDark ? 'bg-white/[0.03] border-white/[0.14]' : 'bg-black/[0.02] border-zinc-300'}`}>
                   <span className="text-[10px] cl-mono uppercase tracking-wider text-zinc-500 block">Big-O Spectrum Position</span>
                   <div className="grid grid-cols-6 gap-1 text-center cl-mono text-[10px]">
                     {SPECTRUM_ITEMS.map((item, idx) => {
@@ -955,6 +976,82 @@ public class Fibonacci {
                     })}
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className={isDark ? 'cl-hairline-dark' : 'cl-hairline-light'} />
+
+        {/* 4.5 Execution Runtimes & Studio Keybindings */}
+        <section id="runtimes" className="py-16">
+          <div className="mb-8 max-w-2xl space-y-2">
+            <span className={`text-xs cl-mono uppercase tracking-widest ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>Runtime Matrix &amp; Keybindings</span>
+            <h2 className="text-3xl font-bold tracking-tight">Four toolchains, zero local setup.</h2>
+            <p className={`text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+              Inspect how each language compiles, streams STDIN/STDOUT, and maps to AST flowcharts inside CodeLens Studio.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className={`lg:col-span-7 rounded-2xl border overflow-hidden ${isDark ? 'bg-[#09090b]/95 border-white/[0.22]' : 'bg-white/95 border-zinc-300 shadow-sm'}`}>
+              <div className={`px-4 py-3 border-b flex items-center justify-between text-xs cl-mono ${isDark ? 'border-white/[0.14] text-zinc-400' : 'border-zinc-300 text-zinc-600'}`}>
+                <span className="font-semibold">SUPPORTED RUNTIMES</span>
+                <span>PYODIDE · PTY · CODAPI</span>
+              </div>
+              <div className={`divide-y ${isDark ? 'divide-white/[0.10]' : 'divide-zinc-200'}`}>
+                {[
+                  { name: 'Python 3.12', ext: 'main.py', langKey: 'python', fileExt: 'py', runner: 'Pyodide WASM (~15ms) + PTY', ast: 'Native Python AST', code: 'def solve():\n    for i in range(1, 5):\n        print(i * i)\n\nsolve()\n' },
+                  { name: 'C (GCC 13)', ext: 'main.c', langKey: 'c', fileExt: 'c', runner: 'GCC 13 + Binary Cache + Codapi', ast: 'Brace-Scope C AST', code: '#include <stdio.h>\nint main(void) {\n    for (int i = 1; i <= 4; i++)\n        printf("%d\\n", i * i);\n    return 0;\n}\n' },
+                  { name: 'C++ 20', ext: 'main.cpp', langKey: 'cpp', fileExt: 'cpp', runner: 'G++ 20 + Binary Cache + Codapi', ast: 'Brace-Scope C++ AST', code: '#include <iostream>\nint main() {\n    for (int i = 1; i <= 4; i++)\n        std::cout << i * i << "\\n";\n    return 0;\n}\n' },
+                  { name: 'Java 21', ext: 'Main.java', langKey: 'java', fileExt: 'java', runner: 'JDK 21 (-Xmx96m) + Codapi', ast: 'Brace-Scope Java AST', code: 'public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 4; i++)\n            System.out.println(i * i);\n    }\n}\n' },
+                ].map((rt) => (
+                  <div key={rt.name} className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold">{rt.name}</span>
+                        <span className={`text-[10px] cl-mono px-1.5 py-0.5 rounded border ${isDark ? 'border-white/[0.14] text-zinc-400' : 'border-zinc-300 text-zinc-600'}`}>{rt.ext}</span>
+                      </div>
+                      <div className={`text-xs cl-mono ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>
+                        {rt.runner} · {rt.ast}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onLaunchStudio({ name: rt.ext, language: rt.langKey, ext: rt.fileExt, code: rt.code })}
+                      className={`px-3 py-1.5 rounded-lg text-xs cl-mono cursor-pointer border transition ${
+                        isDark ? 'border-white/[0.18] bg-white/[0.04] hover:bg-white/[0.10] text-zinc-200' : 'border-zinc-300 bg-zinc-50 hover:bg-zinc-100 text-zinc-800'
+                      }`}
+                    >
+                      Open →
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className={`lg:col-span-5 rounded-2xl border overflow-hidden flex flex-col ${isDark ? 'bg-[#09090b]/95 border-white/[0.22]' : 'bg-white/95 border-zinc-300 shadow-sm'}`}>
+              <div className={`px-4 py-3 border-b flex items-center justify-between text-xs cl-mono ${isDark ? 'border-white/[0.14] text-zinc-400' : 'border-zinc-300 text-zinc-600'}`}>
+                <span className="font-semibold">STUDIO SHORTCUTS</span>
+                <span>MAC / WIN</span>
+              </div>
+              <div className={`divide-y flex-1 ${isDark ? 'divide-white/[0.10]' : 'divide-zinc-200'}`}>
+                {[
+                  { action: 'Run Code', mac: '⌘ ↵', win: 'Ctrl + ↵' },
+                  { action: 'Command Palette & Themes', mac: '⌘ P', win: 'Ctrl + P' },
+                  { action: 'Toggle Line Comment', mac: '⌘ /', win: 'Ctrl + /' },
+                  { action: 'Toggle Flowchart Pane', mac: '⌘ B', win: 'Ctrl + B' },
+                  { action: 'Analyze Big-O Complexity', mac: '⌘ ⇧ A', win: 'Ctrl + Shift + A' },
+                  { action: 'Fit Flowchart to View', mac: '⌘ 0', win: 'Ctrl + 0' },
+                ].map((sc) => (
+                  <div key={sc.action} className="px-4 py-3 flex items-center justify-between gap-2 text-xs">
+                    <span className={isDark ? 'text-zinc-300' : 'text-stone-700'}>{sc.action}</span>
+                    <div className="flex items-center gap-1.5 cl-mono shrink-0">
+                      <kbd className={`px-2 py-0.5 rounded border text-[11px] ${isDark ? 'bg-black border-white/[0.18] text-zinc-200' : 'bg-zinc-50 border-zinc-300 text-zinc-800'}`}>{sc.mac}</kbd>
+                      <kbd className={`px-2 py-0.5 rounded border text-[11px] ${isDark ? 'bg-black border-white/[0.18] text-zinc-400' : 'bg-zinc-50 border-zinc-300 text-zinc-600'}`}>{sc.win}</kbd>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
@@ -1133,7 +1230,7 @@ public class Fibonacci {
                         />
                         <div
                           className={`rounded-xl border transition ${
-                            isDark ? 'bg-[#09090b]/90 border-white/[0.12] hover:border-white/25' : 'bg-white border-zinc-300 hover:border-zinc-400'
+                            isDark ? 'bg-[#09090b]/95 border-white/[0.18] hover:border-white/30' : 'bg-white border-zinc-300 shadow-xs hover:border-zinc-500'
                           }`}
                         >
                           <button
@@ -1231,6 +1328,24 @@ public class Fibonacci {
           </div>
         </section>
       </main>
+
+      <footer className={`relative z-10 border-t ${isDark ? 'border-white/[0.16] bg-[#000000]/80' : 'border-zinc-300 bg-white/80'}`}>
+        <div className="max-w-6xl mx-auto px-5 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs cl-mono">
+          <div className="flex items-center gap-2.5">
+            <img src="/icons/mark-v2.svg" width="18" height="18" alt="" className="rounded" />
+            <span className={isDark ? 'text-zinc-300 font-semibold' : 'text-zinc-800 font-semibold'}>CodeLens Studio</span>
+            <span className={isDark ? 'text-zinc-500' : 'text-zinc-400'}>·</span>
+            <span className={isDark ? 'text-zinc-400' : 'text-zinc-600'}>Python · C · C++ · Java</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href="#workbench" className={isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-950'}>Workbench</a>
+            <a href="#complexity" className={isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-950'}>Complexity</a>
+            <a href="#runtimes" className={isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-950'}>Runtimes</a>
+            <a href="#themes" className={isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-950'}>Themes</a>
+            <a href="#releases" className={isDark ? 'text-zinc-400 hover:text-white' : 'text-zinc-600 hover:text-zinc-950'}>Releases</a>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }
