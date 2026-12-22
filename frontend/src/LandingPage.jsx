@@ -343,7 +343,7 @@ public class Fibonacci {
     <div className={`cl-landing relative min-h-screen transition-colors duration-200 ${isDark ? 'bg-[#000000] text-zinc-100' : 'bg-[#ffffff] text-stone-900'}`}>
       <DotMatrixBackground isDark={isDark} />
       {/* Top Sticky Navigation */}
-      <header className={`sticky top-0 z-40 backdrop-blur-md ${isDark ? 'bg-[#000000]/75' : 'bg-[#ffffff]/75'}`}>
+      <header className={`sticky top-0 z-40 backdrop-blur-md border-b ${isDark ? 'bg-[#000000]/80 border-white/[0.08]' : 'bg-[#ffffff]/85 border-zinc-200/80'}`}>
         <div className="max-w-6xl mx-auto px-5 h-15 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -433,11 +433,11 @@ public class Fibonacci {
           </div>
         </section>
 
-        {/* 2. Full-Width Interactive Workbench (Borderless & Blended into Mesh) */}
+        {/* 2. Full-Width Interactive Workbench */}
         <section id="workbench" className="pb-14">
-          <div className={`rounded-2xl overflow-hidden ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
+          <div className={`rounded-2xl overflow-hidden border ${isDark ? 'cl-panel-dark border-white/[0.12] bg-[#09090b]/95' : 'cl-panel-light border-zinc-200 bg-white/95 shadow-xs'}`}>
             {/* Workbench Top Toolbar */}
-            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.06]' : 'border-b border-black/[0.06]'}`}>
+            <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.08]' : 'border-b border-zinc-200'}`}>
               {/* Language Switcher Pills */}
               <div className="flex items-center gap-1.5">
                 {['py', 'c', 'cpp'].map((langKey) => {
@@ -847,8 +847,8 @@ public class Fibonacci {
             </p>
           </div>
 
-          <div className={`rounded-2xl p-4 md:p-6 space-y-6 ${isDark ? 'cl-panel-dark' : 'cl-panel-light'}`}>
-            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.06]' : 'border-black/[0.06]'}`}>
+          <div className={`rounded-2xl p-4 md:p-6 space-y-6 border ${isDark ? 'cl-panel-dark border-white/[0.12] bg-[#09090b]/95' : 'cl-panel-light border-zinc-200 bg-white/95 shadow-xs'}`}>
+            <div className={`flex flex-wrap items-center justify-between gap-3 pb-4 border-b ${isDark ? 'border-white/[0.08]' : 'border-zinc-200'}`}>
               <div className="flex flex-wrap items-center gap-2">
                 {COMPLEXITY_EXAMPLES.map((ex, idx) => (
                   <button
@@ -887,8 +887,8 @@ public class Fibonacci {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className={`lg:col-span-7 rounded-xl overflow-hidden ${isDark ? 'bg-black/55' : 'bg-white/75'}`}>
-                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.06] text-zinc-400' : 'border-black/[0.06] text-stone-500'}`}>
+              <div className={`lg:col-span-7 rounded-xl overflow-hidden border ${isDark ? 'bg-black/55 border-white/[0.08]' : 'bg-white/75 border-zinc-200'}`}>
+                <div className={`flex items-center justify-between px-3.5 py-2 border-b text-xs cl-mono ${isDark ? 'border-white/[0.08] text-zinc-400' : 'border-zinc-200 text-stone-500'}`}>
                   <span>{curEx.file}</span>
                   <span className={`font-semibold ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>{curEx.lang}</span>
                 </div>
@@ -899,25 +899,25 @@ public class Fibonacci {
 
               <div className="lg:col-span-5 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
-                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Time Complexity</span>
                     <span className="text-2xl font-bold cl-mono text-emerald-500 block">{curEx.time}</span>
                     <span className="text-[11px] text-zinc-500 block">Worst-case asymptotic</span>
                   </div>
 
-                  <div className={`p-4 rounded-xl space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
+                  <div className={`p-4 rounded-xl space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
                     <span className="text-[10px] uppercase cl-mono tracking-wider text-zinc-500 block">Space Complexity</span>
                     <span className={`text-2xl font-bold cl-mono block ${isDark ? 'text-zinc-100' : 'text-zinc-900'}`}>{curEx.space}</span>
                     <span className="text-[11px] text-zinc-500 block">Auxiliary allocation</span>
                   </div>
                 </div>
 
-                <div className={`p-3.5 rounded-xl text-xs space-y-1 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
+                <div className={`p-3.5 rounded-xl text-xs space-y-1 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
                   <span className={`font-semibold block ${isDark ? 'text-zinc-200' : 'text-zinc-800'}`}>AST Structural Insight:</span>
                   <p className={`text-[12px] leading-relaxed ${isDark ? 'text-zinc-400' : 'text-stone-600'}`}>{curEx.insight}</p>
                 </div>
 
-                <div className={`p-3.5 rounded-xl space-y-2 ${isDark ? 'bg-white/[0.03]' : 'bg-black/[0.03]'}`}>
+                <div className={`p-3.5 rounded-xl space-y-2 border ${isDark ? 'bg-white/[0.03] border-white/[0.08]' : 'bg-black/[0.02] border-zinc-200'}`}>
                   <span className="text-[10px] cl-mono uppercase tracking-wider text-zinc-500 block">Big-O Spectrum Position</span>
                   <div className="grid grid-cols-6 gap-1 text-center cl-mono text-[10px]">
                     {SPECTRUM_ITEMS.map((item, idx) => {
