@@ -40,8 +40,8 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
   // Selected language in Interactive Workbench: 'py', 'c', 'cpp', or 'java'
   const [selectedLang, setSelectedLang] = useState('py')
 
-  // Step in the execution stage: 0 to 19
-  const [stepIdx, setStepIdx] = useState(0)
+  // Step in the execution stage: -1 (idle / none selected) to STEPS.length - 1
+  const [stepIdx, setStepIdx] = useState(-1)
   const [isPlaying, setIsPlaying] = useState(false)
 
   // Interactive Complexity Demo State
@@ -139,7 +139,7 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
     { id: 'end', best: 87, say: 'Exited with code 0' },
   ]
 
-  const currentStep = STEPS[stepIdx] || STEPS[0]
+  const currentStep = stepIdx >= 0 ? (STEPS[stepIdx] || STEPS[0]) : { id: null, say: 'Ready. Click Run Trace or → to begin.' }
 
   const counts = {}
   const takenEdges = new Set()
@@ -486,7 +486,7 @@ public class Fibonacci {
                       type="button"
                       onClick={() => {
                         setSelectedLang(langKey)
-                        setStepIdx(0)
+                        setStepIdx(-1)
                         setIsPlaying(false)
                       }}
                       className={`px-3 py-1 rounded-md text-xs cl-mono cursor-pointer transition border ${
@@ -510,7 +510,7 @@ public class Fibonacci {
                 <button
                   type="button"
                   onClick={() => {
-                    if (stepIdx >= STEPS.length - 1) {
+                    if (stepIdx < 0 || stepIdx >= STEPS.length - 1) {
                       setStepIdx(0)
                       setIsPlaying(true)
                     } else {
@@ -526,10 +526,10 @@ public class Fibonacci {
 
                 <button
                   type="button"
-                  disabled={stepIdx <= 0}
+                  disabled={stepIdx < 0}
                   onClick={() => {
                     setIsPlaying(false)
-                    setStepIdx((p) => Math.max(0, p - 1))
+                    setStepIdx((p) => Math.max(-1, p - 1))
                   }}
                   className={`px-2.5 py-1 rounded-md border text-xs cl-mono cursor-pointer disabled:opacity-40 transition ${
                     isDark ? 'border-white/[0.12] bg-[#000000] hover:bg-white/[0.08]' : 'border-stone-200 bg-white hover:bg-stone-100'
@@ -613,7 +613,7 @@ public class Fibonacci {
                   <div className="flex items-center justify-between text-[11px] cl-mono">
                     <span className={isDark ? 'text-zinc-500' : 'text-stone-500'}>STDOUT</span>
                     <span className={isDark ? 'text-zinc-400' : 'text-stone-600'}>
-                      step <b>{String(stepIdx).padStart(2, '0')}</b>/{STEPS.length - 1}
+                      step <b>{String(stepIdx + 1).padStart(2, '0')}</b>/{STEPS.length}
                     </span>
                   </div>
                   <div className="cl-mono text-sm">
