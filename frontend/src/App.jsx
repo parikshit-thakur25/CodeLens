@@ -1061,7 +1061,7 @@ export default function App() {
             className="flex items-center gap-2 font-bold text-sm cursor-pointer hover:opacity-85 transition group"
             title="Return to Home"
           >
-            <img src="/icons/mark-v2.svg" alt="CodeLens logo" className="w-5 h-5 rounded shadow-xs group-hover:scale-105 transition-transform" />
+            <img src="/icons/mark-v2.svg" alt="" className="w-5 h-5 rounded shadow-xs group-hover:scale-105 transition-transform" />
             <span className={`font-semibold tracking-tight ${isLight ? 'text-stone-900' : 'text-zinc-100'}`}>CodeLens</span>
           </div>
         </div>

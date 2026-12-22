@@ -310,7 +310,7 @@ public static int fib(int n) {
             onClick={onLaunchStudio}
             className="flex items-center gap-2.5 cursor-pointer group"
           >
-            <img src="/icons/mark-v2.svg" width="24" height="24" alt="CodeLens logo" className="rounded-md group-hover:scale-105 transition-transform" />
+            <img src="/icons/mark-v2.svg" width="24" height="24" alt="" className="rounded-md group-hover:scale-105 transition-transform" />
             <span className="font-bold text-[15px] tracking-tight">CodeLens</span>
           </button>
 
