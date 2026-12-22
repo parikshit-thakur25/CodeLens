@@ -37,7 +37,7 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
     }
   }
 
-  // Selected language in Interactive Workbench: 'py', 'c', or 'cpp'
+  // Selected language in Interactive Workbench: 'py', 'c', 'cpp', or 'java'
   const [selectedLang, setSelectedLang] = useState('py')
 
   // Step in the execution stage: 0 to 19
@@ -104,6 +104,23 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
         { num: 10, code: '}', node: null },
       ],
     },
+    java: {
+      id: 'java',
+      file: 'PeakFinder.java',
+      name: 'Java',
+      lines: [
+        { num: 1, code: 'public class PeakFinder {', node: null },
+        { num: 2, code: '    public static void main(String[] args) {', node: null },
+        { num: 3, code: '        int[] arr = {42, 87, 65};', node: null },
+        { num: 4, code: '        int best = 0;', node: 'init' },
+        { num: 5, code: '        for (int x : arr) {', node: 'loop' },
+        { num: 6, code: '            if (x > best)', node: 'test' },
+        { num: 7, code: '                best = x;', node: 'update' },
+        { num: 8, code: '        System.out.println(best);', node: 'out' },
+        { num: 9, code: '    }', node: null },
+        { num: 10, code: '}', node: null },
+      ],
+    },
   }
 
   const STEPS = [
@@ -158,7 +175,7 @@ export default function LandingPage({ onLaunchStudio, isLight: propIsLight, onTo
     loop: { id: 'loop', cx: 245, cy: 158, w: 196, h: 44, type: 'loop', label: selectedLang === 'py' ? 'for x in [42, 87, 65]:' : selectedLang === 'c' ? 'for (int i=0; i<3; i++)' : 'for (int x : arr)' },
     test: { id: 'test', cx: 245, cy: 258, w: 164, h: 86, type: 'dec', label: selectedLang === 'py' ? 'if x > best:' : selectedLang === 'c' ? 'if (arr[i] > best)' : 'if (x > best)' },
     update: { id: 'update', cx: 245, cy: 354, w: 140, h: 38, type: 'proc', label: selectedLang === 'py' ? 'best = x' : selectedLang === 'c' ? 'best = arr[i];' : 'best = x;' },
-    out: { id: 'out', cx: 245, cy: 436, w: 148, h: 38, type: 'io', label: selectedLang === 'py' ? 'print(best)' : 'printf("%d", best);' },
+    out: { id: 'out', cx: 245, cy: 436, w: selectedLang === 'java' ? 196 : 156, h: 38, type: 'io', label: selectedLang === 'py' ? 'print(best)' : selectedLang === 'c' ? 'printf("%d", best);' : selectedLang === 'cpp' ? 'std::cout << best;' : 'System.out.println(best);' },
     end: { id: 'end', cx: 245, cy: 504, w: 96, h: 32, type: 'term', label: 'Stop' },
   }
 
@@ -439,8 +456,8 @@ public class Fibonacci {
             {/* Workbench Top Toolbar */}
             <div className={`px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 ${isDark ? 'border-b border-white/[0.08]' : 'border-b border-zinc-200'}`}>
               {/* Language Switcher Pills */}
-              <div className="flex items-center gap-1.5">
-                {['py', 'c', 'cpp'].map((langKey) => {
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {['py', 'c', 'cpp', 'java'].map((langKey) => {
                   const active = selectedLang === langKey
                   return (
                     <button
