@@ -37,6 +37,7 @@ class Analysis(Base):
     __tablename__ = "analyses"
 
     id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     code = Column(String, nullable=False)
     time_complexity = Column(String, nullable=False)
     space_complexity = Column(String, nullable=False)

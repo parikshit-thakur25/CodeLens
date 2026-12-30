@@ -78,8 +78,9 @@ def dispatch_sms_otp(phone: str, otp: str) -> Dict[str, Any]:
         except Exception as e:
             print(f"[CodeLens SMS Error] Twilio failure: {e}")
 
-    # If no gateway keys in env, log securely to server
-    print(f"[CodeLens SMS Engine] Carrier OTP for {phone}: {otp} (No SMS gateway API keys set in Render env)")
+    # Only log OTP to console in explicit local development mode
+    if os.getenv("ENV", "").lower() in ("dev", "development", "local"):
+        print(f"[CodeLens SMS Engine] Dev OTP for {phone}: {otp}")
     return {
         "delivered": False,
         "message": "Gateway API keys not found in environment (FAST2SMS_API_KEY or TWILIO_ACCOUNT_SID)",

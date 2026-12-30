@@ -270,12 +270,12 @@ export default function App() {
       }
       const allowedExt = new Set(['c', 'cpp', 'cc', 'py', 'java'])
       const codeEntries = data
-        .filter((item) => item.type === 'file' && item.download_url)
+        .filter((item) => item.type === 'file' && item.download_url && (typeof item.size !== 'number' || item.size <= 100000))
         .filter((item) => allowedExt.has((item.name.split('.').pop() || '').toLowerCase()))
         .slice(0, 15)
 
       if (codeEntries.length === 0) {
-        setGithubError('No .c, .cpp, .py, or .java files found in the repo root.')
+        setGithubError('No .c, .cpp, .py, or .java files (<= 100 KB) found in the repo root.')
         return
       }
 

@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import re
@@ -9,6 +10,60 @@ import time
 import urllib.error
 import urllib.request
 from typing import Any, Dict, Optional
+
+try:
+    import resource
+except ImportError:
+    resource = None
+
+_SANDBOX_ENV = {
+    "PATH": os.getenv("PATH", "/usr/local/bin:/usr/bin:/bin"),
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8",
+}
+
+
+def _sandbox_preexec(set_pgid: bool = False, is_jvm: bool = False, cpu_limit: int = 10):
+    """Apply OS-level resource limits to untrusted child processes on POSIX."""
+    def _apply():
+        if set_pgid and hasattr(os, "setsid"):
+            os.setsid()
+        if resource is None:
+            return
+        limits = [
+            (resource.RLIMIT_CPU, (cpu_limit, cpu_limit)),
+            (resource.RLIMIT_FSIZE, (10 * 1024 * 1024, 10 * 1024 * 1024)),
+            (resource.RLIMIT_NOFILE, (256 if is_jvm else 64, 256 if is_jvm else 64)),
+        ]
+        if not is_jvm:
+            limits.append((resource.RLIMIT_AS, (256 * 1024 * 1024, 256 * 1024 * 1024)))
+            if hasattr(resource, "RLIMIT_NPROC"):
+                limits.append((resource.RLIMIT_NPROC, (32, 32)))
+        for res_key, (soft, hard) in limits:
+            try:
+                resource.setrlimit(res_key, (soft, hard))
+            except (ValueError, OSError):
+                pass
+    return _apply
+
+
+def _get_private_cache_dir(name: str) -> str:
+    """Return a private 0700 cache directory owned by the current UID."""
+    uid = os.getuid() if hasattr(os, "getuid") else 0
+    cache_dir = os.path.join(tempfile.gettempdir(), f"codelens_{name}_{uid}")
+    os.makedirs(cache_dir, mode=0o700, exist_ok=True)
+    try:
+        os.chmod(cache_dir, 0o700)
+    except OSError:
+        pass
+    return cache_dir
+
+
+def _extract_java_classname(code: str) -> str:
+    """Extract Java class name after stripping comments so comments cannot hijack filenames."""
+    stripped = re.sub(r"//.*?$|/\*.*?\*/", "", code, flags=re.MULTILINE | re.DOTALL)
+    match = re.search(r"\bclass\s+([A-Za-z0-9_]+)", stripped)
+    return match.group(1) if match else "Main"
 
 # Supported compiler mappings on Wandbox (Tier 3 fallback)
 COMPILER_MAPPING = {
@@ -84,6 +139,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=7,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=7),
                     )
                     elapsed_ms = round((time.perf_counter() - start_time) * 1000)
                     is_success = run_res.returncode == 0
@@ -121,6 +179,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                     capture_output=True,
                     text=True,
                     timeout=5,
+                    cwd=tmpdir,
+                    env=_SANDBOX_ENV,
+                    preexec_fn=_sandbox_preexec(cpu_limit=10),
                 )
 
                 if compile_res.returncode != 0:
@@ -140,6 +201,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=5,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=5),
                     )
                     elapsed_ms = round((time.perf_counter() - start_time) * 1000)
                     is_success = run_res.returncode == 0 and not run_res.stderr.strip()
@@ -177,6 +241,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                     capture_output=True,
                     text=True,
                     timeout=10,
+                    cwd=tmpdir,
+                    env=_SANDBOX_ENV,
+                    preexec_fn=_sandbox_preexec(cpu_limit=10),
                 )
                 if compile_res.returncode != 0:
                     compile_res = subprocess.run(
@@ -184,6 +251,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=6,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=10),
                     )
 
                 if compile_res.returncode != 0:
@@ -203,6 +273,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=5,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=5),
                     )
                     elapsed_ms = round((time.perf_counter() - start_time) * 1000)
                     is_success = run_res.returncode == 0 and not run_res.stderr.strip()
@@ -229,18 +302,16 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
             if not javac or not java_bin:
                 return None
 
-            match = re.search(r"class\s+([A-Za-z0-9_]+)", code)
-            classname = match.group(1) if match else "Main"
+            classname = _extract_java_classname(code)
 
             with tempfile.TemporaryDirectory() as tmpdir:
-                import hashlib
                 src_path = os.path.join(tmpdir, f"{classname}.java")
                 with open(src_path, "w", encoding="utf-8") as f:
                     f.write(code)
 
                 java_cache_dir = os.path.join(
-                    "/tmp/codelens_java_cache",
-                    hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest()[:24],
+                    _get_private_cache_dir("java_cache"),
+                    hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest(),
                 )
                 cached_class = os.path.join(java_cache_dir, f"{classname}.class")
                 if os.path.exists(cached_class):
@@ -253,6 +324,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=25,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(is_jvm=True, cpu_limit=20),
                     )
 
                     if compile_res.returncode != 0:
@@ -267,7 +341,7 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                             "execution_time_ms": elapsed_ms,
                         }
                     try:
-                        os.makedirs(java_cache_dir, exist_ok=True)
+                        os.makedirs(java_cache_dir, mode=0o700, exist_ok=True)
                         for fname in os.listdir(tmpdir):
                             if fname.endswith(".class"):
                                 shutil.copy2(os.path.join(tmpdir, fname), os.path.join(java_cache_dir, fname))
@@ -281,6 +355,9 @@ def execute_local(code: str, language: str, stdin: str = "") -> Optional[Dict[st
                         capture_output=True,
                         text=True,
                         timeout=5,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(is_jvm=True, cpu_limit=5),
                     )
                     elapsed_ms = round((time.perf_counter() - start_time) * 1000)
                     is_success = run_res.returncode == 0 and not run_res.stderr.strip()
@@ -463,12 +540,12 @@ def execute_wandbox(code: str, language: str, stdin: str = "") -> Dict[str, Any]
             "stderr": f"Execution Service Network Error: {e.reason}",
             "execution_time_ms": elapsed_ms,
         }
-    except Exception as e:
+    except Exception:
         elapsed_ms = round((time.perf_counter() - start_time) * 1000)
         return {
             "success": False,
             "stdout": "",
-            "stderr": f"Execution failed: {str(e)}",
+            "stderr": "Execution failed due to an internal runner error.",
             "execution_time_ms": elapsed_ms,
         }
 
@@ -525,17 +602,22 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            import hashlib
-            cache_dir = "/tmp/codelens_bin_cache"
-            os.makedirs(cache_dir, exist_ok=True)
-            cache_key = hashlib.sha256(f"c:{c_code}".encode("utf-8")).hexdigest()[:24]
+            cache_dir = _get_private_cache_dir("bin_cache")
+            cache_key = hashlib.sha256(f"c:{c_code}".encode("utf-8")).hexdigest()
             cached_bin = os.path.join(cache_dir, f"c_{cache_key}")
             if os.path.exists(cached_bin):
                 shutil.copy2(cached_bin, bin_path)
             else:
                 try:
                     comp = await asyncio.to_thread(
-                        subprocess.run, [gcc, "-O0", "-pipe", src_path, "-o", bin_path, "-lm"], capture_output=True, text=True, timeout=15
+                        subprocess.run,
+                        [gcc, "-O0", "-pipe", src_path, "-o", bin_path, "-lm"],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=15),
                     )
                 except subprocess.TimeoutExpired:
                     await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
@@ -572,17 +654,22 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            import hashlib
-            cache_dir = "/tmp/codelens_bin_cache"
-            os.makedirs(cache_dir, exist_ok=True)
-            cache_key = hashlib.sha256(f"cpp:{cpp_code}".encode("utf-8")).hexdigest()[:24]
+            cache_dir = _get_private_cache_dir("bin_cache")
+            cache_key = hashlib.sha256(f"cpp:{cpp_code}".encode("utf-8")).hexdigest()
             cached_bin = os.path.join(cache_dir, f"cpp_{cache_key}")
             if os.path.exists(cached_bin):
                 shutil.copy2(cached_bin, bin_path)
             else:
                 try:
                     comp = await asyncio.to_thread(
-                        subprocess.run, [gpp, "-O0", "-pipe", "-std=c++20", src_path, "-o", bin_path], capture_output=True, text=True, timeout=15
+                        subprocess.run,
+                        [gpp, "-O0", "-pipe", "-std=c++20", src_path, "-o", bin_path],
+                        capture_output=True,
+                        text=True,
+                        timeout=15,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(cpu_limit=15),
                     )
                 except subprocess.TimeoutExpired:
                     await websocket.send_json({"type": "stderr", "data": "Compilation timed out (15s limit).\n"})
@@ -599,8 +686,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
             cmd = [bin_path]
 
         elif lang == "java":
-            m = re.search(r"class\s+([A-Za-z0-9_]+)", code)
-            classname = m.group(1) if m else "Main"
+            classname = _extract_java_classname(code)
             src_path = os.path.join(tmpdir, f"{classname}.java")
             with open(src_path, "w", encoding="utf-8") as f:
                 f.write(code)
@@ -620,10 +706,9 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 })
                 return
 
-            import hashlib
             java_cache_dir = os.path.join(
-                "/tmp/codelens_java_cache",
-                hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest()[:24],
+                _get_private_cache_dir("java_cache"),
+                hashlib.sha256(f"java:{classname}:{code}".encode("utf-8")).hexdigest(),
             )
             cached_class = os.path.join(java_cache_dir, f"{classname}.class")
             if os.path.exists(cached_class):
@@ -638,6 +723,9 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                         capture_output=True,
                         text=True,
                         timeout=25,
+                        cwd=tmpdir,
+                        env=_SANDBOX_ENV,
+                        preexec_fn=_sandbox_preexec(is_jvm=True, cpu_limit=20),
                     )
                 except subprocess.TimeoutExpired:
                     await websocket.send_json({"type": "stderr", "data": "Java compilation timed out (25s limit).\n"})
@@ -648,7 +736,7 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                     await websocket.send_json({"type": "exit", "code": comp.returncode, "execution_time_ms": 0})
                     return
                 try:
-                    os.makedirs(java_cache_dir, exist_ok=True)
+                    os.makedirs(java_cache_dir, mode=0o700, exist_ok=True)
                     for fname in os.listdir(tmpdir):
                         if fname.endswith(".class"):
                             shutil.copy2(os.path.join(tmpdir, fname), os.path.join(java_cache_dir, fname))
@@ -677,10 +765,11 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 pass
 
             if args and args.strip():
+                safe_args = args.strip()[:512]
                 try:
-                    cmd.extend(shlex.split(args))
+                    cmd.extend(shlex.split(safe_args)[:16])
                 except ValueError:
-                    cmd.extend(args.strip().split())
+                    cmd.extend(safe_args.split()[:16])
 
             proc = subprocess.Popen(
                 cmd,
@@ -689,7 +778,8 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 stderr=slave,
                 close_fds=True,
                 cwd=tmpdir,
-                preexec_fn=os.setsid if hasattr(os, "setsid") else None,
+                env=_SANDBOX_ENV,
+                preexec_fn=_sandbox_preexec(set_pgid=True, is_jvm=(lang == "java"), cpu_limit=30),
             )
             os.close(slave)
 
@@ -792,10 +882,11 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
         except ImportError:
             # Fallback for systems without PTY
             if args and args.strip():
+                safe_args = args.strip()[:512]
                 try:
-                    cmd.extend(shlex.split(args))
+                    cmd.extend(shlex.split(safe_args)[:16])
                 except ValueError:
-                    cmd.extend(args.strip().split())
+                    cmd.extend(safe_args.split()[:16])
 
             proc = subprocess.Popen(
                 cmd,
@@ -805,6 +896,8 @@ async def execute_interactive_ws(websocket, code: str, language: str, stdin: str
                 text=True,
                 bufsize=0,
                 cwd=tmpdir,
+                env=_SANDBOX_ENV,
+                preexec_fn=_sandbox_preexec(set_pgid=True, is_jvm=(lang == "java"), cpu_limit=15),
             )
             out, err = proc.communicate(input=stdin or None, timeout=10)
             if out:

@@ -1,16 +1,17 @@
-from fastapi import FastAPI, HTTPException, Depends, Header, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Depends, Header, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 from sqlalchemy import text
-from typing import Optional, List
+from typing import Optional, List, Literal
 import ast
-import base64
 import json
 import os
 import re
 import secrets
 import time
+import urllib.parse
+import urllib.request
 
 from app.sms import dispatch_sms_otp
 
@@ -33,6 +34,7 @@ try:
         conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(30);"))
         conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url VARCHAR(255);"))
         conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS auth_provider VARCHAR(20) DEFAULT 'local';"))
+        conn.execute(text("ALTER TABLE analyses ADD COLUMN IF NOT EXISTS user_id INTEGER REFERENCES users(id);"))
         conn.commit()
 except Exception:
     pass
@@ -57,11 +59,50 @@ if env_origins:
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allowed_origins,
-    allow_origin_regex=r"https://.*(\.vercel\.app|\.parikshit07\.tech)",
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)?parikshit07\.tech$",
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
+
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    if request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
+
+
+# --- Lightweight Sliding-Window Rate Limiter ---
+_RATE_BUCKETS: dict = {}
+_ACTIVE_WS_RUNNERS = 0
+_MAX_WS_RUNNERS = 20
+
+
+def _client_ip(request: Request) -> str:
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _check_rate_limit(key: str, max_requests: int, window_seconds: int):
+    now = time.time()
+    cutoff = now - window_seconds
+    bucket = [t for t in _RATE_BUCKETS.get(key, []) if t > cutoff]
+    if len(bucket) >= max_requests:
+        raise HTTPException(status_code=429, detail="Too many requests. Please slow down and try again.")
+    bucket.append(now)
+    _RATE_BUCKETS[key] = bucket
+    if len(_RATE_BUCKETS) > 5000:
+        stale = [k for k, v in _RATE_BUCKETS.items() if not v or v[-1] <= cutoff]
+        for k in stale[:1000]:
+            _RATE_BUCKETS.pop(k, None)
 
 
 def get_db():
@@ -112,8 +153,8 @@ PHONE_OTP_STORE = {}
 
 
 class UserRegister(BaseModel):
-    username: str = Field(..., min_length=3, max_length=30)
-    email: str = Field(..., min_length=5, max_length=100)
+    username: str = Field(..., min_length=3, max_length=30, pattern=r"^[a-zA-Z0-9_]+$")
+    email: str = Field(..., min_length=5, max_length=100, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
     password: str = Field(..., min_length=6, max_length=100)
 
 
@@ -145,7 +186,8 @@ class SetPasswordRequest(BaseModel):
 
 
 @app.post("/auth/register")
-def register_user(data: UserRegister, db: Session = Depends(get_db)):
+def register_user(data: UserRegister, request: Request, db: Session = Depends(get_db)):
+    _check_rate_limit(f"register:{_client_ip(request)}", max_requests=10, window_seconds=60)
     clean_username = data.username.strip().lower()
     clean_email = data.email.strip().lower()
 
@@ -175,7 +217,8 @@ def register_user(data: UserRegister, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/login")
-def login_user(data: UserLogin, db: Session = Depends(get_db)):
+def login_user(data: UserLogin, request: Request, db: Session = Depends(get_db)):
+    _check_rate_limit(f"login:{_client_ip(request)}", max_requests=15, window_seconds=60)
     clean_identifier = data.username.strip().lower()
     user = db.query(User).filter(
         (User.username == clean_identifier) | (User.email == clean_identifier) | (User.phone == clean_identifier)
@@ -197,23 +240,29 @@ def login_user(data: UserLogin, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/google")
-def google_auth(data: GoogleAuthRequest, db: Session = Depends(get_db)):
-    email = data.email
-    name = data.name
-    avatar = data.avatar
+def google_auth(data: GoogleAuthRequest, request: Request, db: Session = Depends(get_db)):
+    _check_rate_limit(f"google:{_client_ip(request)}", max_requests=15, window_seconds=60)
+    if not data.credential:
+        raise HTTPException(status_code=400, detail="Verified Google ID token credential is required")
 
-    # If Google ID token credential was passed, decode payload
-    if data.credential:
-        try:
-            parts = data.credential.split(".")
-            if len(parts) >= 2:
-                padded = parts[1] + "=" * ((4 - len(parts[1]) % 4) % 4)
-                decoded = json.loads(base64.urlsafe_b64decode(padded.encode()).decode("utf-8"))
-                email = decoded.get("email", email)
-                name = decoded.get("name", name)
-                avatar = decoded.get("picture", avatar)
-        except Exception:
-            pass
+    try:
+        token_url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(data.credential, safe='')}"
+        with urllib.request.urlopen(urllib.request.Request(token_url, headers={"User-Agent": "CodeLens/2.0"}), timeout=5) as resp:
+            decoded = json.loads(resp.read().decode("utf-8"))
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired Google ID token")
+
+    expected_aud = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+    if expected_aud and decoded.get("aud") != expected_aud:
+        raise HTTPException(status_code=401, detail="Google token audience mismatch")
+    if decoded.get("iss") not in ("accounts.google.com", "https://accounts.google.com"):
+        raise HTTPException(status_code=401, detail="Invalid Google token issuer")
+    if str(decoded.get("email_verified", "")).lower() != "true":
+        raise HTTPException(status_code=401, detail="Google email is not verified")
+
+    email = decoded.get("email")
+    name = decoded.get("name") or data.name
+    avatar = decoded.get("picture") or data.avatar
 
     if not email:
         raise HTTPException(status_code=400, detail="Google authentication failed to provide email")
@@ -269,16 +318,23 @@ def google_auth(data: GoogleAuthRequest, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/phone/send-otp")
-def send_phone_otp(data: PhoneSendOtpRequest):
+def send_phone_otp(data: PhoneSendOtpRequest, request: Request):
+    _check_rate_limit(f"otp_send:{_client_ip(request)}", max_requests=5, window_seconds=300)
     clean_phone = re.sub(r"[^\d+]", "", data.phone.strip())
     if len(clean_phone) < 8:
         raise HTTPException(status_code=400, detail="Please enter a valid mobile number with country code")
+
+    # Purge expired OTP entries before adding a new one
+    now = time.time()
+    for k in [p for p, v in PHONE_OTP_STORE.items() if v.get("exp", 0) < now]:
+        PHONE_OTP_STORE.pop(k, None)
 
     # Generate cryptographically secure random 6-digit OTP
     otp = f"{secrets.randbelow(900000) + 100000}"
     PHONE_OTP_STORE[clean_phone] = {
         "otp": otp,
-        "exp": time.time() + 600,
+        "exp": now + 600,
+        "attempts": 0,
     }
 
     # Dispatch carrier SMS via Fast2SMS (India) or Twilio (Global)
@@ -298,12 +354,21 @@ def send_phone_otp(data: PhoneSendOtpRequest):
 
 
 @app.post("/auth/phone/verify-otp")
-def verify_phone_otp(data: PhoneVerifyOtpRequest, db: Session = Depends(get_db)):
+def verify_phone_otp(data: PhoneVerifyOtpRequest, request: Request, db: Session = Depends(get_db)):
+    _check_rate_limit(f"otp_verify:{_client_ip(request)}", max_requests=10, window_seconds=300)
     clean_phone = re.sub(r"[^\d+]", "", data.phone.strip())
     submitted_otp = data.otp.strip()
 
     stored = PHONE_OTP_STORE.get(clean_phone)
-    if not stored or stored["otp"] != submitted_otp or stored["exp"] < time.time():
+    if not stored or stored["exp"] < time.time():
+        PHONE_OTP_STORE.pop(clean_phone, None)
+        raise HTTPException(status_code=400, detail="Invalid or expired verification code")
+
+    if stored["otp"] != submitted_otp:
+        stored["attempts"] = stored.get("attempts", 0) + 1
+        if stored["attempts"] >= 5:
+            PHONE_OTP_STORE.pop(clean_phone, None)
+            raise HTTPException(status_code=429, detail="Too many failed OTP attempts. Request a new code.")
         raise HTTPException(status_code=400, detail="Invalid or expired verification code")
 
     # Delete OTP after successful verification
@@ -372,13 +437,13 @@ def get_user_me(user: User = Depends(get_current_user)):
 
 class FileCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=100)
-    language: str
-    code: str
+    language: Literal["python", "c", "cpp", "java"]
+    code: str = Field(..., max_length=100000)
 
 
 class FileUpdate(BaseModel):
-    name: Optional[str] = None
-    code: Optional[str] = None
+    name: Optional[str] = Field(None, min_length=1, max_length=100)
+    code: Optional[str] = Field(None, max_length=100000)
 
 
 @app.get("/files")
@@ -481,11 +546,17 @@ class CodeSubmission(BaseModel):
 class RunSubmission(BaseModel):
     code: str = Field(..., max_length=100000)
     language: str = "python"
-    stdin: str = ""
+    stdin: str = Field("", max_length=65536)
 
 
 @app.post("/analyze")
-def analyze_code(submission: CodeSubmission, db: Session = Depends(get_db)):
+def analyze_code(
+    submission: CodeSubmission,
+    request: Request,
+    current_user: Optional[User] = Depends(get_current_user_optional),
+    db: Session = Depends(get_db),
+):
+    _check_rate_limit(f"analyze:{_client_ip(request)}", max_requests=40, window_seconds=60)
     if not submission.code.strip():
         raise HTTPException(status_code=400, detail="Code cannot be empty")
 
@@ -515,6 +586,7 @@ def analyze_code(submission: CodeSubmission, db: Session = Depends(get_db)):
     record_id = None
     try:
         record = Analysis(
+            user_id=current_user.id if current_user else None,
             code=submission.code,
             time_complexity=time_complexity,
             space_complexity=space_complexity,
@@ -538,7 +610,8 @@ def analyze_code(submission: CodeSubmission, db: Session = Depends(get_db)):
 
 
 @app.post("/run")
-def run_code_endpoint(submission: RunSubmission):
+def run_code_endpoint(submission: RunSubmission, request: Request):
+    _check_rate_limit(f"run:{_client_ip(request)}", max_requests=30, window_seconds=60)
     if not submission.code.strip():
         raise HTTPException(status_code=400, detail="Code cannot be empty")
 
@@ -558,7 +631,22 @@ def run_code_endpoint(submission: RunSubmission):
 
 @app.websocket("/ws/terminal")
 async def websocket_terminal_endpoint(websocket: WebSocket):
+    global _ACTIVE_WS_RUNNERS
+    client_ip = websocket.headers.get("x-forwarded-for", "").split(",")[0].strip() or (
+        websocket.client.host if websocket.client else "unknown"
+    )
+    try:
+        _check_rate_limit(f"ws:{client_ip}", max_requests=30, window_seconds=60)
+    except HTTPException:
+        await websocket.close(code=1008)
+        return
+
+    if _ACTIVE_WS_RUNNERS >= _MAX_WS_RUNNERS:
+        await websocket.close(code=1013)
+        return
+
     await websocket.accept()
+    _ACTIVE_WS_RUNNERS += 1
     try:
         while True:
             init_msg = await websocket.receive_json()
@@ -573,11 +661,22 @@ async def websocket_terminal_endpoint(websocket: WebSocket):
             return
 
         code = init_msg.get("code", "")
-        language = init_msg.get("language", "python")
+        language = str(init_msg.get("language", "python")).lower()
         stdin = init_msg.get("stdin", "")
         args = init_msg.get("args", "")
-        if not code.strip():
+
+        if not isinstance(code, str) or not code.strip():
             await websocket.send_json({"type": "stderr", "data": "Code cannot be empty\n"})
+            await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+            await websocket.close()
+            return
+        if len(code) > 100000 or (isinstance(stdin, str) and len(stdin) > 65536) or (isinstance(args, str) and len(args) > 512):
+            await websocket.send_json({"type": "stderr", "data": "Payload exceeds maximum allowed size\n"})
+            await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
+            await websocket.close()
+            return
+        if language not in ("python", "c", "cpp", "c++", "java"):
+            await websocket.send_json({"type": "stderr", "data": "Unsupported language\n"})
             await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
             await websocket.close()
             return
@@ -585,13 +684,14 @@ async def websocket_terminal_endpoint(websocket: WebSocket):
         await execute_interactive_ws(websocket, code, language, stdin=stdin, args=args)
     except WebSocketDisconnect:
         pass
-    except Exception as e:
+    except Exception:
         try:
-            await websocket.send_json({"type": "stderr", "data": f"Terminal Error: {str(e)}\n"})
+            await websocket.send_json({"type": "stderr", "data": "Terminal Error: execution interrupted.\n"})
             await websocket.send_json({"type": "exit", "code": 1, "execution_time_ms": 0})
         except Exception:
             pass
     finally:
+        _ACTIVE_WS_RUNNERS = max(0, _ACTIVE_WS_RUNNERS - 1)
         try:
             await websocket.close()
         except Exception:
@@ -599,21 +699,26 @@ async def websocket_terminal_endpoint(websocket: WebSocket):
 
 
 @app.get("/history")
-def get_history(db: Session = Depends(get_db)):
-    records = db.query(Analysis).order_by(Analysis.created_at.desc()).all()
+def get_history(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    records = (
+        db.query(Analysis)
+        .filter(Analysis.user_id == user.id)
+        .order_by(Analysis.created_at.desc())
+        .all()
+    )
     return records
 
 
 @app.delete("/history")
-def clear_all_history(db: Session = Depends(get_db)):
-    db.query(Analysis).delete()
+def clear_all_history(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    db.query(Analysis).filter(Analysis.user_id == user.id).delete()
     db.commit()
     return {"message": "All analysis history cleared"}
 
 
 @app.delete("/history/{record_id}")
-def delete_single_history(record_id: int, db: Session = Depends(get_db)):
-    item = db.query(Analysis).filter(Analysis.id == record_id).first()
+def delete_single_history(record_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    item = db.query(Analysis).filter(Analysis.id == record_id, Analysis.user_id == user.id).first()
     if not item:
         raise HTTPException(status_code=404, detail="History record not found")
     db.delete(item)

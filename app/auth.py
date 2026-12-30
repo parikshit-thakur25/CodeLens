@@ -9,8 +9,13 @@ from typing import Any, Dict, Optional
 from fastapi import Header, HTTPException, Depends
 from sqlalchemy.orm import Session
 
-# Secret key for signing tokens
-SECRET_KEY = os.getenv("AUTH_SECRET_KEY", "codelens-auth-secret-key-2026-v2")
+# Secret key for signing tokens — never fall back to a hardcoded static secret
+_env_secret = os.getenv("AUTH_SECRET_KEY", "").strip()
+if not _env_secret:
+    if os.getenv("RENDER") or os.getenv("ENV", "").lower() == "production":
+        raise RuntimeError("AUTH_SECRET_KEY environment variable must be set in production.")
+    _env_secret = secrets.token_hex(32)
+SECRET_KEY = _env_secret
 
 
 def hash_password(password: str) -> str:
