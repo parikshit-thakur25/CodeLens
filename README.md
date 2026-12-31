@@ -10,6 +10,7 @@
 
 <br/>
 
+[![Status](https://img.shields.io/badge/Status-In_Progress-10b981?style=flat-square)](https://codelens.parikshit07.tech)
 [![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)](https://python.org)
 [![C / C++](https://img.shields.io/badge/C%20%2F%20C%2B%2B-GCC%2013-00599C?style=flat-square&logo=c%2B%2B&logoColor=white)](https://gcc.gnu.org)
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)](https://openjdk.org)
@@ -21,8 +22,10 @@
 <br/>
 
 <p align="center">
-  <img src="assets/codelens-preview.png" alt="CodeLens Studio Interface Preview" width="100%" style="border-radius: 10px;" />
+  <img src="assets/codelens-preview.png" alt="CodeLens Studio Landing Page Preview" width="100%" style="border-radius: 10px;" />
 </p>
+
+> **Work in Progress:** Actively working on CodeLens — the redesigned landing page (cream `#fdfbd8` light mode, dark mode, assembling flowchart preview) is live at [codelens.parikshit07.tech](https://codelens.parikshit07.tech), while the new **Studio** workbench is currently being rebuilt (`StudioComingSoon`).
 
 </div>
 
@@ -112,7 +115,7 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies & run test suite
 pip install -r requirements.txt
-python test_suite.py
+python tests/test_suite.py
 
 # Start API server
 uvicorn app.main:app --reload
@@ -135,7 +138,7 @@ Open `http://localhost:5173` in your browser.
 CodeLens includes a verification test suite that validates execution, timeouts, and Big-O accuracy across all languages:
 
 ```bash
-python test_suite.py
+python tests/test_suite.py
 ```
 *(All 9/9 verification tests pass)*
 
