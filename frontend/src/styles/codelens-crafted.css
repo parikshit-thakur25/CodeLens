@@ -7,13 +7,16 @@
   --cl-cream-bg: #fdfbd8;
   --cl-cream-surface: #f7f4c8;
   --cl-cream-border: #d8d3a8;
-  --cl-dark-bg: #000000;
-  --cl-dark-surface: #09090b;
+  --cl-dark-bg: #0B0B0E;
+  --cl-dark-surface: #050507;
+  --cl-dark-elevated: #141418;
+  --cl-dark-border: #222228;
 }
 
 html,
 body {
   overflow-x: clip;
+  scroll-behavior: smooth;
 }
 
 .cl-landing {
@@ -21,7 +24,7 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1), color 300ms ease;
+  transition: background-color 670ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .cl-mono {
@@ -58,7 +61,7 @@ body {
 }
 
 .cl-theme-morph-overlay {
-  animation: cl-theme-wrap 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: cl-theme-wrap 870ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* One-by-One Flowchart Box Assembly (glides from Code left side -> Flowchart right side) */
@@ -88,12 +91,12 @@ body {
 
 .cl-fc-node-assemble {
   opacity: 0;
-  animation: cl-box-assemble 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: cl-box-assemble 850ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cl-fc-edge-assemble {
   opacity: 0;
-  animation: cl-edge-draw 380ms ease forwards;
+  animation: cl-edge-draw 550ms ease forwards;
 }
 
 /* Surfaces */
