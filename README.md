@@ -6,7 +6,7 @@
 
 ### An online code editor for students: turn Python, C, C++ & Java into interactive flowcharts, run with zero setup, and analyze Big-O complexity.
 
-[**Launch Live Studio**](https://codelens.parikshit07.tech) • [**Backend API Docs**](https://codelens-ijv2.onrender.com/docs) • [**Portfolio**](https://parikshit07.tech)
+[**Launch Live Studio**](https://codelens.parikshit07.tech) • [**Portfolio**](https://parikshit07.tech)
 
 <br/>
 
