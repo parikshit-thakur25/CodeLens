@@ -4,3 +4,5 @@ __pycache__/
 .DS_Store
 codelens.db
 .env
+TRACKER.md
+.agents/rules/tracker.md
