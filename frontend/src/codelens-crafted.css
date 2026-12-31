@@ -1,10 +1,19 @@
-/* ==========================================================================
-   CodeLens Studio — Seamless Pure Black / Pure White & Purple Mesh Design
-   ========================================================================== */
+/* Hallmark · CodeLens Landing Design System */
+/* Cream #fdfbd8 Light / AMOLED #000000 Dark, solid typography, one-by-one flowchart assembly */
 
 :root {
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-code: 'JetBrains Mono', Menlo, Monaco, Consolas, monospace;
+  --cl-cream-bg: #fdfbd8;
+  --cl-cream-surface: #f7f4c8;
+  --cl-cream-border: #d8d3a8;
+  --cl-dark-bg: #000000;
+  --cl-dark-surface: #09090b;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 .cl-landing {
@@ -12,44 +21,112 @@
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 420ms cubic-bezier(0.16, 1, 0.3, 1), color 300ms ease;
 }
 
 .cl-mono {
   font-family: var(--font-code);
 }
 
-/* Sheer Translucent Drafting Dot Grid (blends with matte purple mesh) */
+/* Drafting Grid */
 .cl-drafting-dark {
   background-color: transparent;
-  background-image: radial-gradient(rgba(168, 85, 247, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .cl-drafting-light {
   background-color: transparent;
-  background-image: radial-gradient(rgba(126, 34, 206, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(24, 24, 27, 0.11) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
-/* Borderless Sheer Surface Blending into Black or White Mesh */
+/* Theme Morphing Overlay Wipe */
+@keyframes cl-theme-wrap {
+  0% {
+    clip-path: circle(0% at calc(100% - 36px) 30px);
+    opacity: 0.92;
+  }
+  70% {
+    clip-path: circle(150% at calc(100% - 36px) 30px);
+    opacity: 0.45;
+  }
+  100% {
+    clip-path: circle(160% at calc(100% - 36px) 30px);
+    opacity: 0;
+  }
+}
+
+.cl-theme-morph-overlay {
+  animation: cl-theme-wrap 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* One-by-One Flowchart Box Assembly (glides from Code left side -> Flowchart right side) */
+@keyframes cl-box-assemble {
+  0% {
+    opacity: 0;
+    transform: translateX(-125px) translateY(8px) scale(0.9);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(4px) translateY(0) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+@keyframes cl-edge-draw {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.cl-fc-node-assemble {
+  opacity: 0;
+  animation: cl-box-assemble 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cl-fc-edge-assemble {
+  opacity: 0;
+  animation: cl-edge-draw 380ms ease forwards;
+}
+
+/* Surfaces */
 .cl-panel-dark {
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(9, 9, 11, 0.92);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 .cl-panel-light {
-  background: rgba(255, 255, 255, 0.52);
+  background: rgba(253, 251, 216, 0.88);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
 
 .cl-hairline-dark {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.25), transparent);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.16), transparent);
 }
 
 .cl-hairline-light {
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(126, 34, 206, 0.18), transparent);
+  background: linear-gradient(90deg, transparent, rgba(24, 24, 27, 0.18), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-landing,
+  .cl-theme-morph-overlay,
+  .cl-fc-node-assemble,
+  .cl-fc-edge-assemble {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
