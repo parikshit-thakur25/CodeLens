@@ -3,12 +3,7 @@ import LandingPage from './components/LandingPage'
 import StudioComingSoon from './components/StudioComingSoon'
 
 export default function App() {
-  const [currentView, setCurrentView] = useState(() => {
-    if (typeof window !== 'undefined' && window.location.hash === '#studio') {
-      return 'studio'
-    }
-    return 'landing'
-  })
+  const [currentView, setCurrentView] = useState('landing')
 
   const [isLight, setIsLight] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -16,6 +11,17 @@ export default function App() {
     }
     return false
   })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+    window.scrollTo(0, 0)
+  }, [])
 
   useEffect(() => {
     try {
@@ -41,7 +47,10 @@ export default function App() {
         isLight={isLight}
         onToggleTheme={() => setIsLight((v) => !v)}
         onBackHome={() => {
-          if (typeof window !== 'undefined') window.location.hash = ''
+          if (typeof window !== 'undefined') {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search)
+            window.scrollTo(0, 0)
+          }
           setCurrentView('landing')
         }}
       />
